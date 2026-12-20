@@ -37,6 +37,7 @@ What the tests prove (selected):
 
 - **Postgres crashed under parallel E2E load (compose only).** Postgres ran as PID 1 in its container and adopted the healthcheck's orphaned `pg_isready` when Docker killed a slow check; Postgres 18 treated that child's exit code 2 as a crashed backend and restarted all connections ("database system is in recovery mode"), which surfaced as API 500s. Fixed with `init: true` and an exec-form healthcheck in `compose.yaml`. Verified: no restarts in later runs.
 - **Unhandled exceptions were not logged.** A 500 left no stack trace. `UnhandledExceptionLogger` now logs every unhandled exception with its trace id; requests the client abandoned are recorded as 499 at debug level, not as server errors.
+- **Guest-redirect tests assumed a live API.** CI runs the browser tests without the API. There the account pages rightly show "Can’t check whether you’re signed in" instead of guessing; the tests now assert that state when the API is down (no API: 146 passed, 46 skipped with a stated reason, 0 failed).
 - **Stale variable names** in `.env.example` (`Email__SmtpHost`, `App__PublicBaseUrl`) corrected to the names the code reads.
 
 ### Known limits (by design, tracked)

@@ -8,9 +8,13 @@ export const PASSWORD = 'correct horse battery'
 /** Throwaway, clearly fake addresses (DPDP: never real people's data in tests). */
 export const newEmail = (prefix = 'e2e') => `${prefix}-${crypto.randomUUID().slice(0, 12)}@example.test`
 
-export async function servicesUp(request: APIRequestContext): Promise<string | null> {
+export async function apiUp(request: APIRequestContext): Promise<boolean> {
   const api = await request.get('/health/ready', { timeout: 30_000 }).catch(() => null)
-  if (!api?.ok()) return 'API is not running (start Atlas.AppHost or the API); account flows need the real backend'
+  return api?.ok() ?? false
+}
+
+export async function servicesUp(request: APIRequestContext): Promise<string | null> {
+  if (!(await apiUp(request))) return 'API is not running (start Atlas.AppHost or the API); account flows need the real backend'
   const mail = await fetch(`${MAILPIT}/api/v1/info`, { signal: AbortSignal.timeout(15_000) }).catch(() => null)
   if (!mail?.ok) return 'Mailpit is not running; account flows read the emails the API sends'
   return null

@@ -1,5 +1,5 @@
 import { accountPaths, navigation } from '../src/app/navigation'
-import { createVerifiedUser, servicesUp, signInThroughUi } from './accounts'
+import { apiUp, createVerifiedUser, servicesUp, signInThroughUi } from './accounts'
 import { expect, isMobile, test } from './fixtures'
 
 test.describe('landing page', () => {
@@ -22,9 +22,12 @@ test.describe('navigation', () => {
   for (const group of navigation) {
     for (const item of group.items) {
       const needsAccount = accountPaths.has(item.path)
-      test(`${item.label} page ${needsAccount ? 'asks guests to sign in' : 'opens with its own heading'}`, async ({ page }) => {
+      test(`${item.label} page ${needsAccount ? 'asks guests to sign in' : 'opens with its own heading'}`, async ({ page, request }) => {
         await page.goto(item.path)
-        if (needsAccount) {
+        if (needsAccount && !(await apiUp(request))) {
+          // Without the API nobody can tell who is signed in: the page says so instead of guessing.
+          await expect(page.getByRole('alert')).toContainText('Can’t check whether you’re signed in')
+        } else if (needsAccount) {
           await expect(page).toHaveURL(new RegExp(`/sign-in\\?next=${encodeURIComponent(item.path)}$`))
           await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
         } else {
@@ -77,14 +80,16 @@ test.describe('navigation', () => {
 })
 
 test.describe('header', () => {
-  test('global search finds a page and opens it with the keyboard', async ({ page }) => {
+  test('global search finds a page and opens it with the keyboard', async ({ page, request }) => {
     await page.goto('/discover')
     await page.getByRole('button', { name: 'Search Atlas' }).click()
     await page.getByPlaceholder('Search pages in Atlas').fill('budget')
     await expect(page.getByRole('option').first()).toContainText('Budget & expenses')
     await page.keyboard.press('Enter')
-    // Budgets hold a person's own data, so a guest is asked to sign in on the way.
-    await expect(page).toHaveURL(/\/sign-in\?next=%2Fbudget$/)
+    // Budgets hold a person's own data, so a guest is asked to sign in on the way
+    // (or told the sign-in check failed, when the API is down).
+    if (await apiUp(request)) await expect(page).toHaveURL(/\/sign-in\?next=%2Fbudget$/)
+    else await expect(page.getByRole('alert')).toContainText('Can’t check whether you’re signed in')
   })
 
   test('Ctrl+K opens search and Escape closes it', async ({ page }) => {

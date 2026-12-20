@@ -1,0 +1,34 @@
+# ATLAS
+
+> *Your world. Your journeys. Your story.*
+
+ATLAS is a travel platform for discovering destinations, planning trips with AI, travelling with friends, managing trip money, keeping travel memories and sharing with a travel community.
+
+**Status:** Milestone 0 (discovery and architecture) is done and waiting for approval. No application code exists yet. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Every milestone, its scope and its checkpoint |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modular monolith, layers, module boundaries, repository layout |
+| [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) | Runtime view: auth, real-time, files, caching, background work, observability |
+| [AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) | AI Gateway, provider routing and fallback, RAG, agents |
+| [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schemas, entities, keys, indexes, PostGIS/pgvector usage |
+| [ENVIRONMENT_AND_DEPENDENCIES.md](docs/ENVIRONMENT_AND_DEPENDENCIES.md) | Machine assessment, verified versions, external APIs, risks |
+| [CONVENTIONS.md](docs/CONVENTIONS.md) | Coding, git, API and UI conventions |
+| [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test pyramid and what each milestone has to prove |
+| [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | API conventions; endpoints are added milestone by milestone |
+| [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) | What is done, verified and pending |
+| [adr/](docs/adr/) | Architecture Decision Records |
+| [CHANGELOG.md](CHANGELOG.md) | Change history |
+
+## Stack (summary)
+
+.NET 10 LTS · ASP.NET Core · EF Core 10 · PostgreSQL 18 + PostGIS + pgvector · Redis · SignalR · Microsoft.Extensions.AI + Microsoft Agent Framework · React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + Motion · MapLibre GL · Docker · .NET Aspire · Azure · GitHub Actions.
+
+Each choice is explained, and the places where it differs from the original brief, in [ENVIRONMENT_AND_DEPENDENCIES.md](docs/ENVIRONMENT_AND_DEPENDENCIES.md) and the ADRs.
+
+## Principle
+
+> Build deliberately. Verify continuously. Never compromise product quality for development speed.

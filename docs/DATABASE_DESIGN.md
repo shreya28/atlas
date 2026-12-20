@@ -1,0 +1,137 @@
+# ATLAS Database Design
+
+PostgreSQL 18 with the **PostGIS** extension (spatial queries) and **pgvector** (enabled at AI-M7). One database, **one schema per module**, each owned by that module's DbContext and migrations (ADR-0003). No cross-schema foreign keys except to `identity.users(id)`, which is treated as a stable shared reference.
+
+## 1. Global conventions
+
+| Concern | Rule |
+|---|---|
+| Primary keys | `uuid`, generated in the app as **UUID v7** (`Guid.CreateVersion7()`), so keys are time-ordered and B-tree friendly. Lookup and reference tables (countries) use natural codes (`char(2)` ISO-3166) |
+| Naming | `snake_case` tables and columns (EF naming convention), plural table names |
+| Timestamps | `timestamptz` only, always UTC: `created_at`, `updated_at` (set by an interceptor) |
+| Local dates | trip days use `date` plus an IANA `time_zone` text on the trip. Activity times are `time` plus the zone, because travel is about local time |
+| Money | `numeric(19,4)` amount + `char(3)` currency. **No float/real/double anywhere for money.** FX rates use `numeric(19,10)` |
+| Soft delete | Only where recovery or audit matters: trips, journals, posts, comments (`deleted_at timestamptz null` + a global query filter + partial unique indexes `WHERE deleted_at IS NULL`). Everything else is hard-deleted |
+| Concurrency | the Postgres `xmin` system column as the row version on collaborative aggregates (itinerary days and activities, expenses) |
+| Enums | stored as `text` with a `CHECK` constraint (readable, migration-friendly) |
+| Ownership | every user-owned row has `owner_id` or a membership path. Every repository query includes it |
+| Geography | `geography(Point, 4326)` for locations; GiST index. Used only where spatial queries happen |
+| Audit | `audit.audit_logs` is append-only (who, what, entity, entity_id, before/after JSON with redaction, ip hash, at) |
+
+## 2. Schemas and core tables
+
+### `identity` (M2)
+
+- `users` (Identity tables, Guid key) · `user_profiles` (user_id PK/FK, display_name, handle **unique citext**, bio, avatar_media_id, home_city_id, visibility) · `user_preferences` (currency, units, language, theme, travel styles `text[]`, notification prefs jsonb) · `roles` / `user_roles` · `user_consents` (user_id, consent_type, version, granted_at, revoked_at)
+
+### `destinations` (M3–M4)
+
+- `countries` (code PK, name, continent, currency, languages, centroid geography)
+- `regions` (id, country_code FK, name)
+- `cities` (id, country_code FK, region_id FK null, name, location geography, population, time_zone)
+- `destinations` (id, slug **unique**, name, kind [city/region/park/island…], city_id FK null, country_code FK, location geography, summary, description, best_months `smallint[]`, budget_level 1–4, est_daily_cost_min/max numeric + currency, source, source_url, licence, is_curated, published_at)
+- `categories` (id, slug unique, name) · `destination_categories` (destination_id, category_id) PK both
+- `attractions` (id, destination_id FK, name, kind [sight/restaurant/cafe/beach/mountain/historic/adventure], location geography, price_level, opening_hours jsonb, source, source_url)
+- `destination_images` (id, destination_id FK, url/blob_key, width, height, focal_x, focal_y, alt_text, **author, licence, source_url** NOT NULL, sort_order)
+- `destination_reviews` (id, destination_id, user_id, rating 1–5 CHECK, body, created_at) unique (destination_id, user_id)
+- `favourites` (user_id, destination_id) PK both · `collections` (id, owner_id, name, visibility) · `collection_items` (collection_id, item_type, item_id, position)
+
+Indexes: GiST on every `location`; GIN on `tsvector(name, summary)` for search; B-tree on (country_code), (budget_level), GIN on `best_months`; a trigram index on `name` for typo-tolerant autocomplete.
+
+### `trips` (M5, M7)
+
+- `trips` (id, owner_id, title, cover_image, start_date, end_date CHECK end ≥ start, time_zone, status [Planning/Booked/InProgress/Completed/Cancelled], visibility, base_currency, deleted_at, xmin)
+- `trip_members` (trip_id, user_id, role [Owner/Editor/Viewer], joined_at) PK (trip_id, user_id); partial unique: exactly one Owner per trip
+- `trip_invitations` (id, trip_id, invited_email/user_id, role, token_hash **unique**, expires_at, accepted_at)
+- `trip_destinations` (id, trip_id, destination_id null, custom_name, location geography, arrive_on, depart_on, position)
+- `itinerary_days` (id, trip_id, date, title, notes, position) unique (trip_id, date)
+- `itinerary_activities` (id, day_id, title, kind, attraction_id null, location geography null, start_time, end_time, est_cost + currency, booking_ref, notes, position, source [Manual/AI], xmin)
+- `accommodations` / `transport_legs` (structured booking info, reference numbers only; **no payment data**)
+- `trip_documents` (id, trip_id, uploaded_by, blob_key, type, file_name, size, content_type, created_at), always private
+- `packing_items` (id, trip_id, assignee_id null, text, category, is_packed, position)
+- `reminders` (id, trip_id, user_id, remind_at timestamptz, text, sent_at)
+- `votes` (id, trip_id, subject_type, subject_id, user_id, value) unique (subject_type, subject_id, user_id)
+- `trip_messages` (id, trip_id, author_id, body, created_at), discussion
+
+### `planner` (M6, AI-M*)
+
+- `ai_conversations` (id, user_id, trip_id null, title, created_at) · `ai_messages` (id, conversation_id, role, content_redacted?, structured_payload jsonb, created_at)
+- `generated_itineraries` (id, conversation_id, revision, schema_version, payload jsonb, provider, model, was_fallback, created_at) unique (conversation_id, revision)
+
+### `ai` (AI-M1…M9)
+
+- `model_registry` (provider, model_id PK both, capabilities jsonb, context_window, free_tier, limits jsonb, status, last_verified_at)
+- `usage_records` (id, at, task, agent, provider, model, outcome, latency_ms, tokens_in, tokens_out, est_cost_usd numeric, was_fallback, user_hash), **partitioned by month**
+- `provider_quota_state` (provider, window_start, used, limit, exhausted_until)
+- `documents` / `chunks` (id, document_id, owner_id null, visibility, text, tsv tsvector, embedding vector(768), embedding_model, embedding_version, metadata jsonb). HNSW index on embedding, GIN on tsv
+
+### `expenses` (M8)
+
+- `budgets` (id, trip_id unique, currency, total numeric(19,4), category_limits jsonb)
+- `expenses` (id, trip_id, paid_by, amount numeric(19,4), currency, amount_in_base numeric(19,4), fx_rate numeric(19,10), fx_rate_date, category, description, spent_at, split_method [Equal/Exact/Percent/Shares], deleted_at, xmin)
+- `expense_splits` (expense_id, user_id, share_amount_in_base numeric(19,4)) PK both. **Invariant: Σ splits = amount_in_base**, enforced in the domain and checked with a deferred constraint trigger; rounding remainders go to the payer deterministically
+- `settlements` (id, trip_id, from_user, to_user, amount, currency, settled_at)
+- `currency_rates` (base, quote, rate_date, rate, source) PK (base, quote, rate_date)
+
+### `memories` (M9)
+
+- `travel_journals` (id, owner_id, trip_id null, title, visibility, cover_media_id, deleted_at)
+- `journal_entries` (id, journal_id, title, body, happened_on, location geography null, place_name, deleted_at)
+- `albums` (id, journal_id, title) · `album_items` (album_id, media_id, position)
+- `media_assets` (id, owner_id, blob_key **unique**, kind [Image/Video], content_type, bytes, width, height, duration_s, taken_at, location geography null, status [Pending/Ready/Rejected], visibility)
+
+### `community` (M10)
+
+- `posts` (id, author_id, kind [Post/Guide/Itinerary], body, trip_snapshot jsonb null [**a sanitised copy, never a live join to private trips**], visibility, like_count, comment_count, created_at, deleted_at)
+- `post_media` · `comments` (id, post_id, author_id, parent_id null, body, deleted_at) · `likes` (post_id, user_id) PK · `bookmarks` (user_id, post_id) PK · `follows` (follower_id, followee_id) PK + CHECK follower ≠ followee
+- `reports` (id, reporter_id, subject_type, subject_id, reason, status, resolved_by, resolved_at)
+- Feed: keyset pagination on (created_at, id) with an index `posts(author_id, created_at DESC, id DESC) WHERE deleted_at IS NULL AND visibility='Public'`. Fan-out-on-read at launch scale; fan-out-on-write only if measured to be needed.
+
+### `notifications` (M7+)
+
+- `notifications` (id, user_id, type, payload jsonb, read_at, created_at) index (user_id, read_at, created_at DESC) · `notification_preferences` · `notification_deliveries` (channel, status, attempts)
+
+### `statistics` (M12)
+
+- Read models rebuilt from events: `user_travel_stats` (user_id PK, countries_count, cities_count, trips_count, distance_km numeric), `visited_places` (user_id, country_code, city_id, first_visited_on), `achievements` (code PK, …), `user_achievements` (user_id, code, earned_at) PK both.
+- Distance is computed by PostGIS `ST_Distance(geography)` along the ordered trip legs. A nightly recompute checks the read models against the source data.
+
+### `platform`
+
+- `outbox_messages` (id, type, payload jsonb, occurred_at, processed_at, error, attempts) · `jobs` · `idempotency_keys` (key, user_id, response hash, expires_at) · `audit.audit_logs` · `audit.user_activity_logs`
+
+## 3. Entity relationship overview (core)
+
+```mermaid
+erDiagram
+  USERS ||--|| USER_PROFILES : has
+  USERS ||--o{ TRIP_MEMBERS : joins
+  TRIPS ||--o{ TRIP_MEMBERS : has
+  TRIPS ||--o{ TRIP_DESTINATIONS : visits
+  TRIPS ||--o{ ITINERARY_DAYS : plans
+  ITINERARY_DAYS ||--o{ ITINERARY_ACTIVITIES : contains
+  DESTINATIONS ||--o{ ATTRACTIONS : offers
+  DESTINATIONS ||--o{ DESTINATION_IMAGES : shows
+  COUNTRIES ||--o{ CITIES : contains
+  CITIES ||--o{ DESTINATIONS : locates
+  TRIP_DESTINATIONS }o--o| DESTINATIONS : references
+  TRIPS ||--o| BUDGETS : budgets
+  TRIPS ||--o{ EXPENSES : records
+  EXPENSES ||--|{ EXPENSE_SPLITS : splits
+  USERS ||--o{ TRAVEL_JOURNALS : writes
+  TRAVEL_JOURNALS ||--o{ JOURNAL_ENTRIES : contains
+  USERS ||--o{ MEDIA_ASSETS : uploads
+  USERS ||--o{ POSTS : publishes
+  POSTS ||--o{ COMMENTS : receives
+```
+
+## 4. Migrations & seed data
+
+- EF Core migrations per DbContext, applied by a dedicated migration step (Aspire: a one-shot worker; prod: a pipeline job). **The API never auto-migrates in production.**
+- A migration bundle is built in CI, and every migration is tested up from an empty database on Testcontainers.
+- Seed data (M3): about 60 curated destinations across all continents, with facts from Wikipedia/Wikidata, coordinates and images from Wikimedia Commons **with licence and author stored**, marked `is_curated = true, source = 'Wikimedia'`. They are displayed as "Curated by Atlas", distinct from live data. No fabricated reviews or ratings. Community fields start empty.
+- Dev-only demo users and trips come from a separate, clearly named seeder (`DemoDataSeeder`) that is disabled outside Development.
+
+## 5. Backups (M13)
+
+Azure Flexible Server automated backups (point-in-time restore, 7–35 days), plus a weekly logical `pg_dump` to cold Blob storage. A restore drill is documented and run once before launch.

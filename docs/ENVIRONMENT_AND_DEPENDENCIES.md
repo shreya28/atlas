@@ -1,0 +1,116 @@
+# Environment, Technology Compatibility & External Dependencies
+
+Checked on **2026-12-20**. Versions came from the live registries (NuGet flat-container API, npm registry, and Microsoft's `dotnet/release-metadata`), not from memory. Before each milestone installs anything, its versions are checked again.
+
+## 1. Development machine assessment
+
+| Item | Found | Status / action |
+|---|---|---|
+| OS | Windows 11 Home 10.0.26300 | OK |
+| CPU / RAM | 18 logical cores / 15.6 GB | OK for the dev stack. **RAM is tight** if Postgres, Redis, Azurite, Mailpit, the API, Vite *and* an Ollama model run together (see risk R3) |
+| GPU | Intel Arc (integrated) | Ollama runs on CPU or with limited Arc acceleration, so small models only (≤ 4B params, quantised) |
+| Disk | 105 GB free of 475 GB (C:) | OK; Docker images and Ollama models need about 15 GB |
+| **.NET SDK** | **None installed.** Only the 8.0.21 runtimes (out of support since 2026-11-10) | **Blocker for M1:** install .NET SDK 10.0.405 |
+| Node.js / npm | 24.18.0 / 11.16.0 | OK (Node 24 is LTS) |
+| pnpm | not installed | Not needed; npm is used (ADR-0009) |
+| Git / GitHub CLI | 2.53.0 / 2.106.1, logged in as `shreya28` | OK |
+| Docker / Compose | 29.9.2 / v5.6.1 | Installed, **but the Docker Desktop engine was not running.** Start it before M1 |
+| psql | not installed | Not needed; Postgres runs in Docker |
+| Ollama | not installed | Needed at AI-M4, not before |
+| Azure CLI | not installed | Needed at M13, not before |
+| Python | 3.14.6 | Not part of the runtime stack (ADR-0006) |
+
+Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so there is no existing work to protect (Rule 2). The sibling projects NOVA and PORTFOLIO are separate repositories and stay untouched.
+
+## 2. Verified versions to pin
+
+### Backend (.NET)
+
+| Component | Version | Notes |
+|---|---|---|
+| .NET runtime / SDK | **10.0.16 / 10.0.405** | LTS, supported until **2028-11-14**. .NET 11 (released Nov 2026) is STS, so the brief's choice of 10 LTS stands |
+| EF Core | 10.0.16 | Stay on the 10.x line. EF Core 11.x is for .NET 11 |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Supports NetTopologySuite (PostGIS) through `Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite` |
+| Pgvector.EntityFrameworkCore | 0.3.0 | Added only at AI-M7 |
+| Microsoft.AspNetCore.OpenApi | 10.0.16 | Built-in OpenAPI document generation; UI through Scalar or Swagger UI |
+| Aspire (AppHost / hosting packages) | 17.0.x | Version numbers are no longer tied to .NET. Compatibility with net10 is confirmed at M1 install. The default Postgres image is 18; **pin our own PostGIS image** |
+| Microsoft.Extensions.AI | 11.1.0 | Provider-neutral `IChatClient` / `IEmbeddingGenerator` (works on net10) |
+| Microsoft Agent Framework (`Microsoft.Agents.AI`) | 1.29.0 | Orchestration for the agents. Replaces Semantic Kernel (ADR-0005) |
+| FluentValidation | 12.2.0 | |
+| Serilog.AspNetCore | 10.0.0 | Use the 10.x line that matches the runtime |
+| xunit.v3 | 4.0.4 | |
+| Testcontainers.PostgreSql | 4.17.0 | |
+
+### Frontend (npm, latest stable)
+
+| Package | Version | Notes |
+|---|---|---|
+| react / react-dom | 19.3.1 | |
+| vite | 8.4.4 | |
+| typescript | 7.1.2 | Native (Go) compiler. Check that the `@types/*` and ESLint toolchain is compatible at M1, and fall back to TS 6.x if needed |
+| tailwindcss | 4.3.5 | CSS-first config (`@theme`), `@tailwindcss/vite` plugin |
+| shadcn (CLI) | 4.24.1 | Components are copied into the repo and restyled to the Atlas tokens |
+| motion | 15.0.3 | The current package name of Framer Motion (`framer-motion` is the same codebase) |
+| react-router | 8.5.5 | Used in library/data mode, without the framework mode |
+| @tanstack/react-query | 5.108.9 | |
+| react-hook-form / zod | 7.94.0 / 4.6.7 | |
+| maplibre-gl | 6.23.0 | ADR-0007 |
+| @playwright/test | 1.66.1 | |
+
+## 3. Deviations from the original brief (need your agreement)
+
+| Brief said | Proposal | Why | ADR |
+|---|---|---|---|
+| Microsoft Semantic Kernel | **Microsoft.Extensions.AI + Microsoft Agent Framework** | Microsoft names Agent Framework as the successor to Semantic Kernel and AutoGen. Semantic Kernel is in maintenance. M.E.AI gives one `IChatClient` interface for every provider | 0005 |
+| LlamaIndex | **.NET retrieval pipeline** (Postgres full-text search + pgvector, hybrid with reciprocal-rank fusion) | LlamaIndex is Python/TS. Adding a second backend runtime for one pipeline would break the "no premature distribution" rule. The pipeline stays provider-independent as the brief requires | 0006 |
+| FluentAssertions | **AwesomeAssertions** (Apache-2.0 fork, same API) | FluentAssertions v8 moved to a paid commercial licence | 0010 |
+| CQRS (implied MediatR) | **Small in-house dispatcher**, no MediatR | MediatR moved to a commercial licence in 2025. Our needs are a handler interface plus pipeline behaviours (validation, logging, transactions) | 0004 |
+| "Secure cookie auth" *and* "refresh-token rotation" | **HttpOnly SameSite cookie sessions** for the web app. Refresh-token rotation is added only if a mobile client is built | A browser SPA on the same site needs no tokens readable by JavaScript. The cookie ticket is renewed on a sliding window and invalidated through the security stamp | 0008 |
+| Mapbox *or* Google Maps | **MapLibre GL JS + free vector tiles** (OpenFreeMap; MapTiler free tier optional). Mapbox stays a swappable option | No per-load billing, no card on file, and no key exposed in the frontend | 0007 |
+| Terraform folder | **Bicep / `azd`** for Azure (decided at M13) | We deploy to Azure only, and Aspire integrates with `azd`. A Terraform folder is not created until it is needed | deferred |
+
+## 4. External API dependency assessment
+
+All external calls go through a provider interface in the Infrastructure layer and are cached. Every response carries `source`, `retrievedAtUtc` and `isLive`, so stale data is never shown as live.
+
+| Need | Default (free-first) | Alternative | Key needed | Notes / limits (verify at integration time) |
+|---|---|---|---|---|
+| Map tiles | OpenFreeMap vector tiles | MapTiler free, Mapbox | No (OpenFreeMap) | Attribution to OSM contributors is required |
+| Geocoding | Photon (Komoot) or self-hosted Nominatim | MapTiler geocoding | No | The public Nominatim service allows 1 req/s and forbids bulk use, so **never call it from clients**. Proxy through the backend and cache |
+| Routing / travel time | OSRM public demo (dev only) | OpenRouteService (free key), self-hosted OSRM | Optional | The demo server is not for production. Decide at M11 |
+| Distances | **PostGIS** `ST_Distance` on `geography` | n/a | No | Computed locally, no API needed |
+| Weather | Open-Meteo | OpenWeatherMap | No | Open-Meteo's free tier is **non-commercial**. Commercial launch needs its paid plan or another provider (risk R7) |
+| Currency rates | Frankfurter (ECB reference rates) | exchangerate.host | No | Daily reference rates, not live trading rates. Labelled "ECB reference rate as of <date>" |
+| Country facts | REST Countries | n/a | No | Seeded and cached |
+| Destination text and images | Wikipedia / Wikimedia Commons (licence and attribution stored per image) | Unsplash API (key, attribution and hot-linking rules) | No / Yes | Licence, author and source URL are stored with each image, so attribution is enforced |
+| Flight status | **Deferred.** Free tiers (e.g. AviationStack) are tiny and restrictive | n/a | Yes | Feature flag OFF until a provider is chosen |
+| Travel advisories / safety | Official government advisory pages (linked, not scraped) | n/a | No | Show the link and date. We do not write our own safety claims |
+| Email | **Mailpit** container (dev) | Azure Communication Services / Resend (prod) | Prod only | Prod provider chosen at M13 |
+| Object storage | **Azurite** (dev) | Azure Blob Storage (prod) | Prod only | |
+| LLMs | Gemini free tier → OpenRouter `:free` → Ollama → deterministic fallback | Grok (disabled by default) | Yes, except Ollama | See [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) §2 |
+| Embeddings | Ollama `nomic-embed-text` (local) | Gemini embeddings | No (local) | Private content is embedded locally only |
+
+### AI provider facts gathered on 2026-12-20 (unverified, recheck at integration)
+
+These come mostly from third-party write-ups, and the sources conflict. Each AI milestone has to recheck them against the provider's own console before relying on them.
+
+- **Gemini free tier.** Google's rate-limit page ties limits to the billing tier. Third-party readings show Flash models at about 5 RPM / 20 RPD and Flash-Lite at about 15 RPM / 500 RPD. **Free-tier prompts may be used to improve Google products and may be read by human reviewers.** This drives the privacy routing rule in AI_ARCHITECTURE §6.
+- **OpenRouter `:free` models.** 20 RPM. 50 requests/day with less than $10 of lifetime credit purchases, 1,000/day with $10 or more. Resets at UTC midnight.
+- **xAI Grok.** No confirmed permanent free API tier; the sources conflict. **Disabled by default.** Turned on only with a verified free allowance or a budget you approve.
+- **Ollama.** Free and local. Limited by this machine's 15.6 GB RAM and integrated GPU.
+
+## 5. Technical risks
+
+| # | Risk | Impact | Mitigation |
+|---|---|---|---|
+| R1 | No .NET SDK installed | Blocks M1 | Install SDK 10.0.405 (`winget install Microsoft.DotNet.SDK.10`) as the first M1 step, with your OK |
+| R2 | Docker engine not running | Blocks database work and Testcontainers | Start Docker Desktop. Integration tests skip with a clear message when Docker is missing, and never report a fake pass |
+| R3 | 15.6 GB RAM | Slow dev loop once Ollama joins | Compose profiles (`core`, `ai`, `observability`). Ollama runs only when the `ai` profile is on, with ≤ 4B models |
+| R4 | Free AI tiers are small and change often | AI features become rate-limited or unavailable | Quota tracking, circuit breakers, cache identical requests, fallback chain ending in deterministic output. The UI says when it is degraded |
+| R5 | Free-tier LLMs may train on prompts | Privacy breach of user journals and documents | Data-classification routing. Private content goes to local models only, unless the user opts in (§6 of AI doc) |
+| R6 | LLM hallucination (fake places, prices, bookings) | User trust | Structured output plus schema validation. Places are matched against our DB and geocoder. Prices are labelled as estimates. No booking actions exist |
+| R7 | Licences of "free" data (Open-Meteo non-commercial, Nominatim policy, image licences) | Legal exposure at launch | Licence matrix above. Provider abstraction makes a swap a configuration change. Pre-launch licence review is in M14 |
+| R8 | Scope: 10 modules + 9 AI milestones | Quality slips if rushed | Strict milestone gates. Nothing is marked complete without recorded test evidence |
+| R9 | TypeScript 7 (native compiler) is new | Lint and type tooling gaps | Validate at M1 and fall back to TS 6.x if the ecosystem is not ready |
+| R10 | Multi-user concurrency (group editing, expense splits) | Lost updates, unbalanced settlements | Postgres `xmin` optimistic concurrency, decimal arithmetic, property-based tests for settlements (M7, M8) |
+| R11 | Personal data (identity, location history, documents) | Privacy and regulatory exposure, e.g. India's DPDP Act 2023 | Data minimisation, per-user isolation tests, consent records, export and delete-account flows (M2, M10) |

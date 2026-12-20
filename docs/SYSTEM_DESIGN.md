@@ -1,0 +1,98 @@
+# ATLAS System Design
+
+## 1. Deployment topology
+
+| Environment | Composition |
+|---|---|
+| Local dev | Aspire AppHost starts: Postgres 18 + PostGIS + pgvector (one pinned image), Redis, Azurite, Mailpit, Atlas.Api, Vite dev server. Ollama is optional (`ai` profile). Plain `docker compose` is also supported for people without Aspire |
+| CI | GitHub Actions: build + unit tests + architecture tests; integration tests on Testcontainers; frontend lint, typecheck, build and Playwright against a composed stack |
+| Production (M13) | Azure Container Apps (API) · Azure Database for PostgreSQL Flexible Server (PostGIS and pgvector extensions are allow-listed there) · Azure Cache for Redis · Azure Blob Storage · Azure Key Vault · the SPA served as static files by the API (same origin) or by Azure Static Web Apps behind the same domain. Final choice and cost estimate at M13 |
+
+Same-origin serving is deliberate: cookie auth then works with `SameSite=Lax/Strict` and no third-party cookie issues.
+
+## 2. Request pipeline (API)
+
+```
+Kestrel → ForwardedHeaders → ExceptionHandler (ProblemDetails) → HSTS/HTTPS → SecurityHeaders (CSP etc.)
+ → CORS (dev only; prod is same-origin) → RateLimiter → Authentication (cookie) → Authorization (policies)
+ → Antiforgery (state-changing requests) → OutputCache (public GETs) → Endpoint
+ → Dispatcher pipeline: Logging → Validation (FluentValidation) → Resource authorization → Transaction/UoW → Handler
+```
+
+- **API versioning:** URL segment `/api/v1/...` (Asp.Versioning). OpenAPI document per version.
+- **Errors:** RFC 9457 ProblemDetails with `traceId` and stable `errorCode` strings. Validation errors list per-field messages. Stack traces and internal details never reach the client.
+- **Pagination:** keyset (cursor) pagination for feeds and large lists (`?cursor=…&limit=…`), offset pagination only for small admin tables. The response envelope is `{ items, nextCursor }`.
+- **Idempotency:** `Idempotency-Key` header supported on create-expense, create-settlement and media-upload commands. Keys are stored for 24 h.
+
+## 3. Authentication & authorization
+
+- **ASP.NET Core Identity** (password hashing PBKDF2 with Identity v3 defaults, lockout, email confirmation, password reset tokens), stored in the `identity` schema.
+- **Session:** an HttpOnly, Secure, `SameSite=Lax` cookie with a 14-day sliding expiration. The security stamp is revalidated every 5 minutes, so logout-everywhere and a password change revoke sessions. **No tokens in localStorage or sessionStorage.** Antiforgery tokens protect state-changing requests (ADR-0008).
+- **Roles:** `User`, `Moderator`, `Admin`. **Policies** cover feature-level access (e.g. `AdminOnly` for the AI observability dashboard).
+- **Resource authorization (the critical part):** every query on owned data is filtered by the owner or membership *in the query itself* (never fetch-then-check alone). Trip access goes through `TripMembership(role: Owner | Editor | Viewer)`. Integration tests in every milestone include an **isolation test**: user B gets `404` (not `403`, so existence is not revealed) for user A's private resources.
+- **Rate limiting:** a fixed window per IP on auth endpoints (login, register, reset), a token bucket per user on AI endpoints (also bound by the AI quota manager), and a global concurrency limiter.
+- **Optional later:** external login (Google) and passkeys, as an M2 stretch item if time allows; not promised.
+
+## 4. Real-time (SignalR)
+
+- One hub, `/hubs/trips`. Clients join group `trip:{id}` only after the server checks membership on `JoinTrip`.
+- Server → client events: `ItineraryChanged`, `VoteCast`, `MessagePosted`, `ExpenseAdded`, `PresenceChanged`. Payloads are small and identify what changed; clients refetch through TanStack Query (invalidate the key), so the hub never becomes a second API.
+- **Concurrency:** optimistic concurrency with Postgres `xmin` on itinerary items. On a conflict the API returns `409` with the current version, and the UI shows a merge prompt ("Priya moved this activity. Keep theirs / apply yours").
+- Scale-out: a Redis backplane, enabled only when more than one API replica runs.
+
+## 5. Files & media
+
+- Upload flow: the client asks the API for an upload slot. The API validates size, MIME type and quota, then issues a **short-lived SAS URL scoped to one blob**. The client uploads directly to blob storage and the API confirms. A background job verifies magic bytes, strips EXIF GPS unless the user opted to keep the location, and generates thumbnails and a web-optimised rendition.
+- Allowed: JPEG, PNG, WebP, HEIC (converted), MP4/MOV (size-capped). Everything else is rejected.
+- Read access: private media is served through short-lived SAS URLs issued after an authorization check. Public media goes through a CDN-cacheable path.
+- Containers: `media-private`, `media-public`, `documents` (travel documents are always private and never sent to external AI without explicit consent).
+
+## 6. Caching
+
+| What | Where | TTL / invalidation |
+|---|---|---|
+| Public destination pages, catalogues | Output cache + Redis | 10 min; tag-evicted when the content is edited |
+| External API results (weather, FX, geocode) | Redis via HybridCache | Provider-specific: weather 30 min, FX until the next ECB publish, geocode 30 days |
+| AI responses for identical deterministic requests | Redis | 24 h, keyed by a hash of (task, model, normalised input) |
+| Per-user data | not cached server-side | TanStack Query handles client caching |
+
+## 7. Background processing
+
+`IHostedService` workers with Postgres-backed job tables (outbox dispatcher, media processing, email sending, reminders, statistics projections, AI provider health probes). Jobs use `SELECT … FOR UPDATE SKIP LOCKED`, so they work safely with more than one replica. No separate queue infrastructure until load proves it necessary (Rule 7).
+
+## 8. Visual design system (summary; built in M1)
+
+**Identity:** editorial travel magazine meets a calm, precise product UI. Original, not imitative.
+
+| Token | Light | Dark (designed, not inverted) |
+|---|---|---|
+| `--bg` | Ivory `#FAF6EF` | Deep pine-charcoal `#141815` |
+| `--surface` | Sand `#F1EADF` | `#1C211D` |
+| `--surface-raised` | `#FFFDF9` | `#232923` |
+| `--text` | Charcoal `#1F2421` | Warm ivory `#ECE6DA` |
+| `--text-muted` | Taupe `#6E655B` | `#A89F92` |
+| `--accent` | Forest `#1F4D3A` | Sage-forest `#7FAE92` (lifted for contrast) |
+| `--accent-2` | Terracotta `#B5603F` | `#D08460` |
+| `--olive / --sage` | `#6B6B3A` / `#A7B8A0` | `#9A9A62` / `#7E9278` |
+| `--border` | `#E4DACB` | `#2E352F` |
+
+The exact values are tuned at M1 against WCAG AA (body text ≥ 4.5:1) with an automated contrast check.
+
+- **Type:** a display serif for editorial headings (candidates: *Fraunces* or *Newsreader*, both OFL; final pick at M1 after specimen comparison), *Inter* or *Geist* for UI. Fonts are self-hosted, so there are no third-party font requests.
+- **Shape:** 6–10 px radii, 1 px hairline borders, two elevation levels only, no glassmorphism, no decorative gradients except photographic scrims.
+- **Motion:** 150–250 ms ease-out for UI, 400–600 ms for editorial reveals. Everything respects `prefers-reduced-motion`.
+- **States:** every data view ships with skeleton, empty, error and success states. Destructive actions always go through a confirmation dialog.
+
+## 9. Observability
+
+- OpenTelemetry traces, metrics and logs through Aspire ServiceDefaults. The Aspire dashboard in dev, Azure Monitor / Application Insights in prod.
+- Serilog structured logs with a redaction enricher (emails, tokens, prompt bodies and document text never logged; user IDs hashed in AI logs).
+- Health checks: `/health/live` (process) and `/health/ready` (Postgres, Redis, blob storage; AI providers reported as *degraded*, never *unhealthy*, because AI has fallbacks).
+- Custom metrics: request latency P50/P95/P99 per endpoint, cache hit ratio, AI calls by provider/model/outcome, fallback count, quota remaining.
+
+## 10. Privacy
+
+- Data minimisation: only the fields a feature needs. Location history is opt-in.
+- Users can export all their data (JSON + media zip) and delete their account (hard-deleted after a 30-day grace period), from M2/M10.
+- Public, followers and private visibility on journals, posts and profiles. Public feeds query only `visibility = Public` rows *and* never join private trip data.
+- AI consent: see AI_ARCHITECTURE §6.

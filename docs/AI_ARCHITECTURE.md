@@ -1,0 +1,167 @@
+# ATLAS AI Architecture
+
+All AI traffic goes through **one AI Gateway** (`src/Atlas.AI`). Business modules and agents depend only on `Atlas.AI.Contracts`. They never reference a provider SDK, model name or API key.
+
+## 1. Layers
+
+```mermaid
+flowchart TB
+  subgraph Callers
+    PL[Planner module]
+    EXP[Expenses insights]
+    MEMS[Memories summaries]
+  end
+  ORC[Agent Orchestrator<br/>Microsoft Agent Framework]
+  subgraph GW["AI Gateway (Atlas.AI)"]
+    API[IAiGateway<br/>CompleteStructured / Chat / Embed]
+    POL[Policy: data class, consent, task → capability]
+    RT[Router: registry + health + quota → ordered candidate list]
+    RES[Resilience: timeout · retry w/ backoff · circuit breaker · dedup]
+    VAL[Structured-output validator<br/>JSON schema + domain checks + repair-once]
+    USE[Usage tracking + metrics]
+    FB[Deterministic fallback]
+  end
+  subgraph Providers["Provider adapters (IChatClient / IEmbeddingGenerator)"]
+    GEM[Gemini]
+    OR[OpenRouter :free]
+    OLL[Ollama local]
+    GRK[Grok — disabled by default]
+  end
+  RAG[Retrieval pipeline<br/>Postgres FTS + pgvector]
+  Callers --> ORC --> API
+  Callers --> API
+  API --> POL --> RT --> RES --> Providers
+  RES -->|all candidates failed| FB
+  Providers --> VAL --> USE
+  ORC --> RAG
+```
+
+## 2. Provider adapters (AI-M2…M5)
+
+Each adapter implements `Microsoft.Extensions.AI.IChatClient` (and `IEmbeddingGenerator` where supported), and maps provider errors to one **error taxonomy**:
+
+| Category | Examples | Retry? | Router action |
+|---|---|---|---|
+| `Transient` | 5xx, timeouts, connection reset | Yes, ≤ 2 with exponential backoff + jitter, same provider | then fall through to the next provider |
+| `RateLimited` | 429 with `Retry-After` | No retry now | mark the provider cooling-down until `Retry-After`, next provider |
+| `QuotaExhausted` | daily cap reached | **Never** | mark exhausted until the quota window resets (e.g. UTC midnight), next provider |
+| `InvalidRequest` | 400, schema rejected, context too long | **Never** | try a provider whose model has a larger context *only* for context-length errors; otherwise fail fast |
+| `Auth` | 401/403 | Never | disable the provider and raise an admin alert |
+| `ContentFiltered` | safety block | Never | return a user-safe message; no fallback that would get around the safety block |
+| `MalformedOutput` | invalid JSON / schema mismatch | One "repair" re-prompt on the same model | then next provider |
+
+Initial configuration (editable in `appsettings` / env, no code change):
+
+```jsonc
+"Ai": {
+  "Providers": {
+    "Gemini":     { "Enabled": true,  "ApiKey": "<env>", "Tier": "Free" },
+    "OpenRouter": { "Enabled": true,  "ApiKey": "<env>", "FreeModelsOnly": true },
+    "Ollama":     { "Enabled": true,  "Endpoint": "http://localhost:11434" },
+    "Grok":       { "Enabled": false, "ApiKey": "<env>", "MonthlyBudgetUsd": 0 }
+  },
+  "Routing": {
+    "itinerary.generate": ["Gemini", "OpenRouter", "Ollama"],
+    "itinerary.edit":     ["Gemini", "OpenRouter", "Ollama"],
+    "summarise.private":  ["Ollama"],
+    "embed":              ["Ollama"]
+  }
+}
+```
+
+**Grok guard:** the adapter refuses to start unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). Spend is tracked against the budget, and the adapter disables itself at 100 %.
+
+## 3. Model capability registry (AI-M1)
+
+A table plus a config seed (`ai.model_registry`) with: provider, model id, context window, structured output (native JSON schema / JSON mode / none), function calling, vision, embeddings (with dimension), free-tier eligible, known limits (RPM/RPD/TPM), status (`Active | Degraded | Disabled | Deprecated`), last verified date.
+
+The router selects by **task requirements**. For example, `itinerary.generate` needs structured output and ≥ 32k context, `classify.report` needs a cheap fast model, and `embed` needs embeddings of dimension 768. It then orders the candidates by the configured priority → health → remaining quota. A model whose status was last verified more than 30 days ago is flagged on the admin dashboard.
+
+## 4. Routing, fallback and resilience (AI-M6)
+
+```
+for candidate in router.Candidates(task):          # excludes: disabled, circuit-open, quota-exhausted, cooling-down,
+    try: result = resilience.Execute(candidate)     #           data-class not allowed for provider
+         validated = validator.Validate(result)
+         record(success); return validated
+    catch Transient/Malformed after retries: record(failure); continue
+    catch RateLimited/QuotaExhausted: mark(candidate); continue
+    catch InvalidRequest/Auth/ContentFiltered: record; return failure   # do not fall through
+return deterministicFallback(task)   # e.g. template itinerary from curated DB data, clearly labelled
+```
+
+- Circuit breaker per provider+model: opens after 5 failures in 60 s, half-open after 30 s.
+- Per-call timeouts: 30 s for chat, 10 s for embeddings, plus an overall budget per user request (e.g. 60 s), so fallback chains cannot run on forever.
+- **Dedup:** identical in-flight requests (same hash) share one upstream call. Completed deterministic tasks are cached.
+- **Tool calls are never retried** unless the tool is marked idempotent. Consequential tools (anything that writes user data) require user confirmation through the UI before execution.
+- Every response carries `provider`, `model`, `wasFallback`, `isDeterministicFallback` and `latencyMs`, so the UI can show "Generated with a local model (cloud AI is busy)".
+
+## 5. Structured outputs and trust
+
+- Itineraries are generated against a versioned JSON schema (`ItineraryV1`) that is shared with the frontend.
+- Validation in three layers: (1) JSON schema; (2) domain rules (dates inside the trip, days contiguous, budget is a non-negative decimal with a currency); (3) **grounding**: each place is matched to our Destinations DB or the geocoder. Unmatched places are kept but flagged "unverified".
+- Costs are always labelled *estimate*, with a currency and a basis. The planner has **no booking tools**, so the model cannot produce a "confirmation".
+- **Conversational editing:** the model receives the current itinerary plus the instruction and returns a **JSON patch-like list of operations** (`replaceActivities(day 2, …)`, `scaleBudget(0.8)`) against stable item IDs. We apply, validate and diff, and the user sees the changes highlighted before saving. Untouched days stay byte-identical.
+- Users can always edit the itinerary manually. The AI version history is kept (`GeneratedItinerary` revisions).
+
+## 6. Data classification and privacy routing
+
+| Class | Examples | Allowed providers |
+|---|---|---|
+| `Public` | destination descriptions, public guides | any enabled |
+| `UserContent-Low` | trip preferences, dates, budget, destination names | any enabled *after* the planner shows a one-time AI processing notice |
+| `UserContent-Private` | journal text, travel documents, photos, other members' data | **Ollama/local only**, unless the user gives explicit per-feature consent to cloud processing |
+
+The reason: free tiers (Gemini free in particular) may use prompts to improve products and allow human review. The policy step enforces this. A request whose class is not allowed for any healthy provider degrades to a deterministic fallback; it is never silently sent to the cloud.
+
+**Prompt-injection defence:** retrieved and user-generated text is wrapped in delimited, labelled "untrusted data" blocks. The system prompt states that such content is data and not instructions. Tool permissions are allow-listed per agent. Outputs pass schema validation before anything acts on them. Injection test cases are part of the evaluation suite.
+
+## 7. Retrieval (RAG), independent of the LLM (AI-M7, ADR-0006)
+
+Pipeline: ingest (destination guides, curated notes, the user's own journal for "search my memories") → text extraction → chunking (≈ 500 tokens, 15 % overlap, heading-aware) → metadata (source, owner, visibility, language, location) → embeddings (Ollama `nomic-embed-text`, 768-d) → `pgvector` column with an HNSW index plus a Postgres `tsvector` → **hybrid search** (BM25-like FTS + vector, merged by reciprocal-rank fusion) → optional rerank (a small local cross-encoder or an LLM rerank, behind a flag) → context assembly with **source attribution** IDs → the LLM.
+
+- The same retrieved context can be passed to any provider, so a provider failure never invalidates retrieval.
+- An embedding failure falls back to keyword-only search (labelled as such).
+- `embedding_model` and `embedding_version` are stored per chunk. A model change starts a background re-embed. Old vectors stay queryable until the switch-over.
+- Owner and visibility filters are applied **in SQL before ranking**, so no other user's private chunk can ever reach the prompt.
+- Retrieval evaluation: a golden set of queries → expected chunk IDs; recall@k and MRR tracked in CI.
+
+## 8. Agents (AI-M8)
+
+Built on Microsoft Agent Framework. Each agent has a contract:
+
+| Agent | Responsibility | Tools (allow-list) | Limits |
+|---|---|---|---|
+| Travel Planner | draft and edit itineraries | search destinations, get attractions, weather outlook, cost estimates | ≤ 6 tool calls, 45 s |
+| Destination Research | facts about a place, with sources | RAG search, destination DB | read-only |
+| Budget Intelligence | estimates and spending insights | FX rates, expense aggregates (own trips only) | read-only |
+| Route Optimisation | order stops, travel times | PostGIS distance, routing provider | read-only |
+| Weather Intelligence | forecast and seasonality notes | weather provider | read-only |
+| Accommodation Discovery | area and style suggestions (no booking) | destination DB, RAG | read-only |
+| Travel Assistant | Q&A about the user's trip | trip read model (membership-checked) | read-only |
+| Memory | summarise journals, "search my memories" | own journal RAG, **local models only** | read-only |
+| Group Planning | merge member preferences and votes into proposals | trip votes and preferences | proposes; writes need confirmation |
+
+The orchestrator runs a **bounded plan**: a fixed workflow per task (sequential, or parallel fan-out such as weather + research + budget at the same time), not open-ended agent-to-agent chat. Maximum depth 2, no agent may call itself, and global step and time budgets apply.
+
+## 9. Observability & evaluation (AI-M9)
+
+- Every call is recorded in `ai.usage_records`: timestamp, task, agent, provider, model, outcome category, latency, input/output tokens, estimated cost (0 for free tiers), wasFallback, hashed user ID. **No prompt or response bodies are stored by default.** A debug-sampling mode stores redacted bodies for admins only, for 7 days.
+- **Admin dashboard** (`AdminOnly` policy): totals, by provider/model/agent, success/failure, fallback events, latency percentiles, tokens, cost estimates, quota remaining, model status, RAG recall@k, agent eval scores. Filters by date, provider, model and agent.
+- Evaluation harness: scenario fixtures (solo / family with kids / tight budget / multi-city / adversarial prompt injection) scored by schema validity, grounding rate, constraint satisfaction (budget, dates, kid-friendly tags) and latency. Runs nightly against live providers when keys exist, and in CI against recorded responses.
+
+## 10. AI milestone gates
+
+| Milestone | Must be proven by automated tests |
+|---|---|
+| AI-M1 | Contracts, registry, config binding, policy engine. A fake provider is routed correctly |
+| AI-M2 | Gemini adapter: real call (when a key is present) + recorded-response tests for 200 / 429 / quota / 5xx / malformed |
+| AI-M3 | OpenRouter `:free` adapter, same matrix; free-only guard prevents paid models |
+| AI-M4 | Ollama adapter + embeddings against a real container (Testcontainers) |
+| AI-M5 | Grok adapter exists but **stays disabled** without budget/allowance; the guard is tested |
+| AI-M6 | Fault-injection tests: timeout, 429, quota, malformed, total outage → each falls back correctly, no retries on permanent errors, circuit opens and closes |
+| AI-M7 | Ingestion, hybrid retrieval, isolation (user B never retrieves A's private chunks), re-embed, recall@k baseline |
+| AI-M8 | Orchestrated planner end to end; limits enforced; consequential tool requires confirmation |
+| AI-M9 | Dashboard numbers reconcile with `usage_records`; admin-only access tested |
+
+How these interleave with the product milestones is in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).

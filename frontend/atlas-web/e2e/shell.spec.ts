@@ -1,4 +1,5 @@
-import { navigation } from '../src/app/navigation'
+import { accountPaths, navigation } from '../src/app/navigation'
+import { createVerifiedUser, servicesUp, signInThroughUi } from './accounts'
 import { expect, isMobile, test } from './fixtures'
 
 test.describe('landing page', () => {
@@ -20,23 +21,35 @@ test.describe('landing page', () => {
 test.describe('navigation', () => {
   for (const group of navigation) {
     for (const item of group.items) {
-      test(`${item.label} page opens with its own heading`, async ({ page }) => {
+      const needsAccount = accountPaths.has(item.path)
+      test(`${item.label} page ${needsAccount ? 'asks guests to sign in' : 'opens with its own heading'}`, async ({ page }) => {
         await page.goto(item.path)
-        await expect(page.getByRole('heading', { level: 1, name: item.label })).toBeVisible()
+        if (needsAccount) {
+          await expect(page).toHaveURL(new RegExp(`/sign-in\\?next=${encodeURIComponent(item.path)}$`))
+          await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+        } else {
+          await expect(page.getByRole('heading', { level: 1, name: item.label })).toBeVisible()
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
         expect(overflow).toBeLessThanOrEqual(0)
       })
     }
   }
 
-  test('every sidebar link routes correctly', async ({ page, viewport }) => {
+  test('every sidebar link routes correctly for a signed-in traveller', async ({ page, request, viewport }) => {
     test.skip(isMobile(viewport?.width), 'Sidebar is desktop-only; the drawer is tested separately')
-    await page.goto('/discover')
+    const missing = await servicesUp(request)
+    test.skip(missing !== null, missing ?? '')
+    test.slow()
+    const user = await createVerifiedUser(request, 'Sidebar Check')
+    await signInThroughUi(page, user.email)
     const nav = page.getByRole('navigation', { name: 'Main' })
     for (const item of navigation.flatMap((g) => g.items)) {
       await nav.getByRole('link', { name: item.label, exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`${item.path}$`))
-      await expect(page.getByRole('heading', { level: 1, name: item.label })).toBeVisible()
+      // The profile page is headed with the person's own name.
+      const heading = item.path === '/profile' ? user.displayName : item.label
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     }
   })
 
@@ -45,13 +58,13 @@ test.describe('navigation', () => {
     await page.goto('/discover')
     await page.getByRole('button', { name: 'Open menu' }).click()
     const drawer = page.getByRole('dialog')
-    await drawer.getByRole('link', { name: 'Budget & expenses' }).click()
-    await expect(page).toHaveURL(/\/budget$/)
+    await drawer.getByRole('link', { name: 'Travel guides' }).click()
+    await expect(page).toHaveURL(/\/guides$/)
     await expect(drawer).toBeHidden()
   })
 
   test('mobile tab bar is visible on small screens only', async ({ page, viewport }) => {
-    await page.goto('/trips')
+    await page.goto('/discover')
     const bar = page.getByRole('navigation', { name: 'Quick' })
     if (isMobile(viewport?.width)) await expect(bar).toBeVisible()
     else await expect(bar).toBeHidden()
@@ -70,12 +83,13 @@ test.describe('header', () => {
     await page.getByPlaceholder('Search pages in Atlas').fill('budget')
     await expect(page.getByRole('option').first()).toContainText('Budget & expenses')
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/budget$/)
+    // Budgets hold a person's own data, so a guest is asked to sign in on the way.
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fbudget$/)
   })
 
   test('Ctrl+K opens search and Escape closes it', async ({ page }) => {
-    await page.goto('/trips')
-    await expect(page.getByRole('heading', { level: 1, name: 'My trips' })).toBeVisible()
+    await page.goto('/discover')
+    await expect(page.getByRole('heading', { level: 1, name: 'Discover' })).toBeVisible()
     await page.keyboard.press('Control+k')
     await expect(page.getByPlaceholder('Search pages in Atlas')).toBeVisible()
     await page.keyboard.press('Escape')

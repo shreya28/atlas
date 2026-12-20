@@ -1,5 +1,5 @@
 using System.Reflection;
-using Atlas.Api.Infrastructure;
+using Atlas.Infrastructure.Http;
 using Atlas.Infrastructure.Persistence.Platform;
 using Atlas.SharedKernel.Messaging;
 using Atlas.SharedKernel.Results;

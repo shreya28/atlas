@@ -1,30 +1,5 @@
 import { Link } from 'react-router'
-import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
-
-export function SignInPage() {
-  return (
-    <div className="grid min-h-dvh place-items-center bg-paper px-5">
-      <div className="w-full max-w-md">
-        <Link to="/" aria-label="Atlas home">
-          <Logo />
-        </Link>
-        <h1 className="mt-10 font-display text-display-md text-ink">Accounts are on their way</h1>
-        <p className="mt-4 text-ink-muted">
-          Sign-in and registration open with the accounts release. Until then you can look around everything that’s already open as a guest.
-        </p>
-        <div className="mt-8 flex gap-3">
-          <Button asChild>
-            <Link to="/discover">Look around</Link>
-          </Button>
-          <Button variant="secondary" asChild>
-            <Link to="/">Back to the start</Link>
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export function NotFoundPage() {
   return (

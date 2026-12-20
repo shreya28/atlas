@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Atlas.Infrastructure.Persistence.Platform;
 
-/// <summary>Owns the <c>platform</c> schema: outbox, audit log, idempotency keys.</summary>
-public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> options) : DbContext(options)
+/// <summary>Owns the <c>platform</c> schema: outbox, audit log, idempotency keys, data-protection keys.</summary>
+public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
     public const string Schema = "platform";
 
@@ -12,6 +13,12 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+    /// <summary>
+    /// ASP.NET Core data-protection key ring (signs session cookies and account tokens). Kept in the database so
+    /// sessions survive restarts and work across instances. Encrypted at rest with Key Vault from M13.
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,5 +55,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             b.Property(x => x.RequestHash).HasMaxLength(64);
             b.HasIndex(x => x.ExpiresAt);
         });
+
+        modelBuilder.Entity<DataProtectionKey>(b => b.ToTable("data_protection_keys"));
     }
 }

@@ -6,8 +6,46 @@ _Last updated: 2026-12-20_
 |---|---|---|
 | M0 Discovery & architecture | ✅ Complete (approved) | Docs and 10 ADRs in `docs/` |
 | M1 Foundation & design system | ✅ Complete, with one open item (below) | Test runs listed under "M1 verification log" |
-| M2 Auth & profiles | ⏭ Next | – |
-| M3 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+| M2 Auth & profiles | ✅ Complete | Test runs listed under "M2 verification log" |
+| M3 Destinations | ⏭ Next | – |
+| M4 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+
+## M2 verification log (2026-12-20, run on the development machine)
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **71 / 71 passed**: unit 25, architecture 8, integration 38. Integration runs against real PostGIS, Azurite and Mailpit containers and reads the real emails |
+| EF model drift | `has-pending-model-changes` for `PlatformDbContext` and `IdentityModuleDbContext` | No pending changes (both now checked in CI) |
+| Clean-database migrations | Integration fixture migrates a fresh container; `Atlas.MigrationService` against compose Postgres | Platform and identity migrations apply |
+| Frontend lint / types / unit / build | `npm run lint`, `typecheck`, `test`, `build` | Clean; **18 / 18** Vitest |
+| End-to-end | `npx playwright test`, 4 viewports, real API + Mailpit + Azurite | **188 passed, 4 skipped, 0 failed** (192 checks). Skips are by design: sidebar test below `lg`, drawer test above it. During the run the API logged no 500s and Postgres did not restart |
+| Accessibility | axe WCAG 2.x A/AA on sign-in, sign-up, forgot password, privacy, profile and settings (signed in), both themes | No violations |
+
+What the tests prove (selected):
+- Register, confirm by the emailed link, sign in, session, sign out; links are single-use and tamper-proof.
+- No account enumeration: register, forgot password and sign-in answer identically for known and unknown addresses; weak-password errors do not depend on whether the address exists.
+- Lockout after 5 wrong passwords, even against the right one; a password reset lifts it.
+- Session cookie is HttpOnly and SameSite=Lax; outside Development it is `__Host-` prefixed and Secure.
+- Requests without the antiforgery token are refused; auth endpoints are rate limited (429).
+- Changing the password or "sign out everywhere" ends other sessions (security stamp checked on every request in tests).
+- **Cross-account isolation**: another user (or a guest) gets 404 for a private profile and its photo; `/me`, updates and the data export only ever touch the session's own account, even when another user's id is sent in the body.
+- Avatars: type decided by content, not name; 5 MB cap; decompression-bomb guard; cropped to 512 px WebP; EXIF/GPS removed (checked byte-for-byte).
+- Account deletion requires the password and removes the user, profile, preferences, consents and photo; an anonymous audit row remains.
+
+### Fixed during M2 verification
+
+- **Postgres crashed under parallel E2E load (compose only).** Postgres ran as PID 1 in its container and adopted the healthcheck's orphaned `pg_isready` when Docker killed a slow check; Postgres 18 treated that child's exit code 2 as a crashed backend and restarted all connections ("database system is in recovery mode"), which surfaced as API 500s. Fixed with `init: true` and an exec-form healthcheck in `compose.yaml`. Verified: no restarts in later runs.
+- **Unhandled exceptions were not logged.** A 500 left no stack trace. `UnhandledExceptionLogger` now logs every unhandled exception with its trace id; requests the client abandoned are recorded as 499 at debug level, not as server errors.
+- **Stale variable names** in `.env.example` (`Email__SmtpHost`, `App__PublicBaseUrl`) corrected to the names the code reads.
+
+### Known limits (by design, tracked)
+
+- Under the full parallel E2E load on this machine, one Azurite blob health check timed out (14.7 s) and was reported unhealthy once; no user request failed. Local emulator latency, kept on watch for M13 performance work.
+
+- Account emails are queued in memory with retries (1 s, 5 s, 20 s). An email queued when the API crashes is lost; the person can ask for another link. Durable delivery through the outbox arrives in M13.
+- `home_city` is free text until destinations exist (M3).
+- The privacy notice and terms are a **draft** marked as such on the page, with a `[CONFIRM: grievance officer]` placeholder. They need legal review before public launch.
 
 ## M1 verification log (2026-12-20, run on the development machine)
 

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Atlas.MigrationService;
@@ -15,7 +16,11 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
         {
             await using var scope = services.CreateAsyncScope();
             // Order matters once modules reference identity.users: platform first, then identity, then the rest.
-            DbContext[] contexts = [scope.ServiceProvider.GetRequiredService<PlatformDbContext>()];
+            DbContext[] contexts =
+            [
+                scope.ServiceProvider.GetRequiredService<PlatformDbContext>(),
+                scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>(),
+            ];
             foreach (var context in contexts)
             {
                 var strategy = context.Database.CreateExecutionStrategy();

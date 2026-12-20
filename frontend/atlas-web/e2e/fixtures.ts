@@ -6,7 +6,7 @@ let apiUp: boolean | undefined
 async function isApiUp(baseURL: string): Promise<boolean> {
   if (apiUp === undefined) {
     try {
-      const res = await fetch(new URL('/health/ready', baseURL), { signal: AbortSignal.timeout(3000) })
+      const res = await fetch(new URL('/health/ready', baseURL), { signal: AbortSignal.timeout(15_000) })
       apiUp = res.ok
     } catch {
       apiUp = false

@@ -1,15 +1,21 @@
 using Atlas.SharedKernel.Results;
+using Microsoft.AspNetCore.Http;
 
-namespace Atlas.Api.Infrastructure;
+namespace Atlas.Infrastructure.Http;
 
 /// <summary>Maps use-case results to HTTP. Failures become RFC 9457 ProblemDetails with a stable errorCode.</summary>
-internal static class ResultHttpExtensions
+public static class ResultHttpExtensions
 {
     public static IResult ToHttpResult<T>(this Result<T> result) =>
         result.Match(value => TypedResults.Ok(value), ToProblem);
 
+    /// <summary>For commands whose success has no body (204) or is "accepted for processing" (202).</summary>
+    public static IResult ToHttpResult<T>(this Result<T> result, Func<T, IResult> onSuccess) =>
+        result.Match(onSuccess, ToProblem);
+
     public static IResult ToProblem(Error error)
     {
+        ArgumentNullException.ThrowIfNull(error);
         var status = error.Kind switch
         {
             ErrorKind.Validation => StatusCodes.Status400BadRequest,

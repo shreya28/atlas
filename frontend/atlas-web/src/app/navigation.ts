@@ -72,19 +72,26 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Travel statistics', path: '/stats', icon: ChartColumn, milestone: 'M12', summary: 'Countries, cities and distance travelled, counted from your trips.' },
       { label: 'Achievements', path: '/achievements', icon: Award, milestone: 'M12', summary: 'Milestones you reach as you travel.' },
-      { label: 'Profile', path: '/profile', icon: UserRound, milestone: 'M2', summary: 'Your public travel profile and photo.' },
-      { label: 'Settings', path: '/settings', icon: Settings, milestone: null, summary: 'Appearance, and the status of the Atlas service.' },
+      { label: 'Profile', path: '/profile', icon: UserRound, milestone: null, summary: 'Your travel profile, photo and who can see them.' },
+      { label: 'Settings', path: '/settings', icon: Settings, milestone: null, summary: 'Appearance, travel preferences, password and your data.' },
     ],
   },
 ]
 
 export const allNavItems = navigation.flatMap((g) => g.items)
 
+/** Groups whose pages hold a person's own data and so need an account. */
+const accountGroups = new Set(['Your world', 'Plan', 'Personal'])
+
+/** Paths that need a signed-in account. Settings stays open: appearance works for guests. */
+export const accountPaths = new Set(
+  navigation.filter((g) => accountGroups.has(g.label)).flatMap((g) => g.items.map((i) => i.path)).filter((p) => p !== '/settings'),
+)
+
 /** Shown in the mobile bottom bar: the five most-used destinations. */
 export const mobilePrimary = ['/discover', '/trips', '/planner', '/feed', '/profile']
 
 export const milestoneNames: Record<string, string> = {
-  M2: 'Accounts and profiles',
   M3: 'Destination discovery',
   M4: 'Interactive map',
   M5: 'My trips',

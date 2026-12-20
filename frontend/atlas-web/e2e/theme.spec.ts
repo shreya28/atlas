@@ -17,7 +17,7 @@ test('dark theme applies, persists across reloads, and changes the palette', asy
 })
 
 test('profile menu theme choice works', async ({ page }) => {
-  await page.goto('/trips')
+  await page.goto('/discover')
   await page.getByRole('button', { name: 'Account and appearance' }).click()
   await page.getByRole('menuitemradio', { name: 'Dark' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)

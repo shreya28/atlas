@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Modules/">
+    <Project Path="src/Modules/Atlas.Modules.Identity/Atlas.Modules.Identity.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Atlas.Api/Atlas.Api.csproj" />
     <Project Path="src/Atlas.AppHost/Atlas.AppHost.csproj" />

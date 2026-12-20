@@ -1,0 +1,76 @@
+import { Link } from 'react-router'
+import { Logo } from '@/components/brand/Logo'
+
+/**
+ * Plain-language summary of what the code actually does with personal data (DPDP Act, 2023).
+ * DRAFT: must be reviewed by a qualified lawyer before Atlas is offered to the public.
+ */
+export function PrivacyPage() {
+  return (
+    <div className="min-h-dvh bg-paper">
+      <div className="mx-auto max-w-2xl px-5 py-8 sm:py-14">
+        <Link to="/" aria-label="Atlas home">
+          <Logo />
+        </Link>
+        <main className="mt-12">
+          <h1 className="font-display text-display-md text-ink">Privacy and terms</h1>
+          <p className="mt-4 rounded-md border border-line-strong bg-raised px-4 py-3 text-sm text-ink">
+            Draft for review. This page describes how Atlas handles your data today. It has not yet been reviewed by a lawyer and will be
+            replaced by the final notice before public launch.
+          </p>
+
+          <div className="mt-10 space-y-8 text-ink [&_h2]:text-lg [&_h2]:font-medium [&_li]:mt-1.5 [&_p]:mt-2 [&_p]:text-ink-muted [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:text-ink-muted">
+            <section>
+              <h2>What we collect</h2>
+              <ul>
+                <li>Your email address and a one-way hash of your password, to run your account.</li>
+                <li>What you choose to add: name, profile address, bio, home city, photo and travel preferences.</li>
+                <li>When you agreed to these terms and this notice, and which version.</li>
+                <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
+              </ul>
+            </section>
+            <section>
+              <h2>How we use it</h2>
+              <p>
+                Only to provide Atlas to you: signing you in, showing your profile the way you set it, and emailing you about your account. We
+                don’t sell your data or use it for advertising.
+              </p>
+            </section>
+            <section>
+              <h2>Who can see it</h2>
+              <p>
+                Your profile is private unless you make it public. A public profile shows only your name, profile address, photo, bio and
+                home city. Your email address is never shown to anyone.
+              </p>
+            </section>
+            <section>
+              <h2>Photos</h2>
+              <p>
+                We crop and re-save every profile photo, which removes hidden details such as the camera and the place it was taken.
+              </p>
+            </section>
+            <section>
+              <h2>Your choices</h2>
+              <ul>
+                <li>Download a copy of your data at any time from Settings.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences and sign-in straight away.</li>
+              </ul>
+            </section>
+            <section id="terms">
+              <h2>Terms of use</h2>
+              <ul>
+                <li>Keep your password to yourself and tell us if you think someone else has used your account.</li>
+                <li>Only upload photos and text you have the right to share, and nothing unlawful or abusive.</li>
+                <li>Travel information in Atlas is guidance. Check opening times, prices and entry rules before you rely on them.</li>
+              </ul>
+            </section>
+            <section>
+              <h2>Contact</h2>
+              <p>[CONFIRM: grievance officer name and contact address]</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}

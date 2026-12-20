@@ -49,7 +49,7 @@ public class DispatcherTests
 
         result.IsSuccess.Should().BeFalse();
         result.Error!.Kind.Should().Be(ErrorKind.Validation);
-        result.Error.Details.Should().ContainKey("Text");
+        result.Error.Details.Should().ContainKey("text", "error keys match the camelCase JSON field names");
         EchoHandler.Calls.Should().Be(before);
     }
 }

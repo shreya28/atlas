@@ -5,10 +5,13 @@ using Atlas.Api.Infrastructure;
 using Atlas.Infrastructure;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Identity;
+using Atlas.Modules.Identity.Persistence;
 using Atlas.SharedKernel.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,11 +29,18 @@ builder.Services.AddDbContext<PlatformDbContext>((sp, options) => options
     .UseAtlasPostgres(connectionString, PlatformDbContext.Schema)
     .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
 builder.EnrichNpgsqlDbContext<PlatformDbContext>();
+builder.AddAzureBlobServiceClient("blobs");
+builder.Services.AddAtlasWebInfrastructure(builder.Configuration);
+
+// ---- Modules ----
+builder.Services.AddIdentityModule(builder.Configuration, builder.Environment, connectionString);
+builder.EnrichNpgsqlDbContext<IdentityModuleDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly);
 
 // ---- HTTP surface ----
+builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
     ctx.ProblemDetails.Extensions["traceId"] = System.Diagnostics.Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier);
 builder.Services.AddApiVersioning(o =>
@@ -81,9 +91,16 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<SecurityHeadersMiddleware>();
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, _, ex) =>
+    // A client that hung up mid-response is not a server failure; keep error level for real ones.
+    ctx.RequestAborted.IsCancellationRequested ? LogEventLevel.Debug
+    : ex is not null || ctx.Response.StatusCode >= 500 ? LogEventLevel.Error
+    : LogEventLevel.Information);
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
+app.UseAtlasAntiforgery();
 
 // API docs are for local development and tests only; never exposed in Staging or Production.
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
@@ -95,6 +112,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 var versions = app.NewApiVersionSet().HasApiVersion(new ApiVersion(1)).ReportApiVersions().Build();
 var v1 = app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions);
 v1.MapMetaEndpoints();
+v1.MapIdentityEndpoints();
 
 app.MapDefaultEndpoints();
 

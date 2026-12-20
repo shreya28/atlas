@@ -1,8 +1,12 @@
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Identity.Persistence;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Testcontainers.Azurite;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(Atlas.IntegrationTests.AtlasApiFactory))]
@@ -10,8 +14,9 @@ using Testcontainers.PostgreSql;
 namespace Atlas.IntegrationTests;
 
 /// <summary>
-/// Real API over a real PostGIS container (same image as dev). Migrations are applied exactly
-/// as the MigrationService does. Requires Docker; without it the fixture fails loudly rather than skipping silently.
+/// The real API over real infrastructure in containers, the same images as local development:
+/// PostGIS (database), Azurite (blob storage) and Mailpit (catches every email so tests can read it).
+/// Requires Docker; without it the fixture fails loudly rather than skipping silently.
 /// </summary>
 public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -21,25 +26,50 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         .WithPassword("integration-tests-only")
         .Build();
 
+    private readonly AzuriteContainer _azurite = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:3.38.0")
+        .WithCommand("--skipApiVersionCheck")
+        .Build();
+
+    private readonly IContainer _mailpit = new ContainerBuilder("axllent/mailpit:v1.35.1")
+        .WithPortBinding(1025, true)
+        .WithPortBinding(8025, true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(8025).ForPath("/api/v1/info")))
+        .Build();
+
     public string ConnectionString => _postgres.GetConnectionString();
+
+    public Mailpit Mail { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
-        await _postgres.StartAsync();
-        Environment.SetEnvironmentVariable("ConnectionStrings__atlas", ConnectionString);
+        await Task.WhenAll(_postgres.StartAsync(), _azurite.StartAsync(), _mailpit.StartAsync());
+        Mail = new Mailpit(new Uri($"http://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(8025)}"));
+
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.MigrateAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:atlas", ConnectionString);
+        builder.UseSetting("ConnectionStrings:blobs", _azurite.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:mailpit", $"Endpoint=smtp://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(1025)}");
+        builder.UseSetting("App:PublicUrl", "http://localhost:5173");
+        // High enough that the suite never trips it; one test lowers it to prove the limit works.
+        builder.UseSetting("RateLimiting:AuthPermitPerMinute", "10000");
+        builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");
+        // Check the session's security stamp on every request so revocation tests are deterministic.
+        builder.UseSetting("Auth:SessionRevalidationInterval", "00:00:00");
     }
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        Mail?.Dispose();
         await _postgres.DisposeAsync();
+        await _azurite.DisposeAsync();
+        await _mailpit.DisposeAsync();
     }
 }

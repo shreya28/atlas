@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Atlas.SharedKernel.Results;
 using FluentValidation;
 
@@ -23,7 +24,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         }
 
         var details = failures
-            .GroupBy(f => f.PropertyName)
+            .GroupBy(f => JsonNamingPolicy.CamelCase.ConvertName(f.PropertyName)) // keys match the JSON field names
             .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).Distinct().ToArray());
         return Error.Validation(details);
     }

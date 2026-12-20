@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { apiGet, type ServiceMeta } from '@/lib/api'
 import { useTheme, type ThemePreference } from '@/lib/theme-context'
 import { cn } from '@/lib/utils'
+import { AccountSettings } from './settings/AccountSettings'
 
 const options: { value: ThemePreference; label: string; hint: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Light', hint: 'Linen and forest', icon: Sun },
@@ -47,6 +48,8 @@ export function SettingsPage() {
           })}
         </div>
       </section>
+
+      <AccountSettings />
 
       <ServiceStatus />
     </div>

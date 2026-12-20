@@ -1,26 +1,42 @@
 import { createBrowserRouter } from 'react-router'
 import { LandingPage } from '@/pages/landing/LandingPage'
-import { allNavItems } from './navigation'
+import { accountPaths, allNavItems } from './navigation'
+
+const modulePage = (item: (typeof allNavItems)[number]) => ({
+  path: item.path.slice(1),
+  lazy: async () => {
+    const { ModulePage } = await import('@/pages/ModulePage')
+    return { Component: () => <ModulePage item={item} /> }
+  },
+})
+
+const comingSoon = allNavItems.filter((item) => item.milestone !== null)
+const auth = () => import('@/pages/auth/AuthPages')
 
 // The landing page is eager (first paint); everything behind it is split into its own chunk.
-const moduleRoutes = allNavItems
-  .filter((item) => item.milestone !== null)
-  .map((item) => ({
-    path: item.path.slice(1),
-    lazy: async () => {
-      const { ModulePage } = await import('@/pages/ModulePage')
-      return { Component: () => <ModulePage item={item} /> }
-    },
-  }))
-
 export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
-  { path: '/sign-in', lazy: async () => ({ Component: (await import('@/pages/SimplePages')).SignInPage }) },
+  { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
+  { path: '/sign-up', lazy: async () => ({ Component: (await auth()).SignUpPage }) },
+  { path: '/check-email', lazy: async () => ({ Component: (await auth()).CheckEmailPage }) },
+  { path: '/verify-email', lazy: async () => ({ Component: (await auth()).VerifyEmailPage }) },
+  { path: '/forgot-password', lazy: async () => ({ Component: (await auth()).ForgotPasswordPage }) },
+  { path: '/reset-password', lazy: async () => ({ Component: (await auth()).ResetPasswordPage }) },
+  { path: '/privacy', lazy: async () => ({ Component: (await import('@/pages/PrivacyPage')).PrivacyPage }) },
   {
     lazy: async () => ({ Component: (await import('@/components/shell/AppShell')).AppShell }),
     children: [
-      ...moduleRoutes,
+      ...comingSoon.filter((item) => !accountPaths.has(item.path)).map(modulePage),
+      { path: 'u/:handle', lazy: async () => ({ Component: (await import('@/pages/profile/PublicProfilePage')).PublicProfilePage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }) },
+      {
+        // Pages holding a person's own data: guests are asked to sign in first.
+        lazy: async () => ({ Component: (await import('@/components/account/RequireAccount')).RequireAccount }),
+        children: [
+          ...comingSoon.filter((item) => accountPaths.has(item.path)).map(modulePage),
+          { path: 'profile', lazy: async () => ({ Component: (await import('@/pages/profile/ProfilePage')).ProfilePage }) },
+        ],
+      },
       { path: '*', lazy: async () => ({ Component: (await import('@/pages/SimplePages')).NotFoundPage }) },
     ],
   },

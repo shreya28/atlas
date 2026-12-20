@@ -20,9 +20,14 @@ PostgreSQL 18 with the **PostGIS** extension (spatial queries) and **pgvector** 
 
 ## 2. Schemas and core tables
 
-### `identity` (M2)
+### `identity` (M2, as built)
 
-- `users` (Identity tables, Guid key) · `user_profiles` (user_id PK/FK, display_name, handle **unique citext**, bio, avatar_media_id, home_city_id, visibility) · `user_preferences` (currency, units, language, theme, travel styles `text[]`, notification prefs jsonb) · `roles` / `user_roles` · `user_consents` (user_id, consent_type, version, granted_at, revoked_at)
+- ASP.NET Core Identity tables, Guid keys: `users`, `roles` (seeded: User, Moderator, Admin with fixed ids), `user_roles`, `user_claims`, `user_logins`, `user_tokens`, `role_claims`.
+- `user_profiles` (user_id PK/FK, display_name ≤ 60, handle **unique citext** `^[a-z0-9_]{3,30}$` with reserved names, bio ≤ 280, home_city text ≤ 100 (becomes a destination reference in M3), visibility private|public, avatar_blob_name, avatar_updated_at, updated_at).
+- `user_preferences` (user_id PK/FK, currency ISO 4217 from the ECB list or null, distance_unit, travel_styles `text[]`, updated_at). Theme stays on the device; there are no notification preferences until notifications exist.
+- `user_consents` (id, user_id, consent_type terms|privacy, version, granted_at, revoked_at).
+- Profile, preferences and consents are deleted with the user. Avatars live in the private blob container `avatars` as `{userId}/{random}.webp`.
+- `platform.data_protection_keys` holds the ASP.NET Data Protection key ring that signs cookies and email tokens.
 
 ### `destinations` (M3–M4)
 

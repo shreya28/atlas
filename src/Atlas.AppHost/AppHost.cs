@@ -29,9 +29,12 @@ var api = builder.AddDotnetProject("api", "../Atlas.Api/Atlas.Api.csproj")
     .WaitForCompletion(migrations)
     .WithHttpHealthCheck("/health/ready");
 
-builder.AddViteApp("web", "../../frontend/atlas-web")
+var web = builder.AddViteApp("web", "../../frontend/atlas-web")
     .WithEnvironment("ATLAS_API_URL", api.GetEndpoint("http"))
     .WithReference(api)
     .WaitFor(api);
+
+// Links in account emails point at the web app.
+api.WithEnvironment("App__PublicUrl", web.GetEndpoint("http"));
 
 await builder.Build().RunAsync().ConfigureAwait(false);

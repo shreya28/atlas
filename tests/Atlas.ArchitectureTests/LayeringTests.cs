@@ -1,5 +1,6 @@
 using System.Reflection;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Identity;
 using Atlas.SharedKernel.Results;
 using NetArchTest.Rules;
 
@@ -11,6 +12,11 @@ public class LayeringTests
     private static readonly Assembly SharedKernel = typeof(Result<>).Assembly;
     private static readonly Assembly Infrastructure = typeof(PlatformDbContext).Assembly;
     private static readonly Assembly Api = typeof(Program).Assembly;
+
+    /// <summary>Every module assembly. Add each new module here when its milestone starts.</summary>
+    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name! };
+
+    private static Assembly Load(string name) => Assembly.Load(name);
 
     [Fact]
     public void SharedKernel_does_not_depend_on_persistence_or_hosts()
@@ -42,6 +48,43 @@ public class LayeringTests
         var result = Types.InAssembly(Api).That().HaveNameEndingWith("Endpoints")
             .ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore").GetResult();
         result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Modules_do_not_depend_on_the_api_host(string module)
+    {
+        var result = Types.InAssembly(Load(module)).ShouldNot().HaveDependencyOn("Atlas.Api").GetResult();
+        result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Module_handlers_are_internal_and_sealed(string module)
+    {
+        var result = Types.InAssembly(Load(module)).That().HaveNameEndingWith("Handler")
+            .Should().NotBePublic().And().BeSealed().GetResult();
+        result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Module_endpoints_do_not_use_DbContexts_directly(string module)
+    {
+        var result = Types.InAssembly(Load(module)).That().HaveNameEndingWith("Endpoints")
+            .ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore").GetResult();
+        result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Fact]
+    public void Identity_tables_all_live_in_the_identity_schema()
+    {
+        // ADR-0003: one schema per module. Inspects the real EF model (no database needed).
+        var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.Modules.Identity.Persistence.IdentityModuleDbContext>();
+        Atlas.Infrastructure.Persistence.AtlasDbContextOptions.UseAtlasPostgres(options, "Host=localhost", "identity");
+        using var db = new Atlas.Modules.Identity.Persistence.IdentityModuleDbContext(options.Options);
+        db.Model.GetEntityTypes().Select(e => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(e)).Distinct()
+            .Should().Equal("identity");
     }
 
     private static string Describe(NetArchTest.Rules.TestResult result) =>

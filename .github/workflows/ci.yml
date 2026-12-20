@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  backend:
+    name: Backend (build, unit, architecture, integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Atlas.slnx
+      - name: Build (warnings are errors)
+        run: dotnet build Atlas.slnx --no-restore -c Release
+      # Integration tests start a real PostGIS container through Testcontainers (Docker is preinstalled on ubuntu runners).
+      - name: Test
+        run: dotnet test --solution Atlas.slnx --no-build -c Release
+      - name: Check for pending model changes
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes \
+            --project src/Atlas.Infrastructure --startup-project src/Atlas.Infrastructure \
+            --context PlatformDbContext --no-build --configuration Release
+
+  frontend:
+    name: Frontend (lint, types, unit, build, e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend/atlas-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/atlas-web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      # No API runs in this job, so the live-API check skips itself; everything else runs on four viewports.
+      - name: End-to-end tests
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/atlas-web/playwright-report
+          retention-days: 7

@@ -32,3 +32,4 @@ Thumbs.db
 # local data
 .data/
 *.log
+.shots/

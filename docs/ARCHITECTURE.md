@@ -101,6 +101,8 @@ ATLAS/
     Atlas.AppHost/                .NET Aspire orchestration (dev)
     Atlas.ServiceDefaults/        OpenTelemetry, health checks, resilience defaults
     Atlas.SharedKernel/           building blocks (above)
+    Atlas.Infrastructure/         EF Core/Npgsql setup, interceptors, platform schema (outbox, audit, idempotency), migrations
+    Atlas.MigrationService/       one-shot worker that applies migrations before the API starts
     Atlas.AI/                     AI Gateway (see AI_ARCHITECTURE.md)
       Gateway/ Providers/{Gemini,OpenRouter,Ollama,Grok}/ Routing/ Fallback/
       QuotaManagement/ UsageTracking/ Retrieval/ Agents/ Evaluation/ Observability/ Contracts/
@@ -129,6 +131,8 @@ ATLAS/
   .github/workflows/              CI (M1 onward, full pipeline at M13)
   .env.example  Directory.Build.props  Directory.Packages.props  global.json  Atlas.slnx
 ```
+
+Module projects are created when their milestone starts, not up front (ADR-0002), so an empty project never pretends a feature exists. As of M1 the `Modules/` folder is empty.
 
 NuGet versions are managed centrally in `Directory.Packages.props`. `global.json` pins SDK 10.0.405 (with `rollForward: latestPatch`). Nullable reference types and `TreatWarningsAsErrors` are on for the src projects.
 

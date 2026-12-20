@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Atlas.Api/Atlas.Api.csproj" />
+    <Project Path="src/Atlas.AppHost/Atlas.AppHost.csproj" />
+    <Project Path="src/Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+    <Project Path="src/Atlas.MigrationService/Atlas.MigrationService.csproj" />
+    <Project Path="src/Atlas.ServiceDefaults/Atlas.ServiceDefaults.csproj" />
+    <Project Path="src/Atlas.SharedKernel/Atlas.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Atlas.ArchitectureTests/Atlas.ArchitectureTests.csproj" />
+    <Project Path="tests/Atlas.IntegrationTests/Atlas.IntegrationTests.csproj" />
+    <Project Path="tests/Atlas.UnitTests/Atlas.UnitTests.csproj" />
+  </Folder>
+</Solution>

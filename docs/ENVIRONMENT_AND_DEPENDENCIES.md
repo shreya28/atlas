@@ -10,7 +10,7 @@ Checked on **2026-12-20**. Versions came from the live registries (NuGet flat-co
 | CPU / RAM | 18 logical cores / 15.6 GB | OK for the dev stack. **RAM is tight** if Postgres, Redis, Azurite, Mailpit, the API, Vite *and* an Ollama model run together (see risk R3) |
 | GPU | Intel Arc (integrated) | Ollama runs on CPU or with limited Arc acceleration, so small models only (≤ 4B params, quantised) |
 | Disk | 105 GB free of 475 GB (C:) | OK; Docker images and Ollama models need about 15 GB |
-| **.NET SDK** | **None installed.** Only the 8.0.21 runtimes (out of support since 2026-11-10) | **Blocker for M1:** install .NET SDK 10.0.405 |
+| **.NET SDK** | At M0, none: only the 8.0.21 runtimes (out of support since 2026-11-10) | **Resolved in M1:** SDK 10.0.405 installed per-user at `%USERPROFILE%\.dotnet` with the official `dotnet-install.ps1` (no admin rights). User `PATH` and `DOTNET_ROOT` were set. |
 | Node.js / npm | 24.18.0 / 11.16.0 | OK (Node 24 is LTS) |
 | pnpm | not installed | Not needed; npm is used (ADR-0009) |
 | Git / GitHub CLI | 2.53.0 / 2.106.1, logged in as `shreya28` | OK |
@@ -103,7 +103,7 @@ These come mostly from third-party write-ups, and the sources conflict. Each AI 
 
 | # | Risk | Impact | Mitigation |
 |---|---|---|---|
-| R1 | No .NET SDK installed | Blocks M1 | Install SDK 10.0.405 (`winget install Microsoft.DotNet.SDK.10`) as the first M1 step, with your OK |
+| R1 | No .NET SDK installed | Blocked M1 | **Closed:** SDK 10.0.405 installed per-user in M1 |
 | R2 | Docker engine not running | Blocks database work and Testcontainers | Start Docker Desktop. Integration tests skip with a clear message when Docker is missing, and never report a fake pass |
 | R3 | 15.6 GB RAM | Slow dev loop once Ollama joins | Compose profiles (`core`, `ai`, `observability`). Ollama runs only when the `ai` profile is on, with ≤ 4B models |
 | R4 | Free AI tiers are small and change often | AI features become rate-limited or unavailable | Quota tracking, circuit breakers, cache identical requests, fallback chain ending in deterministic output. The UI says when it is degraded |

@@ -1,0 +1,37 @@
+// Local development orchestration. `dotnet run --project src/Atlas.AppHost` starts everything
+// and opens the Aspire dashboard (logs, traces, metrics).
+var builder = DistributedApplication.CreateBuilder(args);
+
+// PostGIS-enabled PostgreSQL 18, pinned. pgvector is added with AI-M7 (custom image, see docs).
+var postgres = builder.AddPostgres("postgres")
+    .WithImage("postgis/postgis", "18-3.6")
+    .WithDataVolume("atlas-postgres-data")
+    .WithLifetime(ContainerLifetime.Persistent);
+var atlasDb = postgres.AddDatabase("atlas");
+
+var redis = builder.AddRedis("redis").WithLifetime(ContainerLifetime.Persistent);
+
+var blobs = builder.AddAzureStorage("storage")
+    .RunAsEmulator(e => e.WithDataVolume("atlas-azurite-data").WithLifetime(ContainerLifetime.Persistent))
+    .AddBlobs("blobs");
+
+var mail = builder.AddMailPit("mailpit");
+
+var migrations = builder.AddDotnetProject("migrations", "../Atlas.MigrationService/Atlas.MigrationService.csproj")
+    .WithReference(atlasDb)
+    .WaitFor(atlasDb);
+
+var api = builder.AddDotnetProject("api", "../Atlas.Api/Atlas.Api.csproj")
+    .WithReference(atlasDb)
+    .WithReference(redis)
+    .WithReference(blobs)
+    .WithReference(mail)
+    .WaitForCompletion(migrations)
+    .WithHttpHealthCheck("/health/ready");
+
+builder.AddViteApp("web", "../../frontend/atlas-web")
+    .WithEnvironment("ATLAS_API_URL", api.GetEndpoint("http"))
+    .WithReference(api)
+    .WaitFor(api);
+
+await builder.Build().RunAsync().ConfigureAwait(false);

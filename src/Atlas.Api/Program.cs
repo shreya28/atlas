@@ -1,0 +1,105 @@
+using System.Threading.RateLimiting;
+using Asp.Versioning;
+using Atlas.Api.Features.Meta;
+using Atlas.Api.Infrastructure;
+using Atlas.Infrastructure;
+using Atlas.Infrastructure.Persistence;
+using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.SharedKernel.Messaging;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(formatProvider: System.Globalization.CultureInfo.InvariantCulture));
+
+// ---- Persistence ----
+var connectionString = builder.Configuration.GetConnectionString("atlas")
+    ?? throw new InvalidOperationException("Connection string 'atlas' is missing. Run through Atlas.AppHost, or set ConnectionStrings__atlas.");
+builder.Services.AddAtlasCoreInfrastructure();
+builder.Services.AddDbContext<PlatformDbContext>((sp, options) => options
+    .UseAtlasPostgres(connectionString, PlatformDbContext.Schema)
+    .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
+builder.EnrichNpgsqlDbContext<PlatformDbContext>();
+
+// ---- Application ----
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly);
+
+// ---- HTTP surface ----
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
+    ctx.ProblemDetails.Extensions["traceId"] = System.Diagnostics.Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier);
+builder.Services.AddApiVersioning(o =>
+    {
+        o.DefaultApiVersion = new ApiVersion(1);
+        o.ReportApiVersions = true;
+        o.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddApiExplorer(o =>
+    {
+        o.GroupNameFormat = "'v'VVV";
+        o.SubstituteApiVersionInUrl = true;
+    })
+    .AddOpenApi();
+
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    var perMinute = builder.Configuration.GetValue("RateLimiting:GlobalPermitPerMinute", 600);
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        ctx.Request.Path.StartsWithSegments("/health")
+            ? RateLimitPartition.GetNoLimiter("health")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.OnRejected = async (context, ct) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        await TypedResults.Problem(detail: "Too many requests. Wait a moment and try again.", statusCode: 429,
+            extensions: new Dictionary<string, object?> { ["errorCode"] = "rate_limited" }).ExecuteAsync(context.HttpContext).ConfigureAwait(false);
+    };
+});
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseSerilogRequestLogging();
+app.UseCors();
+app.UseRateLimiter();
+
+// API docs are for local development and tests only; never exposed in Staging or Production.
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+{
+    app.MapOpenApi().WithDocumentPerVersion();
+    app.MapScalarApiReference(o => o.WithTitle("Atlas API"));
+}
+
+var versions = app.NewApiVersionSet().HasApiVersion(new ApiVersion(1)).ReportApiVersions().Build();
+var v1 = app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions);
+v1.MapMetaEndpoints();
+
+app.MapDefaultEndpoints();
+
+await app.RunAsync().ConfigureAwait(false);
+
+#pragma warning disable CA1515 // public so WebApplicationFactory<Program> can reach it
+public partial class Program;
+#pragma warning restore CA1515

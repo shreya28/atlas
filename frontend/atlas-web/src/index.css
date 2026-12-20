@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/hanken-grotesk/index.css';
+
+/* Dark mode is class-driven so the user's explicit choice wins over the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  ATLAS design tokens.
+  Light: linen paper, sand, deep forest, brick terracotta.
+  Dark: a separately designed night palette (pine-charcoal), not an inversion.
+  Contrast targets: body text >= 4.5:1 on paper and surface (checked by e2e/contrast.spec.ts).
+*/
+:root {
+  --paper: #f6f2e8;
+  --surface: #ede5d4;
+  --surface-raised: #fdfbf6;
+  --ink: #22261f;
+  --ink-muted: #5c5448;
+  --ink-faint: #6b6255;
+  --line: #ddd2bf;
+  --line-strong: #c9bba3;
+  --forest: #1e4a38;
+  --forest-hover: #173a2c;
+  --on-forest: #f6f2e8;
+  --terracotta: #a4532f;
+  --olive: #66663a;
+  --sage: #9fb19a;
+  --sage-wash: #e3e8dc;
+  --danger: #9b2f24;
+  --focus: #1e4a38;
+  --scrim: rgb(34 38 31 / 0.45);
+  --shadow-1: 0 1px 2px rgb(60 48 30 / 0.06), 0 1px 1px rgb(60 48 30 / 0.04);
+  --shadow-2: 0 12px 32px -12px rgb(60 48 30 / 0.22), 0 2px 6px rgb(60 48 30 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #121614;
+  --surface: #1a1f1b;
+  --surface-raised: #222823;
+  --ink: #ebe5d8;
+  --ink-muted: #b0a796;
+  --ink-faint: #958c7e;
+  --line: #2c332d;
+  --line-strong: #3d463e;
+  --forest: #8db89e;
+  --forest-hover: #a3c9b1;
+  --on-forest: #10201a;
+  --terracotta: #d58c68;
+  --olive: #a9a872;
+  --sage: #7e9278;
+  --sage-wash: #1f2a23;
+  --danger: #e0826f;
+  --focus: #a3c9b1;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 16px 40px -12px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
+  --color-on-forest: var(--on-forest);
+  --color-terracotta: var(--terracotta);
+  --color-olive: var(--olive);
+  --color-sage: var(--sage);
+  --color-sage-wash: var(--sage-wash);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+  --color-scrim: var(--scrim);
+  --shadow-soft: var(--shadow-1);
+  --shadow-lifted: var(--shadow-2);
+}
+
+@theme {
+  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 2.15rem;
+  --text-display-md: 2.5rem;
+  --text-display-md--line-height: 2.85rem;
+  --text-display-lg: 3.75rem;
+  --text-display-lg--line-height: 3.95rem;
+  --text-display-xl: 5.25rem;
+  --text-display-xl--line-height: 5.15rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--terracotta) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .font-display {
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -4,7 +4,23 @@
 
 ATLAS is a travel platform for discovering destinations, planning trips with AI, travelling with friends, managing trip money, keeping travel memories and sharing with a travel community.
 
-**Status:** Milestone 0 (discovery and architecture) is done and waiting for approval. No application code exists yet. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+**Status:** Milestone 1 (foundation and design system) is complete. Product modules ship from M2 onwards. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+
+## Run it locally
+
+Prerequisites: .NET SDK 10.0.405, Node 24, Docker Desktop.
+
+```powershell
+# Everything at once (Postgres, Redis, Azurite, Mailpit, API, web) with the Aspire dashboard:
+dotnet run --project src/Atlas.AppHost
+
+# Or piece by piece:
+copy .env.example .env   # then set a local POSTGRES_PASSWORD
+docker compose -f infrastructure/docker/compose.yaml --env-file .env up -d
+cd frontend/atlas-web; npm install; npm run dev   # http://localhost:5173 (proxies /api to :5080)
+```
+
+Tests: `dotnet test --solution Atlas.slnx` (needs Docker), `npm test`, `npx playwright test` (in `frontend/atlas-web`).
 
 ## Documentation
 

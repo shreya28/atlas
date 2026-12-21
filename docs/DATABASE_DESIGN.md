@@ -29,7 +29,18 @@ PostgreSQL 18 with the **PostGIS** extension (spatial queries) and **pgvector** 
 - Profile, preferences and consents are deleted with the user. Avatars live in the private blob container `avatars` as `{userId}/{random}.webp`.
 - `platform.data_protection_keys` holds the ASP.NET Data Protection key ring that signs cookies and email tokens.
 
-### `destinations` (M3–M4)
+### `destinations` (M3, as built)
+
+- `countries` (code char(2) PK, name, continent, currency char(3) null, wikidata_id)
+- `destinations` (id uuid PK derived from the slug, slug **unique** and checked `^[a-z0-9]+(-[a-z0-9]+)*$`, name, kind, country_code FK, location `geography(point,4326)`, summary, best_months `smallint[]` (each 1–12), budget_level 1–4 CHECK, styles `text[]`, wikidata_id, search_name, search_keywords, updated_at, and a stored generated `search_vector` tsvector: name A + keywords B (simple), summary C (english))
+- `saved_places` (user_id, destination_id) PK both, saved_at; cascades when a destination is removed
+- `collections` (id, owner_id, name ≤60, description ≤280, created_at, updated_at) · `collection_items` (collection_id, destination_id) PK both, position, added_at; cascade from both sides
+
+Indexes as built: unique slug; GiST on `location` (nearby, KNN `<->`); GIN on `search_vector`; trigram GIN on `search_name`; GIN on `styles` and `best_months`; B-tree on `budget_level`, `country_code`, `saved_places(user_id, saved_at)`, `collections(owner_id, updated_at)` and `collection_items(destination_id)`. The integration suite checks the plans.
+
+Deviations from the original design below, and why, are listed in IMPLEMENTATION_STATUS (M3). The original M3–M4 plan is kept for M4:
+
+#### Planned for M4 (original design)
 
 - `countries` (code PK, name, continent, currency, languages, centroid geography)
 - `regions` (id, country_code FK, name)

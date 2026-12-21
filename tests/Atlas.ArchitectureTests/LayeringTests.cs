@@ -1,5 +1,6 @@
 using System.Reflection;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Destinations;
 using Atlas.Modules.Identity;
 using Atlas.SharedKernel.Results;
 using NetArchTest.Rules;
@@ -14,7 +15,7 @@ public class LayeringTests
     private static readonly Assembly Api = typeof(Program).Assembly;
 
     /// <summary>Every module assembly. Add each new module here when its milestone starts.</summary>
-    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name! };
+    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name! };
 
     private static Assembly Load(string name) => Assembly.Load(name);
 
@@ -48,6 +49,29 @@ public class LayeringTests
         var result = Types.InAssembly(Api).That().HaveNameEndingWith("Endpoints")
             .ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore").GetResult();
         result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Fact]
+    public void Modules_do_not_depend_on_each_other()
+    {
+        // Modules talk through SharedKernel contracts (for example IPersonalDataContributor), never directly.
+        var names = Modules.Select(row => (string)row.Data).ToList();
+        foreach (var module in names)
+        {
+            var others = names.Where(n => n != module).ToArray();
+            var result = Types.InAssembly(Load(module)).ShouldNot().HaveDependencyOnAny(others).GetResult();
+            result.IsSuccessful.Should().BeTrue(Describe(result));
+        }
+    }
+
+    [Fact]
+    public void Destinations_tables_all_live_in_the_destinations_schema()
+    {
+        using var db = new Atlas.Modules.Destinations.Persistence.DestinationsDbContext(
+            new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.Modules.Destinations.Persistence.DestinationsDbContext>()
+                .UseDestinationsPostgres("Host=localhost").Options as Microsoft.EntityFrameworkCore.DbContextOptions<Atlas.Modules.Destinations.Persistence.DestinationsDbContext>
+                ?? throw new InvalidOperationException());
+        db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "destinations");
     }
 
     [Theory]

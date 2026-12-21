@@ -5,10 +5,11 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { router } from '@/app/router'
 import { ThemeProvider } from '@/lib/theme'
+import { shouldRetry } from './lib/api'
 import './index.css'
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
+  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: shouldRetry } },
 })
 
 createRoot(document.getElementById('root')!).render(

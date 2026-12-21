@@ -4,6 +4,7 @@ using Atlas.Modules.Identity.Domain;
 using Atlas.Modules.Identity.Persistence;
 using Atlas.SharedKernel.Auditing;
 using Atlas.SharedKernel.Messaging;
+using Atlas.SharedKernel.Privacy;
 using Atlas.SharedKernel.Results;
 using Atlas.SharedKernel.Time;
 using FluentValidation;
@@ -206,11 +207,12 @@ public sealed record DataExport(
     object Preferences,
     IReadOnlyList<object> Consents,
     IReadOnlyList<string> Roles,
+    IReadOnlyDictionary<string, object> SavedInOtherAreas,
     string Note);
 
 internal sealed record ExportMyDataQuery(Guid UserId) : IRequest<DataExport>;
 
-internal sealed class ExportMyDataHandler(IdentityModuleDbContext db, IClock clock, IAuditTrail audit) : IRequestHandler<ExportMyDataQuery, DataExport>
+internal sealed class ExportMyDataHandler(IdentityModuleDbContext db, IClock clock, IAuditTrail audit, IEnumerable<IPersonalDataContributor> contributors) : IRequestHandler<ExportMyDataQuery, DataExport>
 {
     public async Task<Result<DataExport>> Handle(ExportMyDataQuery request, CancellationToken cancellationToken)
     {
@@ -224,6 +226,12 @@ internal sealed class ExportMyDataHandler(IdentityModuleDbContext db, IClock clo
 
         var roles = await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where ur.UserId == user.Id select r.Name!)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var other = new SortedDictionary<string, object>(StringComparer.Ordinal);
+        foreach (var contributor in contributors)
+        {
+            other[contributor.Section] = await contributor.ExportAsync(user.Id, cancellationToken).ConfigureAwait(false);
+        }
+
         await audit.RecordAsync("user.data_exported", user.Id, "user", user.Id.ToString(), cancellationToken: cancellationToken).ConfigureAwait(false);
 
         return new DataExport(
@@ -233,6 +241,7 @@ internal sealed class ExportMyDataHandler(IdentityModuleDbContext db, IClock clo
             new { user.Preferences.Currency, DistanceUnit = user.Preferences.DistanceUnit.ToString(), user.Preferences.TravelStyles },
             user.Consents.OrderBy(c => c.GrantedAt).Select(c => (object)new { c.ConsentType, c.Version, c.GrantedAt, c.RevokedAt }).ToList(),
             roles,
+            other,
             "This file contains everything Atlas stores about your account. Your profile photo can be downloaded from your profile page. Passwords are stored only as a one-way hash and are not included.");
     }
 }
@@ -249,7 +258,8 @@ internal sealed class DeleteAccountHandler(
     SignInManager<AtlasUser> signIn,
     IdentityModuleDbContext db,
     AvatarStore store,
-    IAuditTrail audit) : IRequestHandler<DeleteAccountCommand, Unit>
+    IAuditTrail audit,
+    IEnumerable<IPersonalDataContributor> contributors) : IRequestHandler<DeleteAccountCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteAccountCommand request, CancellationToken cancellationToken)
     {
@@ -262,6 +272,13 @@ internal sealed class DeleteAccountHandler(
         if (!await users.CheckPasswordAsync(user, request.Password).ConfigureAwait(false))
         {
             return Error.Validation(new Dictionary<string, string[]> { ["password"] = ["That isn’t your password."] });
+        }
+
+        // Other modules first: if the account row went first and an erase then failed, their data
+        // would be left with no account to delete it from. Erasers are idempotent, so a retry is safe.
+        foreach (var contributor in contributors)
+        {
+            await contributor.EraseAsync(user.Id, cancellationToken).ConfigureAwait(false);
         }
 
         var avatar = await db.Profiles.Where(p => p.UserId == user.Id).Select(p => p.AvatarBlobName).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);

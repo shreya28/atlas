@@ -4,6 +4,17 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- M3 destinations: a curated catalogue of 67 places in 37 countries (20 in India), seeded on every migration run without overwriting or deleting. Coordinates and country facts from Wikidata (CC0, attributed); summaries, best months and budget tiers by Atlas editors, pending editorial review.
+- M3 search: full-text plus typo-tolerant (trigram) search across names, countries and what a place is good for; filters by continent, country, budget, month and trip style; sort by best match, name or budget; keyset paging.
+- M3 pages: Discover (in season now, picks for your travel styles, next month, by continent), Destinations search with filters kept in the address bar, and a page per place with its season, budget, styles, currency, nearest places and sources.
+- M3 bucket list: save places, group them into private collections (create, rename, delete, add, remove). Included in "Download my data" and erased with the account.
+- M3 tests: 122 backend (search, paging, query plans, cross-account isolation), 29 Vitest, new Playwright journeys and axe checks on four viewports.
+
+### Changed
+- Queries no longer retry client errors (404, 401, 400), so "not found" shows at once.
+- CI also checks the Destinations model for drift.
+
 ### Fixed
 - Compose Postgres no longer restarts itself under load (runs with an init process; see IMPLEMENTATION_STATUS, M2).
 - Unhandled server exceptions are now always logged with a trace id; client disconnects are recorded as 499.

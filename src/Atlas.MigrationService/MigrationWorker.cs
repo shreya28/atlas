@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Destinations.Persistence;
+using Atlas.Modules.Destinations.Seed;
 using Atlas.Modules.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +22,7 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
             [
                 scope.ServiceProvider.GetRequiredService<PlatformDbContext>(),
                 scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>(),
+                scope.ServiceProvider.GetRequiredService<DestinationsDbContext>(),
             ];
             foreach (var context in contexts)
             {
@@ -27,6 +30,10 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
                 await strategy.ExecuteAsync(() => context.Database.MigrateAsync(stoppingToken)).ConfigureAwait(false);
                 LogMigrated(logger, context.GetType().Name);
             }
+
+            var seeder = scope.ServiceProvider.GetRequiredService<CatalogueSeeder>();
+            var places = await seeder.SeedAsync(stoppingToken).ConfigureAwait(false);
+            LogSeeded(logger, places);
         }
         catch (Exception ex)
         {
@@ -43,6 +50,9 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied migrations for {Context}")]
     private static partial void LogMigrated(ILogger logger, string context);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Destination catalogue up to date: {Places} places")]
+    private static partial void LogSeeded(ILogger logger, int places);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Database migration failed")]
     private static partial void LogFailed(ILogger logger, Exception exception);

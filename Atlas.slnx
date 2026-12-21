@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Modules/">
+    <Project Path="src/Modules/Atlas.Modules.Destinations/Atlas.Modules.Destinations.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Identity/Atlas.Modules.Identity.csproj" />
   </Folder>
   <Folder Name="/src/">

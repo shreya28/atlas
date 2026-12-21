@@ -36,8 +36,8 @@ export const navigation: NavGroup[] = [
   {
     label: 'Explore',
     items: [
-      { label: 'Discover', path: '/discover', icon: Compass, milestone: 'M3', summary: 'Browse trending places, hidden gems and ideas for your next trip.' },
-      { label: 'Destinations', path: '/destinations', icon: Landmark, milestone: 'M3', summary: 'Search countries, cities and regions by budget, season and activity.' },
+      { label: 'Discover', path: '/discover', icon: Compass, milestone: null, summary: 'Ideas for your next trip: what’s in season, what suits your style, and places by continent.' },
+      { label: 'Destinations', path: '/destinations', icon: Landmark, milestone: null, summary: 'Search countries, cities and regions by budget, season and activity.' },
       { label: 'Travel guides', path: '/guides', icon: BookOpen, milestone: 'M10', summary: 'Read guides written by travellers who have been there.' },
       { label: 'Interactive map', path: '/map', icon: Map, milestone: 'M4', summary: 'Explore places on a world map and find what is nearby.' },
     ],
@@ -46,7 +46,7 @@ export const navigation: NavGroup[] = [
     label: 'Your world',
     items: [
       { label: 'My trips', path: '/trips', icon: Luggage, milestone: 'M5', summary: 'Keep every upcoming and past trip, day by day, in one place.' },
-      { label: 'Bucket list', path: '/bucket-list', icon: Bookmark, milestone: 'M3', summary: 'Save the places you want to see one day.' },
+      { label: 'Bucket list', path: '/bucket-list', icon: Bookmark, milestone: null, summary: 'Save the places you want to see one day.' },
       { label: 'Travel journal', path: '/journal', icon: NotebookPen, milestone: 'M9', summary: 'Write about your journeys while they are still fresh.' },
       { label: 'Travel memories', path: '/memories', icon: Images, milestone: 'M9', summary: 'Keep your photos and videos organised by trip and place.' },
     ],

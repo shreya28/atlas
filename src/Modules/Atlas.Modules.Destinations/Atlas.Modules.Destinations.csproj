@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Atlas.Modules.Destinations</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Atlas.SharedKernel\Atlas.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Atlas.Infrastructure\Atlas.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The curated catalogue ships inside the assembly so every environment seeds the same data. -->
+    <EmbeddedResource Include="Seed\catalogue.editorial.json" LogicalName="catalogue.editorial.json" />
+    <EmbeddedResource Include="Seed\catalogue.wikidata.json" LogicalName="catalogue.wikidata.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Atlas.IntegrationTests" />
+    <InternalsVisibleTo Include="Atlas.UnitTests" />
+  </ItemGroup>
+</Project>

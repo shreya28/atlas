@@ -1,0 +1,701 @@
+{
+  "source": "Wikidata",
+  "sourceUrl": "https://www.wikidata.org",
+  "licence": "CC0 1.0",
+  "fetchedOn": "2026-12-21",
+  "countries": [
+    {
+      "code": "AE",
+      "qid": "Q878",
+      "name": "United Arab Emirates",
+      "currency": "AED"
+    },
+    {
+      "code": "AR",
+      "qid": "Q414",
+      "name": "Argentina",
+      "currency": "ARS"
+    },
+    {
+      "code": "AT",
+      "qid": "Q40",
+      "name": "Austria",
+      "currency": "EUR"
+    },
+    {
+      "code": "AU",
+      "qid": "Q408",
+      "name": "Australia",
+      "currency": "AUD"
+    },
+    {
+      "code": "BR",
+      "qid": "Q155",
+      "name": "Brazil",
+      "currency": "BRL"
+    },
+    {
+      "code": "CA",
+      "qid": "Q16",
+      "name": "Canada",
+      "currency": "CAD"
+    },
+    {
+      "code": "CH",
+      "qid": "Q39",
+      "name": "Switzerland",
+      "currency": "CHF"
+    },
+    {
+      "code": "CZ",
+      "qid": "Q213",
+      "name": "Czech Republic",
+      "currency": "CZK"
+    },
+    {
+      "code": "EG",
+      "qid": "Q79",
+      "name": "Egypt",
+      "currency": "EGP"
+    },
+    {
+      "code": "ES",
+      "qid": "Q29",
+      "name": "Spain",
+      "currency": "EUR"
+    },
+    {
+      "code": "FR",
+      "qid": "Q142",
+      "name": "France",
+      "currency": "EUR"
+    },
+    {
+      "code": "GB",
+      "qid": "Q145",
+      "name": "United Kingdom",
+      "currency": "GBP"
+    },
+    {
+      "code": "GR",
+      "qid": "Q41",
+      "name": "Greece",
+      "currency": "EUR"
+    },
+    {
+      "code": "HR",
+      "qid": "Q224",
+      "name": "Croatia",
+      "currency": "EUR"
+    },
+    {
+      "code": "HU",
+      "qid": "Q28",
+      "name": "Hungary",
+      "currency": "HUF"
+    },
+    {
+      "code": "ID",
+      "qid": "Q252",
+      "name": "Indonesia",
+      "currency": "IDR"
+    },
+    {
+      "code": "IN",
+      "qid": "Q668",
+      "name": "India",
+      "currency": "INR"
+    },
+    {
+      "code": "IS",
+      "qid": "Q189",
+      "name": "Iceland",
+      "currency": "ISK"
+    },
+    {
+      "code": "IT",
+      "qid": "Q38",
+      "name": "Italy",
+      "currency": "EUR"
+    },
+    {
+      "code": "JO",
+      "qid": "Q810",
+      "name": "Jordan",
+      "currency": "JOD"
+    },
+    {
+      "code": "JP",
+      "qid": "Q17",
+      "name": "Japan",
+      "currency": "JPY"
+    },
+    {
+      "code": "KR",
+      "qid": "Q884",
+      "name": "South Korea",
+      "currency": "KRW"
+    },
+    {
+      "code": "LA",
+      "qid": "Q819",
+      "name": "Laos",
+      "currency": "LAK"
+    },
+    {
+      "code": "LK",
+      "qid": "Q854",
+      "name": "Sri Lanka",
+      "currency": "LKR"
+    },
+    {
+      "code": "MA",
+      "qid": "Q1028",
+      "name": "Morocco",
+      "currency": "MAD"
+    },
+    {
+      "code": "MX",
+      "qid": "Q96",
+      "name": "Mexico",
+      "currency": "MXN"
+    },
+    {
+      "code": "NP",
+      "qid": "Q837",
+      "name": "Nepal",
+      "currency": "NPR"
+    },
+    {
+      "code": "NZ",
+      "qid": "Q664",
+      "name": "New Zealand",
+      "currency": "NZD"
+    },
+    {
+      "code": "PE",
+      "qid": "Q419",
+      "name": "Peru",
+      "currency": "PEN"
+    },
+    {
+      "code": "PT",
+      "qid": "Q45",
+      "name": "Portugal",
+      "currency": "EUR"
+    },
+    {
+      "code": "SG",
+      "qid": "Q334",
+      "name": "Singapore",
+      "currency": "SGD"
+    },
+    {
+      "code": "TH",
+      "qid": "Q869",
+      "name": "Thailand",
+      "currency": "THB"
+    },
+    {
+      "code": "TR",
+      "qid": "Q43",
+      "name": "Turkey",
+      "currency": "TRY"
+    },
+    {
+      "code": "TZ",
+      "qid": "Q924",
+      "name": "Tanzania",
+      "currency": "TZS"
+    },
+    {
+      "code": "US",
+      "qid": "Q30",
+      "name": "United States",
+      "currency": "USD"
+    },
+    {
+      "code": "VN",
+      "qid": "Q881",
+      "name": "Vietnam",
+      "currency": "VND"
+    },
+    {
+      "code": "ZA",
+      "qid": "Q258",
+      "name": "South Africa",
+      "currency": "ZAR"
+    }
+  ],
+  "destinations": [
+    {
+      "slug": "jaipur",
+      "qid": "Q66485",
+      "label": "Jaipur",
+      "latitude": 26.915,
+      "longitude": 75.82
+    },
+    {
+      "slug": "udaipur",
+      "qid": "Q200340",
+      "label": "Udaipur",
+      "latitude": 24.58333,
+      "longitude": 73.68333
+    },
+    {
+      "slug": "varanasi",
+      "qid": "Q79980",
+      "label": "Varanasi",
+      "latitude": 25.31889,
+      "longitude": 83.01278
+    },
+    {
+      "slug": "rishikesh",
+      "qid": "Q502141",
+      "label": "Rishikesh",
+      "latitude": 30.1,
+      "longitude": 78.3
+    },
+    {
+      "slug": "leh",
+      "qid": "Q230818",
+      "label": "Leh",
+      "latitude": 34.16417,
+      "longitude": 77.58472
+    },
+    {
+      "slug": "munnar",
+      "qid": "Q1025124",
+      "label": "Munnar",
+      "latitude": 10.08917,
+      "longitude": 77.05972
+    },
+    {
+      "slug": "alappuzha",
+      "qid": "Q585026",
+      "label": "Alappuzha",
+      "latitude": 9.4981,
+      "longitude": 76.3388
+    },
+    {
+      "slug": "hampi",
+      "qid": "Q26732",
+      "label": "Hampi",
+      "latitude": 15.33455,
+      "longitude": 76.46216
+    },
+    {
+      "slug": "puducherry",
+      "qid": "Q66743",
+      "label": "Puducherry",
+      "latitude": 11.93,
+      "longitude": 79.83
+    },
+    {
+      "slug": "goa",
+      "qid": "Q1171",
+      "label": "Goa",
+      "latitude": 15.40194,
+      "longitude": 74.04333
+    },
+    {
+      "slug": "darjeeling",
+      "qid": "Q169997",
+      "label": "Darjeeling",
+      "latitude": 27.0375,
+      "longitude": 88.26306
+    },
+    {
+      "slug": "mysuru",
+      "qid": "Q10086",
+      "label": "Mysore",
+      "latitude": 12.30861,
+      "longitude": 76.65306
+    },
+    {
+      "slug": "madurai",
+      "qid": "Q228405",
+      "label": "Madurai",
+      "latitude": 9.91966,
+      "longitude": 78.11939
+    },
+    {
+      "slug": "shillong",
+      "qid": "Q207752",
+      "label": "Shillong",
+      "latitude": 25.57444,
+      "longitude": 91.87889
+    },
+    {
+      "slug": "amritsar",
+      "qid": "Q48403",
+      "label": "Amritsar",
+      "latitude": 31.62692,
+      "longitude": 74.87704
+    },
+    {
+      "slug": "kochi",
+      "qid": "Q1800",
+      "label": "Kochi",
+      "latitude": 9.96667,
+      "longitude": 76.28333
+    },
+    {
+      "slug": "gangtok",
+      "qid": "Q186141",
+      "label": "Gangtok",
+      "latitude": 27.33,
+      "longitude": 88.62
+    },
+    {
+      "slug": "mumbai",
+      "qid": "Q1156",
+      "label": "Mumbai",
+      "latitude": 19.07583,
+      "longitude": 72.8775
+    },
+    {
+      "slug": "delhi",
+      "qid": "Q1353",
+      "label": "Delhi",
+      "latitude": 28.66667,
+      "longitude": 77.21667
+    },
+    {
+      "slug": "chennai",
+      "qid": "Q1352",
+      "label": "Chennai",
+      "latitude": 13.0825,
+      "longitude": 80.275
+    },
+    {
+      "slug": "kyoto",
+      "qid": "Q34600",
+      "label": "Kyoto",
+      "latitude": 35.01161,
+      "longitude": 135.76811
+    },
+    {
+      "slug": "tokyo",
+      "qid": "Q1490",
+      "label": "Tokyo",
+      "latitude": 35.68944,
+      "longitude": 139.69167
+    },
+    {
+      "slug": "bali",
+      "qid": "Q4648",
+      "label": "Bali Island",
+      "latitude": -8.35639,
+      "longitude": 115.07194
+    },
+    {
+      "slug": "hanoi",
+      "qid": "Q1858",
+      "label": "Hanoi",
+      "latitude": 21.0245,
+      "longitude": 105.84117
+    },
+    {
+      "slug": "hoi-an",
+      "qid": "Q36160",
+      "label": "Hội An",
+      "latitude": 15.87767,
+      "longitude": 108.33265
+    },
+    {
+      "slug": "luang-prabang",
+      "qid": "Q190165",
+      "label": "Luang Prabang",
+      "latitude": 19.89,
+      "longitude": 102.13472
+    },
+    {
+      "slug": "bangkok",
+      "qid": "Q1861",
+      "label": "Bangkok",
+      "latitude": 13.75,
+      "longitude": 100.51667
+    },
+    {
+      "slug": "chiang-mai",
+      "qid": "Q233588",
+      "label": "Chiang Mai",
+      "latitude": 18.83722,
+      "longitude": 98.97056
+    },
+    {
+      "slug": "singapore",
+      "qid": "Q334",
+      "label": "Singapore",
+      "latitude": 1.3,
+      "longitude": 103.8
+    },
+    {
+      "slug": "kathmandu",
+      "qid": "Q3037",
+      "label": "Kathmandu",
+      "latitude": 27.71,
+      "longitude": 85.32
+    },
+    {
+      "slug": "pokhara",
+      "qid": "Q6640",
+      "label": "Pokhara",
+      "latitude": 28.20972,
+      "longitude": 83.98528
+    },
+    {
+      "slug": "ella",
+      "qid": "Q14214903",
+      "label": "Ella",
+      "latitude": 6.87528,
+      "longitude": 81.0383
+    },
+    {
+      "slug": "kandy",
+      "qid": "Q203197",
+      "label": "Kandy",
+      "latitude": 7.29306,
+      "longitude": 80.635
+    },
+    {
+      "slug": "seoul",
+      "qid": "Q8684",
+      "label": "Seoul",
+      "latitude": 37.56,
+      "longitude": 126.99
+    },
+    {
+      "slug": "lisbon",
+      "qid": "Q597",
+      "label": "Lisbon",
+      "latitude": 38.70804,
+      "longitude": -9.13902
+    },
+    {
+      "slug": "porto",
+      "qid": "Q36433",
+      "label": "Porto",
+      "latitude": 41.15,
+      "longitude": -8.61083
+    },
+    {
+      "slug": "seville",
+      "qid": "Q8717",
+      "label": "Seville",
+      "latitude": 37.38861,
+      "longitude": -5.995
+    },
+    {
+      "slug": "barcelona",
+      "qid": "Q1492",
+      "label": "Barcelona",
+      "latitude": 41.3825,
+      "longitude": 2.17694
+    },
+    {
+      "slug": "rome",
+      "qid": "Q220",
+      "label": "Rome",
+      "latitude": 41.89306,
+      "longitude": 12.48278
+    },
+    {
+      "slug": "florence",
+      "qid": "Q2044",
+      "label": "Florence",
+      "latitude": 43.77139,
+      "longitude": 11.25417
+    },
+    {
+      "slug": "santorini",
+      "qid": "Q129296",
+      "label": "Santorini",
+      "latitude": 36.415,
+      "longitude": 25.4325
+    },
+    {
+      "slug": "paris",
+      "qid": "Q90",
+      "label": "Paris",
+      "latitude": 48.85667,
+      "longitude": 2.35222
+    },
+    {
+      "slug": "edinburgh",
+      "qid": "Q23436",
+      "label": "Edinburgh",
+      "latitude": 55.95333,
+      "longitude": -3.18917
+    },
+    {
+      "slug": "prague",
+      "qid": "Q1085",
+      "label": "Prague",
+      "latitude": 50.0875,
+      "longitude": 14.42139
+    },
+    {
+      "slug": "vienna",
+      "qid": "Q1741",
+      "label": "Vienna",
+      "latitude": 48.20833,
+      "longitude": 16.3725
+    },
+    {
+      "slug": "budapest",
+      "qid": "Q1781",
+      "label": "Budapest",
+      "latitude": 47.49833,
+      "longitude": 19.04083
+    },
+    {
+      "slug": "istanbul",
+      "qid": "Q406",
+      "label": "Istanbul",
+      "latitude": 41.01,
+      "longitude": 28.96028
+    },
+    {
+      "slug": "reykjavik",
+      "qid": "Q1764",
+      "label": "Reykjavík",
+      "latitude": 64.1475,
+      "longitude": -21.935
+    },
+    {
+      "slug": "interlaken",
+      "qid": "Q68103",
+      "label": "Interlaken",
+      "latitude": 46.68715,
+      "longitude": 7.86487
+    },
+    {
+      "slug": "dubrovnik",
+      "qid": "Q1722",
+      "label": "Dubrovnik",
+      "latitude": 42.64028,
+      "longitude": 18.10833
+    },
+    {
+      "slug": "dubai",
+      "qid": "Q612",
+      "label": "Dubai",
+      "latitude": 25.26972,
+      "longitude": 55.30944
+    },
+    {
+      "slug": "petra",
+      "qid": "Q5788",
+      "label": "Petra",
+      "latitude": 30.32889,
+      "longitude": 35.44028
+    },
+    {
+      "slug": "marrakesh",
+      "qid": "Q101625",
+      "label": "Marrakech",
+      "latitude": 31.62947,
+      "longitude": -7.98108
+    },
+    {
+      "slug": "cairo",
+      "qid": "Q85",
+      "label": "Cairo",
+      "latitude": 30.04444,
+      "longitude": 31.23583
+    },
+    {
+      "slug": "cape-town",
+      "qid": "Q5465",
+      "label": "Cape Town",
+      "latitude": -33.92528,
+      "longitude": 18.42389
+    },
+    {
+      "slug": "zanzibar",
+      "qid": "Q7332301",
+      "label": "Unguja",
+      "latitude": -6.13417,
+      "longitude": 39.31639
+    },
+    {
+      "slug": "new-york",
+      "qid": "Q60",
+      "label": "New York City",
+      "latitude": 40.71278,
+      "longitude": -74.00611
+    },
+    {
+      "slug": "mexico-city",
+      "qid": "Q1489",
+      "label": "Mexico City",
+      "latitude": 19.35377,
+      "longitude": -99.13589
+    },
+    {
+      "slug": "oaxaca",
+      "qid": "Q131429",
+      "label": "Oaxaca City",
+      "latitude": 17.06056,
+      "longitude": -96.72528
+    },
+    {
+      "slug": "cusco",
+      "qid": "Q5582862",
+      "label": "Cusco",
+      "latitude": -13.51694,
+      "longitude": -71.97861
+    },
+    {
+      "slug": "buenos-aires",
+      "qid": "Q1486",
+      "label": "Buenos Aires",
+      "latitude": -34.59972,
+      "longitude": -58.38194
+    },
+    {
+      "slug": "rio-de-janeiro",
+      "qid": "Q8678",
+      "label": "Rio de Janeiro",
+      "latitude": -22.91111,
+      "longitude": -43.20556
+    },
+    {
+      "slug": "banff",
+      "qid": "Q58337",
+      "label": "Banff",
+      "latitude": 51.1781,
+      "longitude": -115.572
+    },
+    {
+      "slug": "vancouver",
+      "qid": "Q24639",
+      "label": "Vancouver",
+      "latitude": 49.26083,
+      "longitude": -123.11389
+    },
+    {
+      "slug": "sydney",
+      "qid": "Q3130",
+      "label": "Sydney",
+      "latitude": -33.86778,
+      "longitude": 151.21
+    },
+    {
+      "slug": "melbourne",
+      "qid": "Q3141",
+      "label": "Melbourne",
+      "latitude": -37.81417,
+      "longitude": 144.96306
+    },
+    {
+      "slug": "queenstown",
+      "qid": "Q613602",
+      "label": "Queenstown",
+      "latitude": -45.03111,
+      "longitude": 168.6625
+    }
+  ]
+}

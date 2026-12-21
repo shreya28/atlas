@@ -1,14 +1,66 @@
 # Implementation Status
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-21_
 
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 Discovery & architecture | ✅ Complete (approved) | Docs and 10 ADRs in `docs/` |
 | M1 Foundation & design system | ✅ Complete, with one open item (below) | Test runs listed under "M1 verification log" |
 | M2 Auth & profiles | ✅ Complete | Test runs listed under "M2 verification log" |
-| M3 Destinations | ⏭ Next | – |
-| M4 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+| M3 Destinations | ✅ Complete | Technical and feature audits under "M3 verification log" |
+| M4 Maps & places | ⏭ Next | – |
+| M5 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+
+## M3 verification log (2026-12-21, run on the development machine)
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **122 / 122 passed** (unit, architecture, integration). Integration runs against real PostGIS, Azurite and Mailpit containers; 0 error lines in the test-host log |
+| EF model drift | `has-pending-model-changes` for Platform, Identity and **Destinations** | No pending changes; the Destinations check is now in CI |
+| Clean-database migrations | Integration fixture migrates a fresh container; `Atlas.MigrationService` against compose Postgres | All three migrate; seeder reports "67 places"; a second run changes nothing (tested) |
+| Query plans | Integration test runs `EXPLAIN` for each search shape with `enable_seqscan=off` and asserts the index used | Full-text GIN, trigram GIN, `styles` GIN, `best_months` GIN and the GiST location index (nearby, KNN) are each used |
+| Frontend lint / types / unit / build | `npm run lint`, `tsc -b`, `vitest run`, `npm run build` | Clean; **29 / 29** Vitest |
+| End-to-end (API up) | `npx playwright test --workers=4`, 4 viewports, real API + Mailpit + Azurite | **228 passed, 4 skipped by design, 0 failed.** In the full run 4 laptop tests failed while the local Azurite emulator stalled for ~25 s (API log: blob health check 23–26 s); the same 4 passed on rerun. At 9 workers the machine is too loaded for the 15 s waits; 4 workers is the local setting |
+| End-to-end (API down, as in CI) | same, API stopped | **154 passed, 78 skipped with a stated reason, 0 failed** |
+| Accessibility | axe WCAG 2.x A/AA on Discover, Destinations (filtered), a place page, Bucket list (signed in) and the collection dialog, both themes, 4 viewports | No violations |
+| Console | E2E fixture fails any test with a browser console error | None |
+
+Security review:
+- Catalogue SQL is built from fixed fragments; every user value is a Npgsql parameter. `LIKE` input is escaped (`EscapeLike`, unit tested). Text is capped at 100 characters, styles at 5, page size at 60.
+- Keyset cursors carry the sort and a filter fingerprint; a cursor from another search, or a tampered one, is a `400`, never a wrong page.
+- Saved places and collections are always filtered by the session user id. Another person’s collection id answers `404 collections.not_found` on every route (read, rename, delete, add, remove), so ids cannot be probed. Guests get `401`.
+- Limits: 500 saved places, 50 collections, 200 places per collection; names 60 and descriptions 280 characters.
+- DPDP: saved places and collections appear in "Download my data" (`savedInOtherAreas.bucketList`) and are erased before the account is deleted (tested). Modules contribute through `IPersonalDataContributor`, so Identity does not depend on Destinations (architecture test).
+- No new secrets, keys or third-party calls at runtime. Wikidata is used only by the offline seed tool.
+
+### Feature audit
+
+Checked in the browser and by E2E on desktop 1440, laptop 1280, tablet 820 and mobile (Pixel 7):
+
+| Page | Loading | Empty | Error | Success |
+|---|---|---|---|---|
+| Discover | card and continent skeletons | "Nothing in the catalogue fits this yet"; style rows fall back to the style without the month, and say so | per-row error with Try again | in-season row, style rows (signed in) or "Easy on the budget", next month, continents |
+| Destinations | skeleton grid, spinner in the search box, "Searching…" | "No places match" with clear | error with Try again (tested by aborting the request); "Show more" errors keep the loaded results | typo-tolerant search, filters kept in the URL (survive reload), style chips, Show more (keyset) |
+| Place page | skeleton | "We couldn’t find that place" + search link (404 shown at once, no retries) | error with Try again | season strip, budget, styles, currency, save, add to collection, nearest places in the person’s km/mi, sources with Wikidata link |
+| Bucket list | skeletons | "Nothing saved yet", "No collections yet" | per-section error with Try again | saved grid, collections with previews, create form |
+| Collection | skeleton | "No places in this collection yet" | "We couldn’t find that collection" for unknown or another person’s id | rename, delete (saved places kept), remove a place |
+
+Found and fixed during the audit:
+- **Search box lost typing while results loaded.** The debounce restarted on every re-render, so a fast typist’s last letters could be dropped. It now depends only on the text (`useEffectEvent`) and clearing applies at once.
+- **"Not found" took ~7 s to appear.** Queries retried every error three times. Client errors (4xx) are no longer retried; network and server errors are retried twice (`shouldRetry`, unit tested).
+- **Saved-places list crashed** (country not loaded by a projection). Fixed with an explicit include; covered by the integration test.
+- **Test host logged "data_protection_keys does not exist"** at start-up. Migrations now run before the host starts.
+- Render-time `new Date()` calls moved into `useCurrentMonth()` (lint: react purity).
+
+### Deviations from the M0 design (deliberate)
+
+- Trip styles are a `text[]` column checked against a fixed list, not `categories` tables. Ten styles do not need joins; revisit if editors need to add styles.
+- Regions, cities, attractions, images and reviews are not in M3. Attractions and maps come with M4; images need a licensed source first.
+- Population was dropped: Wikidata mixes city, metro and district figures, so it would mislead.
+- The editorial text (summaries, best months, budget tier) was written for Atlas and is marked `[CONFIRM: editorial review]` in the seed file’s notice. It must be reviewed by a person before launch. Coordinates and country facts come from Wikidata (CC0) and are attributed on every place page.
 
 ## M2 verification log (2026-12-20, run on the development machine)
 

@@ -117,3 +117,12 @@ export type ServiceMeta = {
   serverTimeUtc: string
   database: 'connected' | 'unavailable'
 }
+
+/**
+ * Query retry policy: a dropped connection or a server error may pass, so try twice more;
+ * a 4xx answer (not found, not allowed, invalid) will not change, so show it at once.
+ */
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false
+  return failureCount < 2
+}

@@ -27,6 +27,9 @@ export const router = createBrowserRouter([
     lazy: async () => ({ Component: (await import('@/components/shell/AppShell')).AppShell }),
     children: [
       ...comingSoon.filter((item) => !accountPaths.has(item.path)).map(modulePage),
+      { path: 'discover', lazy: async () => ({ Component: (await import('@/pages/destinations/DiscoverPage')).DiscoverPage }) },
+      { path: 'destinations', lazy: async () => ({ Component: (await import('@/pages/destinations/DestinationsPage')).DestinationsPage }) },
+      { path: 'destinations/:slug', lazy: async () => ({ Component: (await import('@/pages/destinations/DestinationPage')).DestinationPage }) },
       { path: 'u/:handle', lazy: async () => ({ Component: (await import('@/pages/profile/PublicProfilePage')).PublicProfilePage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }) },
       {
@@ -34,6 +37,8 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/components/account/RequireAccount')).RequireAccount }),
         children: [
           ...comingSoon.filter((item) => accountPaths.has(item.path)).map(modulePage),
+          { path: 'bucket-list', lazy: async () => ({ Component: (await import('@/pages/bucket-list/BucketListPage')).BucketListPage }) },
+          { path: 'bucket-list/:id', lazy: async () => ({ Component: (await import('@/pages/bucket-list/CollectionPage')).CollectionPage }) },
           { path: 'profile', lazy: async () => ({ Component: (await import('@/pages/profile/ProfilePage')).ProfilePage }) },
         ],
       },

@@ -2,9 +2,12 @@ using Atlas.Infrastructure;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
 using Atlas.MigrationService;
+using Atlas.Modules.Destinations;
+using Atlas.Modules.Destinations.Persistence;
+using Atlas.Modules.Destinations.Seed;
 using Atlas.Modules.Identity.Persistence;
 
-// One-shot process: applies every module's migrations, then exits. The API never migrates itself.
+// One-shot process: applies every module's migrations, seeds reference data, then exits. The API never migrates itself.
 var builder = Host.CreateApplicationBuilder(args);
 builder.AddServiceDefaults();
 
@@ -15,6 +18,9 @@ builder.Services.AddDbContext<PlatformDbContext>(o => o.UseAtlasPostgres(connect
 builder.EnrichNpgsqlDbContext<PlatformDbContext>();
 builder.Services.AddDbContext<IdentityModuleDbContext>(o => o.UseAtlasPostgres(connectionString, IdentityModuleDbContext.Schema, typeof(IdentityModuleDbContext).Assembly));
 builder.EnrichNpgsqlDbContext<IdentityModuleDbContext>();
+builder.Services.AddDbContext<DestinationsDbContext>(o => o.UseDestinationsPostgres(connectionString));
+builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
+builder.Services.AddScoped<CatalogueSeeder>();
 builder.Services.AddHostedService<MigrationWorker>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);

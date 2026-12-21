@@ -34,6 +34,9 @@ public sealed class ApiClient(HttpClient http)
 
     public Task<HttpResponseMessage> GetAsync(string url) => Http.GetAsync(url, Ct);
 
+    /// <summary>PUT or DELETE without a body, such as saving a place.</summary>
+    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string url) => Http.SendAsync(new HttpRequestMessage(method, url), Ct);
+
     public async Task<JsonElement> GetJsonAsync(string url)
     {
         var response = await Http.GetAsync(url, Ct);

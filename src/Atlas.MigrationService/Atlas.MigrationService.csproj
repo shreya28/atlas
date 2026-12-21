@@ -6,6 +6,7 @@
     <ProjectReference Include="..\Atlas.ServiceDefaults\Atlas.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Atlas.Infrastructure\Atlas.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.Identity\Atlas.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Modules\Atlas.Modules.Destinations\Atlas.Modules.Destinations.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />

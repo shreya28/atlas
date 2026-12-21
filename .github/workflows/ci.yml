@@ -42,6 +42,9 @@ jobs:
           dotnet ef migrations has-pending-model-changes \
             --project src/Modules/Atlas.Modules.Identity --startup-project src/Modules/Atlas.Modules.Identity \
             --context IdentityModuleDbContext --no-build --configuration Release
+          dotnet ef migrations has-pending-model-changes \
+            --project src/Modules/Atlas.Modules.Destinations --startup-project src/Modules/Atlas.Modules.Destinations \
+            --context DestinationsDbContext --no-build --configuration Release
 
   frontend:
     name: Frontend (lint, types, unit, build, e2e)

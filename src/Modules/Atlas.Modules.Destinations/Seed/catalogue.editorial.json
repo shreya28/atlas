@@ -1,0 +1,1440 @@
+{
+  "notice": "[CONFIRM: editorial review] Editorial draft written for Atlas. Summaries, trip styles, best months and budget tiers are judgements, not measurements, and should be reviewed by a travel editor. Coordinates and country facts come from Wikidata (CC0), see catalogue.wikidata.json. A 'qid' pins the Wikidata item where a name is ambiguous (a district, province or emirate shares the name).",
+  "budgetTiers": {
+    "1": "Shoestring",
+    "2": "Moderate",
+    "3": "Comfortable",
+    "4": "Premium"
+  },
+  "continents": {
+    "note": "UN M49 regions (Americas split into North and South).",
+    "AE": "Asia",
+    "AR": "South America",
+    "AT": "Europe",
+    "AU": "Oceania",
+    "BR": "South America",
+    "CA": "North America",
+    "CH": "Europe",
+    "CZ": "Europe",
+    "EG": "Africa",
+    "ES": "Europe",
+    "FR": "Europe",
+    "GB": "Europe",
+    "GR": "Europe",
+    "HR": "Europe",
+    "HU": "Europe",
+    "ID": "Asia",
+    "IN": "Asia",
+    "IS": "Europe",
+    "IT": "Europe",
+    "JO": "Asia",
+    "JP": "Asia",
+    "KR": "Asia",
+    "LA": "Asia",
+    "LK": "Asia",
+    "MA": "Africa",
+    "MX": "North America",
+    "NP": "Asia",
+    "NZ": "Oceania",
+    "PE": "South America",
+    "PT": "Europe",
+    "SG": "Asia",
+    "TH": "Asia",
+    "TR": "Asia",
+    "TZ": "Africa",
+    "US": "North America",
+    "VN": "Asia",
+    "ZA": "Africa"
+  },
+  "destinations": [
+    {
+      "slug": "jaipur",
+      "name": "Jaipur",
+      "search": "Jaipur",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "cities",
+        "food"
+      ],
+      "summary": "Rajasthan's pink-walled capital of forts, bazaars and block-printed textiles."
+    },
+    {
+      "slug": "udaipur",
+      "name": "Udaipur",
+      "search": "Udaipur",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "wellness"
+      ],
+      "summary": "Palaces and ghats around a chain of lakes in southern Rajasthan."
+    },
+    {
+      "slug": "varanasi",
+      "name": "Varanasi",
+      "search": "Varanasi",
+      "country": "IN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "One of the world's oldest living cities, built along the ghats of the Ganges."
+    },
+    {
+      "slug": "rishikesh",
+      "name": "Rishikesh",
+      "search": "Rishikesh",
+      "country": "IN",
+      "kind": "town",
+      "budget": 1,
+      "months": [
+        2,
+        3,
+        4,
+        9,
+        10,
+        11
+      ],
+      "styles": [
+        "wellness",
+        "adventure",
+        "mountains"
+      ],
+      "summary": "A Himalayan foothill town for yoga, river rafting and trails along the Ganges."
+    },
+    {
+      "slug": "leh",
+      "name": "Leh",
+      "search": "Leh",
+      "country": "IN",
+      "kind": "town",
+      "budget": 2,
+      "months": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "mountains",
+        "adventure",
+        "road-trips"
+      ],
+      "summary": "High-altitude base for Ladakh's monasteries, passes and desert valleys."
+    },
+    {
+      "slug": "munnar",
+      "name": "Munnar",
+      "search": "Munnar",
+      "country": "IN",
+      "kind": "town",
+      "budget": 2,
+      "months": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "nature",
+        "mountains",
+        "wellness"
+      ],
+      "summary": "Tea estates rolling over the Western Ghats in Kerala's hill country."
+    },
+    {
+      "slug": "alappuzha",
+      "name": "Alappuzha",
+      "search": "Alappuzha",
+      "country": "IN",
+      "kind": "town",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "nature",
+        "wellness"
+      ],
+      "summary": "Gateway to Kerala's backwaters, best seen slowly from a houseboat.",
+      "qid": "Q585026"
+    },
+    {
+      "slug": "hampi",
+      "name": "Hampi",
+      "search": "Hampi",
+      "country": "IN",
+      "kind": "town",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "culture",
+        "adventure"
+      ],
+      "summary": "Ruins of the Vijayanagara capital scattered across a boulder landscape."
+    },
+    {
+      "slug": "puducherry",
+      "name": "Puducherry",
+      "search": "Puducherry",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "beaches",
+        "food",
+        "culture"
+      ],
+      "summary": "A seaside town with a French Quarter, cafés and a long promenade."
+    },
+    {
+      "slug": "goa",
+      "name": "Goa",
+      "search": "Goa",
+      "country": "IN",
+      "kind": "region",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "beaches",
+        "nightlife",
+        "food"
+      ],
+      "summary": "India's smallest state: beaches, Portuguese-era churches and seafood shacks."
+    },
+    {
+      "slug": "darjeeling",
+      "name": "Darjeeling",
+      "search": "Darjeeling",
+      "country": "IN",
+      "kind": "town",
+      "budget": 2,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "mountains",
+        "nature"
+      ],
+      "summary": "Hill station of tea gardens and a toy train, with views towards Kangchenjunga.",
+      "qid": "Q169997"
+    },
+    {
+      "slug": "mysuru",
+      "name": "Mysuru",
+      "search": "Mysore",
+      "country": "IN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "culture",
+        "cities"
+      ],
+      "summary": "A palace city in Karnataka known for silk, sandalwood and its Dasara festival."
+    },
+    {
+      "slug": "madurai",
+      "name": "Madurai",
+      "search": "Madurai",
+      "country": "IN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "A temple city in Tamil Nadu that grew up around the Meenakshi Amman temple."
+    },
+    {
+      "slug": "shillong",
+      "name": "Shillong",
+      "search": "Shillong",
+      "country": "IN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "nature",
+        "mountains"
+      ],
+      "summary": "Meghalaya's hill capital, close to waterfalls, caves and living root bridges."
+    },
+    {
+      "slug": "amritsar",
+      "name": "Amritsar",
+      "search": "Amritsar",
+      "country": "IN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "Home of the Golden Temple and some of Punjab's best street food."
+    },
+    {
+      "slug": "kochi",
+      "name": "Kochi",
+      "search": "Kochi",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "food",
+        "cities"
+      ],
+      "summary": "A port city of Chinese fishing nets, spice warehouses and an art biennale."
+    },
+    {
+      "slug": "gangtok",
+      "name": "Gangtok",
+      "search": "Gangtok",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "mountains",
+        "culture"
+      ],
+      "summary": "Sikkim's ridge-top capital and base for Himalayan monasteries and lakes."
+    },
+    {
+      "slug": "mumbai",
+      "name": "Mumbai",
+      "search": "Mumbai",
+      "country": "IN",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "India's restless financial capital, from Art Deco seafronts to street-food lanes."
+    },
+    {
+      "slug": "delhi",
+      "name": "Delhi",
+      "search": "Delhi",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        10,
+        11,
+        2,
+        3
+      ],
+      "styles": [
+        "cities",
+        "culture",
+        "food"
+      ],
+      "summary": "Centuries of empires layered into one capital, with markets to match."
+    },
+    {
+      "slug": "chennai",
+      "name": "Chennai",
+      "search": "Chennai",
+      "country": "IN",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "cities",
+        "culture",
+        "food"
+      ],
+      "summary": "Tamil Nadu's coastal capital of temples, Carnatic music and filter coffee."
+    },
+    {
+      "slug": "kyoto",
+      "name": "Kyoto",
+      "search": "Kyoto",
+      "country": "JP",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "Japan's former imperial capital of temples, gardens and wooden townhouses."
+    },
+    {
+      "slug": "tokyo",
+      "name": "Tokyo",
+      "search": "Tokyo",
+      "country": "JP",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "A vast, orderly metropolis where every neighbourhood feels like its own town."
+    },
+    {
+      "slug": "bali",
+      "name": "Bali",
+      "search": "Bali",
+      "country": "ID",
+      "kind": "island",
+      "budget": 2,
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "beaches",
+        "wellness",
+        "culture"
+      ],
+      "summary": "An Indonesian island of rice terraces, temples, surf and slow mornings.",
+      "qid": "Q4648"
+    },
+    {
+      "slug": "hanoi",
+      "name": "Hanoi",
+      "search": "Hanoi",
+      "country": "VN",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        3,
+        4
+      ],
+      "styles": [
+        "food",
+        "cities",
+        "culture"
+      ],
+      "summary": "Vietnam's capital, best explored on foot through the Old Quarter's food streets."
+    },
+    {
+      "slug": "hoi-an",
+      "name": "Hoi An",
+      "search": "Hội An",
+      "country": "VN",
+      "kind": "town",
+      "budget": 1,
+      "months": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "styles": [
+        "culture",
+        "food",
+        "beaches"
+      ],
+      "summary": "A lantern-lit trading port with tailors, rivers and beaches nearby."
+    },
+    {
+      "slug": "luang-prabang",
+      "name": "Luang Prabang",
+      "search": "Luang Prabang",
+      "country": "LA",
+      "kind": "town",
+      "budget": 1,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "culture",
+        "wellness"
+      ],
+      "summary": "A quiet riverside town of monasteries where the Mekong meets the Nam Khan."
+    },
+    {
+      "slug": "bangkok",
+      "name": "Bangkok",
+      "search": "Bangkok",
+      "country": "TH",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "Temples, canals, night markets and some of the world's best street food."
+    },
+    {
+      "slug": "chiang-mai",
+      "name": "Chiang Mai",
+      "search": "Chiang Mai",
+      "country": "TH",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "culture",
+        "nature",
+        "food"
+      ],
+      "summary": "Northern Thailand's walled old city, ringed by hills and hundreds of temples."
+    },
+    {
+      "slug": "singapore",
+      "name": "Singapore",
+      "search": "Singapore",
+      "country": "SG",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        2,
+        3,
+        4,
+        7,
+        8
+      ],
+      "styles": [
+        "cities",
+        "food"
+      ],
+      "summary": "A compact city-state of hawker centres, gardens and spotless transit."
+    },
+    {
+      "slug": "kathmandu",
+      "name": "Kathmandu",
+      "search": "Kathmandu",
+      "country": "NP",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        3,
+        4
+      ],
+      "styles": [
+        "culture",
+        "mountains"
+      ],
+      "summary": "Nepal's valley capital of stupas and squares, and the start of many treks."
+    },
+    {
+      "slug": "pokhara",
+      "name": "Pokhara",
+      "search": "Pokhara",
+      "country": "NP",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        3,
+        4
+      ],
+      "styles": [
+        "mountains",
+        "adventure",
+        "nature"
+      ],
+      "summary": "A lakeside town beneath the Annapurnas, for treks and paragliding."
+    },
+    {
+      "slug": "ella",
+      "name": "Ella",
+      "search": "Ella",
+      "country": "LK",
+      "kind": "town",
+      "budget": 1,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        9
+      ],
+      "styles": [
+        "nature",
+        "mountains"
+      ],
+      "summary": "A hill-country village of tea, walks and a famously scenic railway."
+    },
+    {
+      "slug": "kandy",
+      "name": "Kandy",
+      "search": "Kandy",
+      "country": "LK",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "styles": [
+        "culture",
+        "nature"
+      ],
+      "summary": "Sri Lanka's last royal capital, set around a lake and the Temple of the Tooth."
+    },
+    {
+      "slug": "seoul",
+      "name": "Seoul",
+      "search": "Seoul",
+      "country": "KR",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        4,
+        5,
+        9,
+        10
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "Palaces, mountains and late-night food streets in one fast-moving capital."
+    },
+    {
+      "slug": "lisbon",
+      "name": "Lisbon",
+      "search": "Lisbon",
+      "country": "PT",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "culture"
+      ],
+      "summary": "Hills, trams and tiled facades above the Tagus estuary."
+    },
+    {
+      "slug": "porto",
+      "name": "Porto",
+      "search": "Porto",
+      "country": "PT",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "food",
+        "cities",
+        "culture"
+      ],
+      "summary": "A riverside city of port-wine lodges, bridges and steep old streets."
+    },
+    {
+      "slug": "seville",
+      "name": "Seville",
+      "search": "Seville",
+      "country": "ES",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "culture",
+        "food",
+        "nightlife"
+      ],
+      "summary": "Andalusia's capital of flamenco, orange trees and Moorish palaces."
+    },
+    {
+      "slug": "barcelona",
+      "name": "Barcelona",
+      "search": "Barcelona",
+      "country": "ES",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "cities",
+        "beaches",
+        "food"
+      ],
+      "summary": "Gaudí's architecture, a city beach and late dinners on the Mediterranean."
+    },
+    {
+      "slug": "rome",
+      "name": "Rome",
+      "search": "Rome",
+      "country": "IT",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        4,
+        5,
+        9,
+        10
+      ],
+      "styles": [
+        "culture",
+        "food",
+        "cities"
+      ],
+      "summary": "Nearly three thousand years of history, much of it walkable in a day."
+    },
+    {
+      "slug": "florence",
+      "name": "Florence",
+      "search": "Florence",
+      "country": "IT",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        4,
+        5,
+        9,
+        10
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "The Renaissance city of the Duomo, the Uffizi and Tuscan cooking."
+    },
+    {
+      "slug": "santorini",
+      "name": "Santorini",
+      "search": "Santorini",
+      "country": "GR",
+      "kind": "island",
+      "budget": 4,
+      "months": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "beaches",
+        "wellness"
+      ],
+      "summary": "A volcanic caldera island of white villages and sunset views."
+    },
+    {
+      "slug": "paris",
+      "name": "Paris",
+      "search": "Paris",
+      "country": "FR",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "cities",
+        "culture",
+        "food"
+      ],
+      "summary": "Museums, cafés and boulevards along the Seine."
+    },
+    {
+      "slug": "edinburgh",
+      "name": "Edinburgh",
+      "search": "Edinburgh",
+      "country": "GB",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "culture",
+        "cities"
+      ],
+      "summary": "A castle on a volcanic crag above a medieval old town and Georgian new town."
+    },
+    {
+      "slug": "prague",
+      "name": "Prague",
+      "search": "Prague",
+      "country": "CZ",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "culture",
+        "cities",
+        "nightlife"
+      ],
+      "summary": "A preserved old town of spires and bridges on the Vltava."
+    },
+    {
+      "slug": "vienna",
+      "name": "Vienna",
+      "search": "Vienna",
+      "country": "AT",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        12
+      ],
+      "styles": [
+        "culture",
+        "cities",
+        "food"
+      ],
+      "summary": "Coffee houses, concert halls and imperial palaces on the Danube."
+    },
+    {
+      "slug": "budapest",
+      "name": "Budapest",
+      "search": "Budapest",
+      "country": "HU",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "cities",
+        "wellness",
+        "nightlife"
+      ],
+      "summary": "Thermal baths and grand riverside architecture on both banks of the Danube."
+    },
+    {
+      "slug": "istanbul",
+      "name": "Istanbul",
+      "search": "Istanbul",
+      "country": "TR",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        4,
+        5,
+        9,
+        10
+      ],
+      "styles": [
+        "culture",
+        "food",
+        "cities"
+      ],
+      "summary": "A city on two continents, of mosques, bazaars and ferries across the Bosphorus."
+    },
+    {
+      "slug": "reykjavik",
+      "name": "Reykjavík",
+      "search": "Reykjavík",
+      "country": "IS",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "nature",
+        "road-trips",
+        "adventure"
+      ],
+      "summary": "A small capital and the usual starting point for Iceland's ring road."
+    },
+    {
+      "slug": "interlaken",
+      "name": "Interlaken",
+      "search": "Interlaken",
+      "country": "CH",
+      "kind": "town",
+      "budget": 4,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "mountains",
+        "adventure"
+      ],
+      "summary": "A town between two lakes at the foot of the Eiger, Mönch and Jungfrau."
+    },
+    {
+      "slug": "dubrovnik",
+      "name": "Dubrovnik",
+      "search": "Dubrovnik",
+      "country": "HR",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "styles": [
+        "culture",
+        "beaches"
+      ],
+      "summary": "A walled Adriatic city of limestone streets above clear water."
+    },
+    {
+      "slug": "dubai",
+      "name": "Dubai",
+      "search": "Dubai",
+      "country": "AE",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "cities",
+        "beaches",
+        "nightlife"
+      ],
+      "summary": "Desert, beaches and record-breaking towers on the Gulf.",
+      "qid": "Q612"
+    },
+    {
+      "slug": "petra",
+      "name": "Petra",
+      "search": "Petra",
+      "country": "JO",
+      "kind": "park",
+      "budget": 3,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "culture",
+        "adventure"
+      ],
+      "summary": "The Nabataean city carved into rose-red sandstone cliffs."
+    },
+    {
+      "slug": "marrakesh",
+      "name": "Marrakesh",
+      "search": "Marrakesh",
+      "country": "MA",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "culture",
+        "food"
+      ],
+      "summary": "Souks, riads and gardens beneath the Atlas mountains."
+    },
+    {
+      "slug": "cairo",
+      "name": "Cairo",
+      "search": "Cairo",
+      "country": "EG",
+      "kind": "city",
+      "budget": 1,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "culture",
+        "cities"
+      ],
+      "summary": "A megacity on the Nile, with the Giza pyramids on its edge."
+    },
+    {
+      "slug": "cape-town",
+      "name": "Cape Town",
+      "search": "Cape Town",
+      "country": "ZA",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "nature",
+        "beaches",
+        "food"
+      ],
+      "summary": "A city wrapped around Table Mountain, with winelands close by."
+    },
+    {
+      "slug": "zanzibar",
+      "name": "Zanzibar",
+      "search": "Unguja",
+      "country": "TZ",
+      "kind": "island",
+      "budget": 2,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        12,
+        1,
+        2
+      ],
+      "styles": [
+        "beaches",
+        "culture"
+      ],
+      "summary": "The main island of the Zanzibar archipelago: Stone Town, spice farms and reefs."
+    },
+    {
+      "slug": "new-york",
+      "name": "New York City",
+      "search": "New York City",
+      "country": "US",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        12
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "Five boroughs of museums, neighbourhoods and food from everywhere."
+    },
+    {
+      "slug": "mexico-city",
+      "name": "Mexico City",
+      "search": "Mexico City",
+      "country": "MX",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "food",
+        "culture",
+        "cities"
+      ],
+      "summary": "A high-altitude capital of murals, markets and serious taco culture."
+    },
+    {
+      "slug": "oaxaca",
+      "name": "Oaxaca",
+      "search": "Oaxaca de Juárez",
+      "country": "MX",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "styles": [
+        "food",
+        "culture"
+      ],
+      "summary": "Colonial streets, mezcal and some of Mexico's most celebrated cooking."
+    },
+    {
+      "slug": "cusco",
+      "name": "Cusco",
+      "search": "Cusco",
+      "country": "PE",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "culture",
+        "mountains",
+        "adventure"
+      ],
+      "summary": "The former Inca capital and gateway to the Sacred Valley and Machu Picchu."
+    },
+    {
+      "slug": "buenos-aires",
+      "name": "Buenos Aires",
+      "search": "Buenos Aires",
+      "country": "AR",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        3,
+        4,
+        5,
+        10,
+        11
+      ],
+      "styles": [
+        "cities",
+        "food",
+        "nightlife"
+      ],
+      "summary": "Wide avenues, tango halls and late steak dinners on the Río de la Plata.",
+      "qid": "Q1486"
+    },
+    {
+      "slug": "rio-de-janeiro",
+      "name": "Rio de Janeiro",
+      "search": "Rio de Janeiro",
+      "country": "BR",
+      "kind": "city",
+      "budget": 2,
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "beaches",
+        "nightlife",
+        "nature"
+      ],
+      "summary": "Beaches, granite peaks and samba between the mountains and the sea."
+    },
+    {
+      "slug": "banff",
+      "name": "Banff",
+      "search": "Banff",
+      "country": "CA",
+      "kind": "town",
+      "budget": 3,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        1,
+        2
+      ],
+      "styles": [
+        "mountains",
+        "nature",
+        "road-trips"
+      ],
+      "summary": "A mountain town inside Canada's oldest national park, near turquoise lakes."
+    },
+    {
+      "slug": "vancouver",
+      "name": "Vancouver",
+      "search": "Vancouver",
+      "country": "CA",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "styles": [
+        "nature",
+        "cities",
+        "food"
+      ],
+      "summary": "A harbour city where forest, mountains and ocean all start at the edge of town."
+    },
+    {
+      "slug": "sydney",
+      "name": "Sydney",
+      "search": "Sydney",
+      "country": "AU",
+      "kind": "city",
+      "budget": 4,
+      "months": [
+        9,
+        10,
+        11,
+        3,
+        4,
+        5
+      ],
+      "styles": [
+        "beaches",
+        "cities",
+        "food"
+      ],
+      "summary": "A harbour city of ferries, beaches and coastal walks."
+    },
+    {
+      "slug": "melbourne",
+      "name": "Melbourne",
+      "search": "Melbourne",
+      "country": "AU",
+      "kind": "city",
+      "budget": 3,
+      "months": [
+        10,
+        11,
+        12,
+        3,
+        4
+      ],
+      "styles": [
+        "food",
+        "cities",
+        "culture"
+      ],
+      "summary": "Laneway cafés, galleries and sport, with the Great Ocean Road nearby."
+    },
+    {
+      "slug": "queenstown",
+      "name": "Queenstown",
+      "search": "Queenstown",
+      "country": "NZ",
+      "kind": "town",
+      "budget": 3,
+      "months": [
+        12,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8
+      ],
+      "styles": [
+        "adventure",
+        "mountains",
+        "nature"
+      ],
+      "summary": "A lakeside town known for adventure sports and alpine scenery."
+    }
+  ]
+}

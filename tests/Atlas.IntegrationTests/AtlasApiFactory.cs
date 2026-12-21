@@ -1,4 +1,8 @@
+using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Destinations;
+using Atlas.Modules.Destinations.Persistence;
+using Atlas.Modules.Destinations.Seed;
 using Atlas.Modules.Identity.Persistence;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
@@ -45,9 +49,33 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         await Task.WhenAll(_postgres.StartAsync(), _azurite.StartAsync(), _mailpit.StartAsync());
         Mail = new Mailpit(new Uri($"http://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(8025)}"));
 
+        // Migrate before the API starts, as the migration service does in every environment;
+        // otherwise the API's startup (data protection keys) queries tables that don't exist yet.
+        await using (var platform = new PlatformDbContext(Options<PlatformDbContext>(o => o.UseAtlasPostgres(ConnectionString, PlatformDbContext.Schema))))
+        {
+            await platform.Database.MigrateAsync();
+        }
+
+        await using (var identity = new IdentityModuleDbContext(Options<IdentityModuleDbContext>(o => o.UseAtlasPostgres(ConnectionString, IdentityModuleDbContext.Schema, typeof(IdentityModuleDbContext).Assembly))))
+        {
+            await identity.Database.MigrateAsync();
+        }
+
+        await using (var destinations = new DestinationsDbContext(Options<DestinationsDbContext>(o => o.UseDestinationsPostgres(ConnectionString))))
+        {
+            await destinations.Database.MigrateAsync();
+        }
+
         await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();
-        await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<CatalogueSeeder>().SeedAsync();
+    }
+
+    private static DbContextOptions<T> Options<T>(Action<DbContextOptionsBuilder<T>> configure)
+        where T : DbContext
+    {
+        var builder = new DbContextOptionsBuilder<T>();
+        configure(builder);
+        return builder.Options;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

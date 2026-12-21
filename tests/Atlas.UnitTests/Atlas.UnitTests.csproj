@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Atlas.Api\Atlas.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\Atlas.Modules.Identity\Atlas.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Atlas.Modules.Destinations\Atlas.Modules.Destinations.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -12,7 +12,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 |---|---|
 | M1 | `GET /health/live`, `GET /health/ready`, `GET /api/v1/meta` |
 | M2 | `auth/*`, `me/*`, `profiles/{handle}` (below) |
-| M3+ | *added as implemented* |
+| M3 | `destinations*`, `me/saved-places*`, `me/collections*` (below) |
+| M4+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -25,6 +26,28 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M3 endpoints
+
+All under `/api/v1`. State-changing calls need `X-XSRF-TOKEN` as in M2. `Card` is `{ slug, name, kind, countryCode, countryName, continent, summary, budgetLevel 1–4, bestMonths[], styles[], latitude, longitude, isSaved }` (`isSaved` is always false for guests).
+
+| Method and path | Auth | Query or body | Response |
+|---|---|---|---|
+| `GET destinations` | none | `q` (≤100), `budget` 1–4 (at most), `continent`, `country` (ISO 3166-1 alpha-2), `style` (repeat, ≤5, all must match), `month` 1–12, `sort` `relevance`\|`name`\|`budget` (default relevance with `q`, else name), `limit` 1–60 (24), `cursor` | `{ items: Card[], total, nextCursor }`; `400` field errors; `400` on `cursor` if it belongs to another search |
+| `GET destinations/filters` | none | – | `{ countries: [{ code, name, continent, places }], continents[], styles[], kinds[], total }` |
+| `GET destinations/{slug}` | none | – | `{ place: Card, currency, nearby: [{ place, distanceKm }] (4), inMyCollections: [{ id, name }], sources: [{ covers, source, url, licence }] }`; `404 destinations.not_found` |
+| `GET me/saved-places` | session | – | `[{ place: Card, savedAt }]`, newest first |
+| `PUT me/saved-places/{slug}` | session | – | `204` (idempotent); `404`; `409 saved.limit` (500) |
+| `DELETE me/saved-places/{slug}` | session | – | `204` (idempotent) |
+| `GET me/collections` | session | – | `[{ id, name, description, placeCount, previewNames[], updatedAt }]` |
+| `POST me/collections` | session | `{ name (1–60), description? (≤280) }` | `201 CollectionDetail`; `409 collections.limit` (50) |
+| `GET me/collections/{id}` | session | – | `{ id, name, description, places: Card[], createdAt, updatedAt }` |
+| `PUT me/collections/{id}` | session | `{ name, description? }` | `204` |
+| `DELETE me/collections/{id}` | session | – | `204`; saved places are not touched |
+| `PUT me/collections/{id}/places/{slug}` | session | – | `204` (idempotent); `409 collections.full` (200) |
+| `DELETE me/collections/{id}/places/{slug}` | session | – | `204` |
+
+Every `me/collections/{id}*` route answers `404 collections.not_found` for a collection that belongs to someone else, exactly as for one that does not exist.
 
 ## M2 endpoints
 

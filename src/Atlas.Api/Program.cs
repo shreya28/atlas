@@ -5,6 +5,8 @@ using Atlas.Api.Infrastructure;
 using Atlas.Infrastructure;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
+using Atlas.Modules.Destinations;
+using Atlas.Modules.Destinations.Persistence;
 using Atlas.Modules.Identity;
 using Atlas.Modules.Identity.Persistence;
 using Atlas.SharedKernel.Messaging;
@@ -35,9 +37,11 @@ builder.Services.AddAtlasWebInfrastructure(builder.Configuration);
 // ---- Modules ----
 builder.Services.AddIdentityModule(builder.Configuration, builder.Environment, connectionString);
 builder.EnrichNpgsqlDbContext<IdentityModuleDbContext>();
+builder.Services.AddDestinationsModule(connectionString);
+builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -113,6 +117,7 @@ var versions = app.NewApiVersionSet().HasApiVersion(new ApiVersion(1)).ReportApi
 var v1 = app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions);
 v1.MapMetaEndpoints();
 v1.MapIdentityEndpoints();
+v1.MapDestinationsEndpoints();
 
 app.MapDefaultEndpoints();
 

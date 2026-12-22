@@ -34,8 +34,8 @@ public class GeminiLiveTests
 
     private sealed record Sights(string City, List<string> Places);
 
+    // The primary Gemini model. gemini-3.8-flash is listed as Degraded (unavailable in checks on 2026-12-22).
     [Theory]
-    [InlineData("gemini-3.8-flash")]
     [InlineData("gemini-3.5-flash-lite")]
     public async Task A_real_structured_request_is_answered(string model)
     {

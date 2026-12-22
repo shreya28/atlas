@@ -5,7 +5,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
-- AI-M2 Gemini adapter: the gateway can use Google's Gemini models (`gemini-3.8-flash`, then `gemini-3.5-flash-lite`, both free tier) once a working key is set. Failures are sorted so that a rate limit or outage moves to the next provider, while a refused key switches Gemini off. Not yet confirmed against the live service: the current development key is refused by Google.
+- AI-M2 Gemini adapter: the gateway can use Google's Gemini models on the free tier: `gemini-3.5-flash-lite` first, then `gemini-3.8-flash`, which is marked Degraded because it was unavailable in live checks. Failures are sorted so that a rate limit or outage moves to the next provider, while a refused key switches Gemini off. Confirmed against the live service on 2026-12-22.
 - AI-M2 tests: 34 adapter tests against canned Google responses, and an opt-in live test (`ATLAS_LIVE_AI=1`) that never runs in CI.
 - AI-M1 AI gateway foundation: one gateway that every AI feature will use, with a provider-neutral contract, a model capability registry (`ai.model_registry`), routing configuration in `ai.json`, and a privacy policy. Private data stays on local models without consent, paid providers cannot run without an approved budget, and every answer says which provider and model gave it. No AI provider is connected yet: requests report that none is available, and features use their non-AI fallback.
 - AI-M1 tests: 60 unit tests with scripted fake providers (routing, fall-through, timeouts, data classes, guards, capabilities, configuration, prompt-injection fencing), architecture rules that keep provider SDKs out of modules, and registry tests on real PostgreSQL.

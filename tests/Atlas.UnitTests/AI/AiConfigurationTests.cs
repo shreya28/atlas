@@ -41,7 +41,7 @@ public sealed class AiConfigurationTests
         // Only free-tier models are listed, each with the date it was checked against Google's documentation.
         options.Models.Should().OnlyContain(m => m.FreeTierEligible && m.LastVerified != null && !string.IsNullOrWhiteSpace(m.Notes));
         options.Models.Where(m => m.Provider == "Gemini").OrderBy(m => m.Priority).Select(m => m.ModelId)
-            .Should().Equal("gemini-3.8-flash", "gemini-3.5-flash-lite");
+            .Should().Equal("gemini-3.5-flash-lite", "gemini-3.8-flash");
     }
 
     [Fact]

@@ -11,17 +11,24 @@ _Last updated: 2026-12-22_
 | M4 Maps & places | ✅ Complete | Technical and feature audits under "M4 verification log" |
 | M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
 | AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
-| AI-M2 Gemini adapter | 🟡 Built and tested; the live check is waiting for a working key | "AI-M2 verification log" |
-| M6 – M14, AI-M3 – AI-M9 | ⏳ Not started | – |
+| AI-M2 Gemini adapter | ✅ Complete (live check passed) | Technical audit and live check under "AI-M2 verification log" |
+| AI-M3 OpenRouter adapter | ⏭ Next (needs an OpenRouter key, added by the product owner) | – |
+| M6 – M14, AI-M4 – AI-M9 | ⏳ Not started | – |
 
 ## AI-M2 verification log (2026-12-22, run on the development machine)
 
-**Status: built and tested against recorded responses; the live check is waiting for a working key.** The saved AI Studio key is refused by Google (`401 UNAUTHENTICATED`, reason `ACCESS_TOKEN_TYPE_UNSUPPORTED`), whether it is sent as a header, as a query parameter or as a Bearer token. The adapter classifies this as `Auth`, as designed. Once the product owner fixes the key in AI Studio, run the live test (below) and record the result here.
+**Status: complete.** The live check passed against the real Gemini API on 2026-12-22.
+
+The first key saved was refused with `401 UNAUTHENTICATED` (`ACCESS_TOKEN_TYPE_UNSUPPORTED`), and the adapter correctly classified that as `Auth`. The cause was the wrong value having been copied: the saved value did not match the AI Studio key `atlas-dev-local`. Once the right key was saved, the live check passed.
+
+New AI Studio keys (since 28 May 2026) are "auth keys" in a different format from the old 39-character `AIza…` keys, so Atlas never checks a key's format.
 
 ### What was built
 
 - `Providers/Gemini`: an `IChatClient` over REST `POST v1beta/models/{model}:generateContent`, registered as the `Gemini` provider. The key is sent in the `x-goog-api-key` header and read on every call, so a new key needs no restart. The system prompt goes in `systemInstruction`, and roles map to `user` / `model`. Structured output uses `responseMimeType: application/json` plus `responseJsonSchema`, with `$schema` removed. Temperature is sent only when asked for. Thought parts are skipped, and thinking tokens count as output.
-- Two Gemini models in `ai.json`, seeded into `ai.model_registry`: `gemini-3.8-flash` (priority 10) and `gemini-3.5-flash-lite` (priority 20). Both are free tier, with 1,048,576 input tokens, native JSON schema and function calling, according to Google's model pages checked on 2026-12-22. Google does not publish their free-tier limits, so the limit columns stay empty.
+- Two Gemini models in `ai.json`, seeded into `ai.model_registry`. Both are free tier, with 1,048,576 input tokens, native JSON schema and function calling, according to Google's model pages checked on 2026-12-22. Google does not publish their free-tier limits, so the limit columns stay empty.
+  - `gemini-3.5-flash-lite`: priority 10, Active. In the live check it returned schema-valid JSON in 1.2 s.
+  - `gemini-3.8-flash`: priority 20, **Degraded**. In live checks it answered `503 UNAVAILABLE` after 82 s, then nothing within 170 s. Putting it first would make every request wait for the gateway's 30-second timeout before falling back, so it is tried only after the Active model. Re-check it in AI-M6, when health tracking arrives.
 - A `priority` column on `ai.model_registry` (migration `AiModelPriority`), so a provider's models are tried in the order chosen rather than alphabetically.
 
 ### Decisions (taken here, recorded for review)
@@ -62,11 +69,11 @@ From Google's Gemini API additional terms (aistudio.google.com/docs/terms, read 
 | Check | Command | Result |
 |---|---|---|
 | Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
-| Backend tests | `dotnet test --solution Atlas.slnx` | **303 passed, 2 skipped** (the opt-in live tests), run twice in a row |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **303 passed, 1 skipped** (the opt-in live test, which passed when run on its own), run again after the model reorder; earlier runs gave the same result |
 | Adapter | `GeminiAdapterTests` (34) | Endpoint, header-only key, request shape, schema clean-up, JSON mode; thought parts skipped; usage; five safety finish reasons; blocked prompt; three malformed shapes; the 14-case error matrix; Retry-After from `RetryInfo`; network failure; no key means nothing is sent; key rotation without restart; no embeddings; and, through the gateway, a Gemini 429 falling back to the next provider |
 | Tests can fail | Mutation check | Mapping 401/403 to `Transient` failed 2 adapter tests; restored |
 | Shipped models | `AiConfigurationTests` | Only free-tier models, each with a check date and source note, in priority order |
-| Live check | `ATLAS_LIVE_AI=1 dotnet test --filter-class "*GeminiLiveTests"` | **Not passed.** Both models answered `401 UNAUTHENTICATED`, because the key is refused (see Status above) |
+| Live check | `ATLAS_LIVE_AI=1 dotnet test --filter-class "*GeminiLiveTests"` | **Passed** with `gemini-3.5-flash-lite`: a real structured answer parsed by the adapter. A direct probe with the same schema: 200 in 1.2 s, finish `STOP`, 18 input and 57 output tokens. `gemini-3.8-flash` was unavailable (see above), and the adapter correctly classified its `503` as `Transient` |
 | EF model drift | `has-pending-model-changes`, all five contexts | No pending changes |
 | Migrations | `Atlas.MigrationService` on the local database, run twice | Adds `priority`; seeds the 2 Gemini models; the second run changes nothing |
 | Secrets | Grep of the change for key patterns; staged-file check; adapter has no logging; no key in any URL | Clean |

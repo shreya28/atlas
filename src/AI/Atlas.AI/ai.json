@@ -16,16 +16,16 @@
     },
     "Models": [
       {
-        "Provider": "Gemini", "ModelId": "gemini-3.8-flash", "Priority": 10,
+        "Provider": "Gemini", "ModelId": "gemini-3.8-flash", "Priority": 20,
         "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
-        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
-        "Notes": "From aistudio.google.com/docs/models/gemini-3.8-flash and the pricing page (free tier). Free-tier limits are not published; see AI Studio's rate-limit page."
+        "FreeTierEligible": true, "Status": "Degraded", "LastVerified": "2026-12-22",
+        "Notes": "From aistudio.google.com/docs/models/gemini-3.8-flash and the pricing page (free tier). Degraded: in live checks on 2026-12-22 it answered 503 UNAVAILABLE after 82 s, then nothing within 170 s. Free-tier limits are not published."
       },
       {
-        "Provider": "Gemini", "ModelId": "gemini-3.5-flash-lite", "Priority": 20,
+        "Provider": "Gemini", "ModelId": "gemini-3.5-flash-lite", "Priority": 10,
         "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
         "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
-        "Notes": "From aistudio.google.com/docs/models/gemini-3.5-flash-lite and the pricing page (free tier). Free-tier limits are not published; see AI Studio's rate-limit page."
+        "Notes": "From aistudio.google.com/docs/models/gemini-3.5-flash-lite and the pricing page (free tier). Live check 2026-12-22: schema-valid JSON in 1.2 s. Free-tier limits are not published."
       }
     ],
     "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }

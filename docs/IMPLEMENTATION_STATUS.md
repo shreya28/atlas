@@ -12,8 +12,74 @@ _Last updated: 2026-12-22_
 | M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
 | AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
 | AI-M2 Gemini adapter | ✅ Complete (live check passed) | Technical audit and live check under "AI-M2 verification log" |
-| AI-M3 OpenRouter adapter | ⏭ Next (needs an OpenRouter key, added by the product owner) | – |
+| AI-M3 OpenRouter adapter | 🟡 Built and tested; the live check is waiting for an OpenRouter key | "AI-M3 verification log" |
 | M6 – M14, AI-M4 – AI-M9 | ⏳ Not started | – |
+
+## AI-M3 verification log (2026-12-22, run on the development machine)
+
+**Status: built and tested against recorded responses; the live check is waiting for an OpenRouter key** (added by the product owner through a hidden prompt into user secrets).
+
+### What was built
+
+- `Providers/OpenRouter`: an `IChatClient` over `POST https://openrouter.ai/api/v1/chat/completions`, registered as the `OpenRouter` provider. The key is sent as a Bearer token and read on every call, so a new key needs no restart. No `HTTP-Referer` header is sent, because OpenRouter creates a public app listing for the first new referer it sees.
+- Three free models in `ai.json`, seeded into `ai.model_registry`. All were picked from `openrouter.ai/api/v1/models` on 2026-12-22, with pricing 0 and no expiry date:
+  - `nvidia/nemotron-3.5-super-vl:free`: priority 10, native JSON schema, 1,000,000 tokens of context. Its reasoning is optional, so it should be the fastest of the three.
+  - `z-ai/glm-5.3:free`: priority 20, native JSON schema, 1,048,576 tokens. Its reasoning is always on, so it is slower.
+  - `google/gemma-4-31b-it:free`: priority 30, JSON mode only, 262,144 tokens.
+- `Providers/ProviderHttp.cs`: the 64 KB error-body reader, now shared by both adapters.
+
+### The free-only guard (roadmap gate)
+
+Paid use is blocked at three independent points. Tests show that removing them fails 5 tests.
+
+1. **Start-up check.** `AiOptionsValidator` stops the app if an OpenRouter model marked free-tier does not end in `:free`, because without the suffix the same model is billed.
+2. **Before sending.** While `FreeModelsOnly` is on (the default), the adapter refuses any model id without `:free`, including one named per request, and nothing reaches the network.
+3. **On every request.** The request carries `provider.max_price` with prompt, completion and request all 0, so OpenRouter may route it only to endpoints that charge nothing.
+
+OpenRouter's docs give no explicit guarantee that a `:free` request is never charged. They do say a negative balance blocks free models (402). So the adapter also records OpenRouter's reported `usage.cost`, and the live test asserts it is 0.
+
+### Decisions (taken here, recorded for review)
+
+1. **Own REST client**, matching the Gemini adapter. No SDK, so errors map exactly onto the gateway's taxonomy.
+2. **`provider.data_collection: "deny"` on every request.** Providers that store or train on prompts are skipped. Atlas only sends public data, or data the person agreed to, to cloud models, but this keeps it out of training sets too. If it ever leaves no free provider for a model, OpenRouter answers 503, which falls through to the next provider.
+3. **`require_parameters: true` for structured requests only.** Otherwise a provider that cannot honour `response_format` would silently ignore it. Plain requests stay unrestricted.
+4. **429 handling.** OpenRouter sends `X-RateLimit-Reset` (not `Retry-After`) for its free limits. A reset more than 5 minutes away is treated as the daily quota (`QuotaExhausted`), and anything sooner as a rate limit, with the wait passed on.
+5. **Errors inside a 200.** OpenRouter can return an `error` object with status 200, either at the top level or on the choice, and `finish_reason: "error"`. These are classified like the matching HTTP status.
+6. **No streaming and no embeddings**, the same as Gemini.
+
+Error mapping (openrouter.ai/docs/api-reference/errors):
+
+| OpenRouter's error | Category |
+|---|---|
+| 400, 413, 422 | `InvalidRequest` |
+| 401; 403 without moderation or budget details | `Auth` |
+| 402 (negative balance or spending limit); 403 with `limit_source` (budget) | `QuotaExhausted` |
+| 403 with moderation `reasons`, `flagged_input` or guardrail `patterns` | `ContentFiltered` |
+| 429 resetting within 5 minutes, carrying the wait | `RateLimited` |
+| 429 resetting later | `QuotaExhausted` |
+| 404, 408, 5xx (including 503 "no provider meets your routing requirements"); network failure | `Transient` |
+| Empty answer; no choices; non-JSON body | `MalformedOutput` |
+
+OpenRouter's message, `metadata.raw` and `flagged_input` are never passed on, because they can quote the user's text. Only the status and OpenRouter's short `error_type` are kept.
+
+### Free limits and terms (from OpenRouter's docs, read 2026-12-22)
+
+- Free models allow **20 requests a minute and 50 a day** for the whole account. The daily limit rises to 1,000 once 10 credits have ever been bought. Atlas tries Gemini first, so OpenRouter serves only its fallbacks.
+- OpenRouter's terms require users to be **18 or older**, and some model providers restrict certain countries. [CONFIRM: same decision as Gemini's terms in AI-M2: Atlas's minimum age and launch regions.]
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **344 passed, 4 skipped** (the opt-in live tests) |
+| Adapter | `OpenRouterAdapterTests` (40) | Covers: endpoint and Bearer key with no referer; zero price ceiling and data-collection refusal on every request; strict JSON schema with `require_parameters`; JSON mode; paid model ids never sent (4 cases); content, usage and cost, without the reasoning; content-filter and length stops; 7 odd 200 bodies, including errors inside a 200; the 16-case error matrix; `Retry-After`; minute versus daily limits from `X-RateLimit-Reset`; network failure; no key means nothing is sent; key rotation; no embeddings; and, through the gateway, an OpenRouter 503 falling back to the next provider |
+| Start-up guard | `AiConfigurationTests` | A free-marked OpenRouter model without `:free` stops the app; shipped OpenRouter models are all `:free`, in priority order |
+| Tests can fail | Mutation check | Removing the before-sending guard and the price ceiling failed 5 adapter tests; restored |
+| EF model drift | `has-pending-model-changes` (AiDbContext) | No pending changes; this milestone adds no schema |
+| Migrations | `Atlas.MigrationService` on the local database, run twice | Seeds the 3 OpenRouter models; the second run changes nothing |
+| Packages | `dotnet list package --vulnerable --include-transitive` | No vulnerable packages |
+| Live check | `ATLAS_LIVE_AI=1 dotnet test --filter-class "*OpenRouterLiveTests"` | **Pending:** waiting for the OpenRouter key |
 
 ## AI-M2 verification log (2026-12-22, run on the development machine)
 

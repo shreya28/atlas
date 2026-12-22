@@ -34,6 +34,7 @@ public static class AiGatewayModule
     public static IServiceCollection AddAiProviders(this IServiceCollection services)
     {
         services.AddSingleton<IAiProvider, Atlas.AI.Providers.Gemini.GeminiProvider>();
+        services.AddSingleton<IAiProvider, Atlas.AI.Providers.OpenRouter.OpenRouterProvider>();
         return services;
     }
 

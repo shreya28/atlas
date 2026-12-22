@@ -11,8 +11,6 @@ namespace Atlas.AI.Providers.Gemini;
 /// <summary>One model on the Gemini API as an <see cref="IChatClient"/>. Never logs or echoes prompts, answers or the key.</summary>
 internal sealed class GeminiChatClient(HttpClient http, Func<(Uri Endpoint, string? ApiKey)> settings, string modelId) : IChatClient
 {
-    internal const int MaxErrorBodyBytes = 64 * 1024;
-
     public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(messages);
@@ -43,7 +41,7 @@ internal sealed class GeminiChatClient(HttpClient http, Func<(Uri Endpoint, stri
         {
             if (!response.IsSuccessStatusCode)
             {
-                var body = await ReadLimitedAsync(response.Content, cancellationToken).ConfigureAwait(false);
+                var body = await ProviderHttp.ReadLimitedAsync(response.Content, cancellationToken).ConfigureAwait(false);
                 throw GeminiErrors.Map(response.StatusCode, body, response.Headers.RetryAfter);
             }
 
@@ -160,20 +158,6 @@ internal sealed class GeminiChatClient(HttpClient http, Func<(Uri Endpoint, stri
             };
         }
         return response;
-    }
-
-    private static async Task<string> ReadLimitedAsync(HttpContent content, CancellationToken cancellationToken)
-    {
-        var stream = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        await using (stream.ConfigureAwait(false))
-        {
-            var buffer = new byte[MaxErrorBodyBytes];
-            var total = 0;
-            int read;
-            while (total < buffer.Length && (read = await stream.ReadAsync(buffer.AsMemory(total), cancellationToken).ConfigureAwait(false)) > 0)
-                total += read;
-            return Encoding.UTF8.GetString(buffer, 0, total);
-        }
     }
 
     public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>

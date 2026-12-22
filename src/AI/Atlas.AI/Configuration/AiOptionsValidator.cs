@@ -51,6 +51,10 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"{where}: ContextWindow cannot be negative.");
             if (model.EmbeddingDimension is <= 0)
                 errors.Add($"{where}: EmbeddingDimension must be positive when set.");
+            // OpenRouter marks free variants with a :free suffix; the same model without it is billed.
+            if (string.Equals(model.Provider, Atlas.AI.Providers.OpenRouter.OpenRouterProvider.ProviderName, StringComparison.OrdinalIgnoreCase)
+                && model.FreeTierEligible && !Atlas.AI.Providers.OpenRouter.OpenRouterProvider.IsFreeModel(model.ModelId))
+                errors.Add($"{where}: is marked free, but OpenRouter free models end in :free; without it the model is billed.");
         }
         foreach (var duplicate in options.Models.GroupBy(m => (m.Provider.ToUpperInvariant(), m.ModelId)).Where(g => g.Count() > 1))
             errors.Add($"Ai:Models lists {duplicate.First().Provider}/{duplicate.First().ModelId} more than once.");

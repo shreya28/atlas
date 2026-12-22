@@ -26,6 +26,24 @@
         "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
         "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
         "Notes": "From aistudio.google.com/docs/models/gemini-3.5-flash-lite and the pricing page (free tier). Live check 2026-12-22: schema-valid JSON in 1.2 s. Free-tier limits are not published."
+      },
+      {
+        "Provider": "OpenRouter", "ModelId": "nvidia/nemotron-3.5-super-vl:free", "Priority": 10,
+        "ContextWindow": 1000000, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
+        "Notes": "From openrouter.ai/api/v1/models on 2026-12-22: pricing 0, structured_outputs supported, reasoning optional. OpenRouter free limits: 20 requests a minute and 50 a day (1,000 a day once 10 credits have ever been bought), shared by all free models."
+      },
+      {
+        "Provider": "OpenRouter", "ModelId": "z-ai/glm-5.3:free", "Priority": 20,
+        "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
+        "Notes": "From openrouter.ai/api/v1/models on 2026-12-22: pricing 0, structured_outputs supported, reasoning always on (slower). OpenRouter free limits: 20 requests a minute and 50 a day (1,000 a day once 10 credits have ever been bought), shared by all free models."
+      },
+      {
+        "Provider": "OpenRouter", "ModelId": "google/gemma-4-31b-it:free", "Priority": 30,
+        "ContextWindow": 262144, "StructuredOutput": "JsonMode", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
+        "Notes": "From openrouter.ai/api/v1/models on 2026-12-22: pricing 0, response_format (JSON mode) supported, no schema enforcement. OpenRouter free limits: 20 requests a minute and 50 a day (1,000 a day once 10 credits have ever been bought), shared by all free models."
       }
     ],
     "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }

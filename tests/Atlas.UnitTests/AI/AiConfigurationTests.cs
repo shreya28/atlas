@@ -42,6 +42,9 @@ public sealed class AiConfigurationTests
         options.Models.Should().OnlyContain(m => m.FreeTierEligible && m.LastVerified != null && !string.IsNullOrWhiteSpace(m.Notes));
         options.Models.Where(m => m.Provider == "Gemini").OrderBy(m => m.Priority).Select(m => m.ModelId)
             .Should().Equal("gemini-3.5-flash-lite", "gemini-3.8-flash");
+        options.Models.Where(m => m.Provider == "OpenRouter").Should().OnlyContain(m => m.ModelId.EndsWith(":free"));
+        options.Models.Where(m => m.Provider == "OpenRouter").OrderBy(m => m.Priority).Select(m => m.ModelId)
+            .Should().Equal("nvidia/nemotron-3.5-super-vl:free", "z-ai/glm-5.3:free", "google/gemma-4-31b-it:free");
     }
 
     [Fact]
@@ -68,6 +71,7 @@ public sealed class AiConfigurationTests
     [InlineData("Ai:Providers:Ollama:Endpoint", "file:///etc/passwd", "http or https")]
     [InlineData("Ai:Providers:Grok:MonthlyBudgetUsd", "-1", "cannot be negative")]
     [InlineData("Ai:Timeouts:ChatSeconds", "0", "ChatSeconds")]
+    [InlineData("Ai:Models:2:ModelId", "nvidia/nemotron-3.5-super-vl", "without it the model is billed")]
     public void Dangerous_or_broken_settings_stop_the_app_at_start_up(string key, string value, string message)
     {
         var act = () => Load(b => b.AddAtlasAiSettings(), new Dictionary<string, string?> { [key] = value });

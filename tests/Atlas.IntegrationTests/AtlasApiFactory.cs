@@ -71,6 +71,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await trips.Database.MigrateAsync();
         }
 
+        await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
+        {
+            await ai.Database.MigrateAsync();
+        }
+
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<CatalogueSeeder>().SeedAsync();
     }

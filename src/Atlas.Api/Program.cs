@@ -1,3 +1,4 @@
+using Atlas.AI;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
 using Atlas.Api.Features.Meta;
@@ -43,6 +44,11 @@ builder.Services.AddDestinationsModule(connectionString);
 builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
 builder.Services.AddTripsModule(connectionString);
 builder.EnrichNpgsqlDbContext<TripsDbContext>();
+
+// ---- AI Gateway (AI-M1): no provider adapters yet, so every AI request ends in a clear "no provider" result ----
+builder.Configuration.AddAtlasAiSettings();
+builder.Services.AddAiGateway(builder.Configuration, connectionString);
+builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
 builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly);

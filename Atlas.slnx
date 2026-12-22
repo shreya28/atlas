@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/AI/">
+    <Project Path="src/AI/Atlas.AI.Contracts/Atlas.AI.Contracts.csproj" />
+    <Project Path="src/AI/Atlas.AI/Atlas.AI.csproj" />
+  </Folder>
   <Folder Name="/Modules/">
     <Project Path="src/Modules/Atlas.Modules.Destinations/Atlas.Modules.Destinations.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Trips/Atlas.Modules.Trips.csproj" />

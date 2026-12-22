@@ -2,7 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Atlas.Modules.Identity.Features.Auth;
+using Atlas.Modules.Identity.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Atlas.IntegrationTests;
 
@@ -42,6 +46,12 @@ public class AuthTests(AtlasApiFactory factory)
         (await client.PostAsync("/api/v1/auth/sign-out")).StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await client.GetJsonAsync("/api/v1/auth/session")).GetProperty("authenticated").GetBoolean().Should().BeFalse();
         (await client.GetAsync("/api/v1/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        // The account agreed to the current terms and privacy notice. (A stale appsettings value once pinned an old version.)
+        await using var scope = factory.Services.CreateAsyncScope();
+        var identity = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+        var versions = await identity.Consents.Where(c => c.UserId == userId).Select(c => c.Version).ToListAsync(Ct);
+        versions.Should().HaveCount(2).And.AllBe(new ConsentOptions().CurrentVersion);
     }
 
     [Fact]

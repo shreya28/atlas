@@ -3,6 +3,7 @@
     <RootNamespace>Atlas.MigrationService</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\AI\Atlas.AI\Atlas.AI.csproj" />
     <ProjectReference Include="..\Atlas.ServiceDefaults\Atlas.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Atlas.Infrastructure\Atlas.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.Identity\Atlas.Modules.Identity.csproj" />

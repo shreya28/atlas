@@ -24,6 +24,7 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
                 scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>(),
                 scope.ServiceProvider.GetRequiredService<DestinationsDbContext>(),
                 scope.ServiceProvider.GetRequiredService<Atlas.Modules.Trips.Persistence.TripsDbContext>(),
+                scope.ServiceProvider.GetRequiredService<Atlas.AI.Persistence.AiDbContext>(),
             ];
             foreach (var context in contexts)
             {
@@ -35,6 +36,9 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
             var seeder = scope.ServiceProvider.GetRequiredService<CatalogueSeeder>();
             var places = await seeder.SeedAsync(stoppingToken).ConfigureAwait(false);
             LogSeeded(logger, places);
+
+            var (added, updated, deprecated) = await scope.ServiceProvider.GetRequiredService<Atlas.AI.Registry.ModelRegistrySeeder>().SeedAsync(stoppingToken).ConfigureAwait(false);
+            LogModels(logger, added, updated, deprecated);
         }
         catch (Exception ex)
         {
@@ -54,6 +58,9 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Destination catalogue up to date: {Places} places")]
     private static partial void LogSeeded(ILogger logger, int places);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "AI model registry: {Added} added, {Updated} updated, {Deprecated} marked deprecated")]
+    private static partial void LogModels(ILogger logger, int added, int updated, int deprecated);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Database migration failed")]
     private static partial void LogFailed(ILogger logger, Exception exception);

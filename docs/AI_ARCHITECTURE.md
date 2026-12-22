@@ -50,32 +50,39 @@ Each adapter implements `Microsoft.Extensions.AI.IChatClient` (and `IEmbeddingGe
 | `ContentFiltered` | safety block | Never | return a user-safe message; no fallback that would get around the safety block |
 | `MalformedOutput` | invalid JSON / schema mismatch | One "repair" re-prompt on the same model | then next provider |
 
-Initial configuration (editable in `appsettings` / env, no code change):
+Configuration lives in `src/AI/Atlas.AI/ai.json`, which is copied next to the API and the migration service. Environment variables and user secrets override it, so changes need no code change. As built in AI-M1:
 
 ```jsonc
 "Ai": {
   "Providers": {
-    "Gemini":     { "Enabled": true,  "ApiKey": "<env>", "Tier": "Free" },
-    "OpenRouter": { "Enabled": true,  "ApiKey": "<env>", "FreeModelsOnly": true },
-    "Ollama":     { "Enabled": true,  "Endpoint": "http://localhost:11434" },
-    "Grok":       { "Enabled": false, "ApiKey": "<env>", "MonthlyBudgetUsd": 0 }
+    "Gemini":     { "Enabled": true,  "FreeModelsOnly": true },
+    "OpenRouter": { "Enabled": true,  "FreeModelsOnly": true },
+    "Ollama":     { "Enabled": true,  "IsLocal": true, "Endpoint": "http://localhost:11434" },
+    "Grok":       { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
   },
   "Routing": {
     "itinerary.generate": ["Gemini", "OpenRouter", "Ollama"],
     "itinerary.edit":     ["Gemini", "OpenRouter", "Ollama"],
     "summarise.private":  ["Ollama"],
+    "classify.report":    ["Gemini", "OpenRouter", "Ollama"],
     "embed":              ["Ollama"]
-  }
+  },
+  "Models": [],
+  "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }
 }
 ```
 
-**Grok guard:** the adapter refuses to start unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). Spend is tracked against the budget, and the adapter disables itself at 100 %.
+Keys are never written in any file in the repository. Locally, the person who owns the key sets it as a user secret on the API project, for example `dotnet user-secrets set "Ai:Providers:Gemini:ApiKey" <key> --project src/Atlas.Api`. In production it comes from Key Vault, or the environment variable `Ai__Providers__Gemini__ApiKey`. A cloud provider without a key is skipped, not an error.
+
+**Grok guard:** the router (AI-M1) skips any `RequiresBudget` provider unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). When the Grok adapter is built, it will track spend against the budget and disable itself at 100 %.
 
 ## 3. Model capability registry (AI-M1)
 
 A table plus a config seed (`ai.model_registry`) with: provider, model id, context window, structured output (native JSON schema / JSON mode / none), function calling, vision, embeddings (with dimension), free-tier eligible, known limits (RPM/RPD/TPM), status (`Active | Degraded | Disabled | Deprecated`), last verified date.
 
 The router selects by **task requirements**. For example, `itinerary.generate` needs structured output and ≥ 32k context, `classify.report` needs a cheap fast model, and `embed` needs embeddings of dimension 768. It then orders the candidates by the configured priority → health → remaining quota. A model whose status was last verified more than 30 days ago is flagged on the admin dashboard.
+
+**As built (AI-M1):** the table is kept in line with `Ai:Models` in `src/AI/Atlas.AI/ai.json` and is cached for one minute. Ordering is currently configured priority, then Active before Degraded; health and quota join in AI-M6. The registry ships with no models: each adapter milestone adds its own, checked against the provider's documentation. Every provider exclusion has a recorded reason (`Disabled`, `MissingCredentials`, `NeedsBudget`, `NoAdapter`, `Policy`, `NoSuitableModel`), which the admin view (AI-M9) will show. See docs/IMPLEMENTATION_STATUS.md, "AI-M1 verification log", for the decisions taken.
 
 ## 4. Routing, fallback and resilience (AI-M6)
 

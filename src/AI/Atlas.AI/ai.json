@@ -1,0 +1,20 @@
+{
+  "//": "AI Gateway settings (docs/AI_ARCHITECTURE.md). Keys never go here: set Ai__Providers__<Name>__ApiKey in the environment or user secrets. Models are added by each adapter milestone once their limits are checked against the provider's documentation.",
+  "Ai": {
+    "Providers": {
+      "Gemini": { "Enabled": true, "FreeModelsOnly": true },
+      "OpenRouter": { "Enabled": true, "FreeModelsOnly": true },
+      "Ollama": { "Enabled": true, "IsLocal": true, "Endpoint": "http://localhost:11434" },
+      "Grok": { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
+    },
+    "Routing": {
+      "itinerary.generate": [ "Gemini", "OpenRouter", "Ollama" ],
+      "itinerary.edit": [ "Gemini", "OpenRouter", "Ollama" ],
+      "summarise.private": [ "Ollama" ],
+      "classify.report": [ "Gemini", "OpenRouter", "Ollama" ],
+      "embed": [ "Ollama" ]
+    },
+    "Models": [],
+    "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }
+  }
+}

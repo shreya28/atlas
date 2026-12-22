@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What business modules may depend on for AI. No provider SDK, model name or key ever appears here. -->
+  <PropertyGroup>
+    <RootNamespace>Atlas.AI.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,3 +1,4 @@
+using Atlas.AI;
 using Atlas.Infrastructure;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
@@ -22,6 +23,9 @@ builder.Services.AddDbContext<DestinationsDbContext>(o => o.UseDestinationsPostg
 builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
 builder.Services.AddDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>(o => Atlas.Modules.Trips.TripsModule.UseTripsPostgres(o, connectionString));
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>();
+builder.Configuration.AddAtlasAiSettings();
+builder.Services.AddAiRegistrySeeding(builder.Configuration, connectionString);
+builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 builder.Services.AddScoped<CatalogueSeeder>();
 builder.Services.AddHostedService<MigrationWorker>();
 

@@ -10,6 +10,7 @@
 
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\AI\Atlas.AI\Atlas.AI.csproj" />
     <ProjectReference Include="..\..\src\Atlas.Api\Atlas.Api.csproj" />
   </ItemGroup>
   <ItemGroup>

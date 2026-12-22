@@ -25,6 +25,10 @@
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
   </ItemGroup>
+  <ItemGroup Label="AI (ADR-0005; checked on nuget.org 2026-12-22)">
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="11.1.0" />
+  </ItemGroup>
   <ItemGroup Label="Aspire and observability">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
@@ -42,6 +46,8 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
+    <!-- Transitive (Aspire.Hosting). Pinned past GHSA-r5w3-c3gf-w53h (stack exhaustion, fixed in 18.1.2). -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Testing">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

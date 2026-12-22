@@ -7,26 +7,36 @@ namespace Atlas.IntegrationTests;
 /// <summary>Reads the emails the API really sent, through Mailpit's HTTP API.</summary>
 public sealed partial class Mailpit(Uri baseAddress) : IDisposable
 {
-    private readonly HttpClient _http = new() { BaseAddress = baseAddress };
+    // A short per-request timeout: under heavy parallel load the container's forwarded port can stall or reset a connection.
+    private readonly HttpClient _http = new() { BaseAddress = baseAddress, Timeout = TimeSpan.FromSeconds(5) };
 
     /// <summary>Waits for the newest email to <paramref name="to"/> whose subject contains <paramref name="subjectContains"/>.</summary>
     public async Task<MailMessage> WaitForAsync(string to, string subjectContains, int expectedCount = 1)
     {
         var deadline = DateTime.UtcNow.AddSeconds(20);
+        Exception? lastError = null;
         while (DateTime.UtcNow < deadline)
         {
-            var search = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString($"to:\"{to}\"")}");
-            var matches = search!.Messages.Where(m => m.Subject.Contains(subjectContains, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (matches.Count >= expectedCount)
+            try
             {
-                // Mailpit lists newest first.
-                return (await _http.GetFromJsonAsync<MailMessage>($"/api/v1/message/{matches[0].Id}"))!;
+                var search = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString($"to:\"{to}\"")}");
+                var matches = search!.Messages.Where(m => m.Subject.Contains(subjectContains, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (matches.Count >= expectedCount)
+                {
+                    // Mailpit lists newest first.
+                    return (await _http.GetFromJsonAsync<MailMessage>($"/api/v1/message/{matches[0].Id}"))!;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                // A dropped or stalled connection to the test mailbox is not the API's fault: poll again until the deadline.
+                lastError = ex;
             }
 
             await Task.Delay(200);
         }
 
-        throw new TimeoutException($"No email to {to} with subject containing '{subjectContains}' arrived within 20 seconds.");
+        throw new TimeoutException($"No email to {to} with subject containing '{subjectContains}' arrived within 20 seconds.", lastError);
     }
 
     public void Dispose() => _http.Dispose();

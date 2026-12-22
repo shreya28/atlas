@@ -10,8 +10,62 @@ _Last updated: 2026-12-22_
 | M3 Destinations | ✅ Complete | Technical and feature audits under "M3 verification log" |
 | M4 Maps & places | ✅ Complete | Technical and feature audits under "M4 verification log" |
 | M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
-| AI-M1 Gateway contracts, registry, policy | ⏭ Next | – |
-| M6 – M14, AI-M2 – AI-M9 | ⏳ Not started | – |
+| AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
+| AI-M2 Gemini adapter | ⏭ Next (needs a Gemini key, added by the product owner as a user secret) | – |
+| M6 – M14, AI-M3 – AI-M9 | ⏳ Not started | – |
+
+## AI-M1 verification log (2026-12-22, run on the development machine)
+
+Gate (docs/AI_ARCHITECTURE.md §10): contracts, registry, config binding and policy engine; a fake provider is routed correctly. Met: see the routing and policy tests below.
+
+### What was built
+
+- `Atlas.AI.Contracts` (framework only): `IAiGateway` (`CompleteAsync`, `CompleteStructuredAsync<T>`, `EmbedAsync`), task names, `DataClass`, `AiResult<T>` with provider, model, `WasFallback`, `IsDeterministicFallback`, latency and tokens, the error taxonomy, `IAiConsentReader` and `UntrustedContent.Wrap`.
+- `Atlas.AI`: the `Ai` options (from `ai.json` next to each program; keys only from environment variables or user secrets), a start-up validator, the task catalogue, the data policy, the router, the gateway and the `ai.model_registry` table, kept in line with `Ai:Models` by the migration service.
+
+### Decisions (taken here, recorded for review)
+
+1. **No model facts are invented.** The registry ships empty. Each adapter milestone adds its models only after checking limits against the provider's own documentation, with a `LastVerified` date. Until AI-M2, every AI request returns `NoProviderAvailable`, and callers use their deterministic fallback.
+2. **Paid use is impossible by default.** `FreeModelsOnly` defaults to true. A provider marked `RequiresBudget` (Grok) is skipped unless `MonthlyBudgetUsd > 0` or `FreeAllowanceVerified` is set, even when enabled. Grok ships disabled.
+3. **Local means configured as local.** Only a provider with `IsLocal: true` (Ollama) may see private data without consent. The validator refuses a local provider that has an API key or no endpoint, and refuses a cloud endpoint over plain http.
+4. **Consent defaults to none.** Until M6 records AI consent, `NoConsentReader` answers "no consent". Cloud models therefore see public data only, and guests never get consent. When no allowed provider exists, the result is `PolicyBlocked`; it is never sent to the cloud.
+5. **Fall-through rules:** Transient, RateLimited, QuotaExhausted and MalformedOutput (including JSON that does not parse) move to the next candidate. InvalidRequest, Auth and ContentFiltered end the request. A timeout (30 s chat, 10 s embeddings, configurable) counts as Transient, but the caller's own cancellation is passed on. Retries, circuit breakers, quotas and de-duplication remain AI-M6.
+6. **Nothing a user wrote is logged.** Logs carry the task, provider, model, outcome category and latency only. Failure messages returned to callers never include provider error text.
+7. **The registry never deletes.** A model removed from configuration is marked `Deprecated`, so history stays readable.
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **269 / 269 passed**, run twice in a row after the last change |
+| Gate: routing | `AiGatewayTests` (42) with scripted fake providers | Configured order; the answer names provider and model; fall-through on the four recoverable categories and stop on the three request-level ones; content-filter finish reason; unexpected exceptions; per-call timeout; caller cancellation; all-fail keeps every attempt |
+| Gate: data classes | `AiGatewayTests` | Private data without consent goes only to the local model; with no local model it is `PolicyBlocked` and no cloud provider is called; cloud only with per-feature consent; guests never consent; low-sensitivity data needs the processing notice; public data never reads consent; the full policy table |
+| Guards | `AiGatewayTests` | Grok disabled, enabled without budget (`NeedsBudget`), allowed only with a budget or a confirmed free allowance; free-only skips paid models; a missing key skips the provider quietly; no adapters gives `NoProviderAvailable` |
+| Capabilities | `AiGatewayTests` | Itinerary tasks need structured output and ≥ 32k context; Active before Degraded; Disabled and Deprecated never run; embeddings need dimension 768 and are checked on the way back; native schema or JSON mode is requested as the model supports |
+| Tests can fail | Mutation check | Letting private data reach the cloud and letting `Auth` fall through each broke the tests (5 failures); restored and rebuilt |
+| Config binding | `AiConfigurationTests` (13) | The shipped `ai.json` binds and validates, holds no keys and keeps Grok off; environment variables override it; 9 dangerous or broken settings stop the app at start-up |
+| Prompt injection | `UntrustedContentTests` (5) | Wrapped content cannot close its block or open a new one; labels are reduced to plain words; the system prompt stays separate from user text |
+| Layering | `LayeringTests` | Modules may reference only `Atlas.AI.Contracts`, never the gateway internals or a provider SDK; the contracts reference only the framework; the gateway references no module; all AI tables are in the `ai` schema |
+| Registry | `AiRegistryTests` (3, real PostgreSQL) | Seeding is idempotent, updates changed rows and deprecates removed ones; check constraints refuse impossible rows; the API resolves the gateway and answers `NoProviderAvailable` |
+| EF model drift | `has-pending-model-changes` for all five contexts (AI added to CI) | No pending changes |
+| Migrations | `Atlas.MigrationService` on the local database | Creates `ai.model_registry` with its unique `(provider, model_id)` index and four check constraints; the registry seed reports 0 added (none configured yet) |
+| API start-up | `dotnet run` on port 5080 | `/health/ready` 200 and catalogue requests 200. No error or warning from AI code; the only log entries were load timeouts (see note) |
+| Dependencies | `dotnet list package --vulnerable --include-transitive` | None. A new advisory against YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h, transitive via Aspire.Hosting) had stopped the build; it is pinned to 18.1.2 |
+| Secrets | grep of the change for key patterns; staged-file check | No keys; `.env` not staged; `ai.json` has no key fields |
+
+### Fixed along the way
+
+- **Consent version.** `appsettings.json` still pinned `Consent:CurrentVersion` to 2026-12-20. That overrode the 2026-12-22 default set in M5, so since M5 new sign-ups recorded the older privacy-notice version. The stale setting is removed, and the sign-up test now checks the recorded version. Only local test accounts were affected; there is no production data.
+- **Mail polling in tests.** The integration tests' mailbox helper now retries a dropped or stalled connection until its deadline. One run had lost three tests to the Mailpit container resetting its connections under load.
+
+### Note on this run
+
+The machine was under heavy memory pressure during the audit: other projects' Docker stacks were running, with 0.8 GB of 15.6 GB free. That explains the slow readiness check (44 s) and the timeout entries in the API log. They are not product faults. The containers were left as they were.
+
+### Feature audit
+
+AI-M1 has no user interface, and no frontend file changed, so Playwright and axe were not rerun for it. The next user-visible AI work (AI-M2/M6) gets the full feature audit.
 
 ## M5 verification log (2026-12-22, run on the development machine)
 

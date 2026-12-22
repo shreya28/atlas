@@ -120,6 +120,42 @@ public class LayeringTests
             .Should().Equal("identity");
     }
 
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Modules_reach_AI_only_through_the_gateway_contracts(string module)
+    {
+        // ADR-0005: no module sees a provider, a model choice or a key. Only Atlas.AI.Contracts is allowed.
+        var result = Types.InAssembly(Load(module)).ShouldNot()
+            .HaveDependencyOnAny("Atlas.AI.Gateway", "Atlas.AI.Routing", "Atlas.AI.Registry", "Atlas.AI.Configuration", "Atlas.AI.Persistence", "Atlas.AI.Policy", "Microsoft.Extensions.AI", "OpenAI", "Google", "GenerativeAI", "OllamaSharp")
+            .GetResult();
+        result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Fact]
+    public void AI_contracts_depend_on_nothing_but_the_framework()
+    {
+        var contracts = typeof(Atlas.AI.Contracts.IAiGateway).Assembly;
+        contracts.GetReferencedAssemblies().Select(a => a.Name)
+            .Should().OnlyContain(n => n == "System.Runtime" || n == "System.Linq" || n == "System.Collections" || n == "netstandard" || (n != null && n.StartsWith("System.", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void AI_gateway_does_not_depend_on_any_module_or_the_api()
+    {
+        var names = Modules.Select(row => (string)row.Data).Append("Atlas.Api").ToArray();
+        var result = Types.InAssembly(typeof(Atlas.AI.AiGatewayModule).Assembly).ShouldNot().HaveDependencyOnAny(names).GetResult();
+        result.IsSuccessful.Should().BeTrue(Describe(result));
+    }
+
+    [Fact]
+    public void AI_tables_all_live_in_the_ai_schema()
+    {
+        var builder = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.AI.Persistence.AiDbContext>();
+        Atlas.AI.AiGatewayModule.UseAiPostgres(builder, "Host=localhost");
+        using var db = new Atlas.AI.Persistence.AiDbContext(builder.Options);
+        db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "ai");
+    }
+
     private static string Describe(NetArchTest.Rules.TestResult result) =>
         "violations: " + string.Join(", ", result.FailingTypeNames ?? []);
 }

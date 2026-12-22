@@ -5,6 +5,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- AI-M1 AI gateway foundation: one gateway that every AI feature will use, with a provider-neutral contract, a model capability registry (`ai.model_registry`), routing configuration in `ai.json`, and a privacy policy. Private data stays on local models without consent, paid providers cannot run without an approved budget, and every answer says which provider and model gave it. No AI provider is connected yet: requests report that none is available, and features use their non-AI fallback.
+- AI-M1 tests: 60 unit tests with scripted fake providers (routing, fall-through, timeouts, data classes, guards, capabilities, configuration, prompt-injection fencing), architecture rules that keep provider SDKs out of modules, and registry tests on real PostgreSQL.
 - M5 My trips: create a trip from a name and dates (or from a place page with "Plan a trip here"), with places on a route, upcoming and past lists, and status, time zone and currency. Changing the dates moves every day's plans with them; shortening a trip that would drop planned days is refused with the dates named.
 - M5 day-by-day plans: activities with kind, times, place, estimated cost and booking reference, reordered within a day or moved to another day; day names and notes; an estimated total in the trip's currency. Edits made elsewhere are detected and never silently overwritten.
 - M5 stays and journeys (local wall-clock times, booking references only), shown on the days they happen.
@@ -18,12 +20,14 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
+- YamlDotNet (used by the local orchestration host) is pinned to 18.1.2 for GHSA-r5w3-c3gf-w53h.
 - The privacy notice covers trips, private trip documents and reminder emails; its version is now 2026-12-22, so new sign-ups record consent to this text.
 - Validation errors on nested request bodies are keyed by the field's own name (`title`, not `body.title`).
 - The privacy notice describes saved, collected and visited places and map tiles; its version is now 2026-12-21.
 - Short distances read in metres ("450 m") and one decimal under 10 km.
 
 ### Fixed
+- New sign-ups recorded the 2026-12-20 privacy-notice version instead of 2026-12-22, because a stale setting overrode the new version.
 - Picking a filter straight after clearing the search box could restore the old search (Destinations).
 
 ### Added

@@ -53,6 +53,7 @@ Gate (docs/AI_ARCHITECTURE.md §10): contracts, registry, config binding and pol
 | API start-up | `dotnet run` on port 5080 | `/health/ready` 200 and catalogue requests 200. No error or warning from AI code; the only log entries were load timeouts (see note) |
 | Dependencies | `dotnet list package --vulnerable --include-transitive` | None. A new advisory against YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h, transitive via Aspire.Hosting) had stopped the build; it is pinned to 18.1.2 |
 | Secrets | grep of the change for key patterns; staged-file check | No keys; `.env` not staged; `ai.json` has no key fields |
+| CI | GitHub Actions run 50987276378 on `main` (46c3e19) | Backend and Frontend jobs both succeeded |
 
 ### Fixed along the way
 

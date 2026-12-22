@@ -39,7 +39,7 @@ export const navigation: NavGroup[] = [
       { label: 'Discover', path: '/discover', icon: Compass, milestone: null, summary: 'Ideas for your next trip: what’s in season, what suits your style, and places by continent.' },
       { label: 'Destinations', path: '/destinations', icon: Landmark, milestone: null, summary: 'Search countries, cities and regions by budget, season and activity.' },
       { label: 'Travel guides', path: '/guides', icon: BookOpen, milestone: 'M10', summary: 'Read guides written by travellers who have been there.' },
-      { label: 'Interactive map', path: '/map', icon: Map, milestone: 'M4', summary: 'Explore places on a world map and find what is nearby.' },
+      { label: 'Interactive map', path: '/map', icon: Map, milestone: null, summary: 'Explore places on a world map and find what is nearby.' },
     ],
   },
   {

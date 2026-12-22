@@ -30,7 +30,11 @@ public sealed record DestinationDetail(
     string? Currency,
     IReadOnlyList<NearbyPlace> Nearby,
     IReadOnlyList<CollectionRef> InMyCollections,
-    IReadOnlyList<SourceNote> Sources);
+    IReadOnlyList<SourceNote> Sources,
+    VisitInfo? Visited);
+
+/// <summary>Present when the signed-in person marked the place as visited; the year is optional.</summary>
+public sealed record VisitInfo(int? Year);
 
 public sealed record CountryOption(string Code, string Name, string Continent, int Places);
 
@@ -48,3 +52,24 @@ public sealed record CollectionSummary(Guid Id, string Name, string? Description
 public sealed record CollectionDetail(Guid Id, string Name, string? Description, IReadOnlyList<DestinationCard> Places, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
 public sealed record CollectionRequest(string? Name, string? Description);
+
+/// <summary>A place in the compact shape the map draws.</summary>
+public sealed record MapPlace(string Slug, string Name, string Kind, string CountryCode, int BudgetLevel, double Latitude, double Longitude);
+
+public sealed record MapPlaces(IReadOnlyList<MapPlace> Places, int Total);
+
+/// <summary>A sight from Wikidata, with its distance from the place or point asked about.</summary>
+public sealed record AttractionResponse(Guid Id, string Name, string Kind, string? Description, double Latitude, double Longitude, double DistanceKm, string WikidataUrl);
+
+public sealed record AttractionList(IReadOnlyList<AttractionResponse> Sights, double RadiusKm, SourceNote Source);
+
+public sealed record NearPoint(IReadOnlyList<NearbyPlace> Places, IReadOnlyList<AttractionResponse> Sights, double RadiusKm);
+
+public sealed record VisitedPlaceResponse(DestinationCard Place, int? Year, DateTimeOffset MarkedAt);
+
+public sealed record VisitedRequest(int? Year);
+
+/// <summary>One stop on a collection's route. <see cref="LegKm"/> is the straight-line distance from the previous stop (null for the first).</summary>
+public sealed record RouteStop(string Slug, string Name, double Latitude, double Longitude, double? LegKm);
+
+public sealed record CollectionRoute(Guid Id, string Name, IReadOnlyList<RouteStop> Stops, double TotalKm);

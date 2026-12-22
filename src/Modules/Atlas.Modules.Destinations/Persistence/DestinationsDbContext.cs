@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Atlas.Modules.Destinations.Persistence;
 
-/// <summary>Owns the <c>destinations</c> schema: the curated catalogue plus each person's saved places and collections.</summary>
+/// <summary>Owns the <c>destinations</c> schema: the curated catalogue and its sights, plus each person's saved and visited places and collections.</summary>
 public sealed class DestinationsDbContext(DbContextOptions<DestinationsDbContext> options) : DbContext(options)
 {
     public const string Schema = "destinations";
@@ -17,6 +17,10 @@ public sealed class DestinationsDbContext(DbContextOptions<DestinationsDbContext
     public DbSet<PlaceList> Collections => Set<PlaceList>();
 
     public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
+
+    public DbSet<Attraction> Attractions => Set<Attraction>();
+
+    public DbSet<VisitedPlace> VisitedPlaces => Set<VisitedPlace>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -98,6 +102,29 @@ public sealed class DestinationsDbContext(DbContextOptions<DestinationsDbContext
             e.HasKey(i => new { i.CollectionId, i.DestinationId });
             e.HasOne(i => i.Destination).WithMany().HasForeignKey(i => i.DestinationId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(i => i.DestinationId);
+        });
+
+        modelBuilder.Entity<Attraction>(e =>
+        {
+            e.ToTable("attractions", t => t.HasCheckConstraint("ck_attractions_kind", "kind IN ('museum', 'worship', 'historic', 'nature', 'landmark')"));
+            e.HasKey(a => a.Id);
+            e.Property(a => a.Name).HasMaxLength(200);
+            e.Property(a => a.Kind).HasMaxLength(20);
+            e.Property(a => a.Description).HasMaxLength(400);
+            e.Property(a => a.WikidataId).HasMaxLength(20);
+            e.HasIndex(a => a.WikidataId).IsUnique();
+            e.Property(a => a.Location).HasColumnType("geography (point, 4326)");
+            e.HasIndex(a => a.Location).HasMethod("gist");
+            e.HasOne(a => a.Destination).WithMany().HasForeignKey(a => a.DestinationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(a => a.DestinationId);
+        });
+
+        modelBuilder.Entity<VisitedPlace>(e =>
+        {
+            e.ToTable("visited_places", t => t.HasCheckConstraint("ck_visited_places_year", $"year IS NULL OR year BETWEEN {VisitedPlace.EarliestYear} AND 2100"));
+            e.HasKey(v => new { v.UserId, v.DestinationId });
+            e.HasOne(v => v.Destination).WithMany().HasForeignKey(v => v.DestinationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(v => new { v.UserId, v.MarkedAt });
         });
     }
 }

@@ -132,3 +132,31 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* MapLibre controls in Atlas colours. Its stylesheet loads later with the map, so these carry an extra class. */
+.maplibregl-map .maplibregl-ctrl-group {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.maplibregl-map .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+.dark .maplibregl-map .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(0.9);
+}
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: color-mix(in oklab, var(--surface-raised) 90%, transparent);
+  color: var(--ink-muted);
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--ink);
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+.maplibregl-map .maplibregl-ctrl button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
+}

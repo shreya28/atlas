@@ -38,9 +38,16 @@ PostgreSQL 18 with the **PostGIS** extension (spatial queries) and **pgvector** 
 
 Indexes as built: unique slug; GiST on `location` (nearby, KNN `<->`); GIN on `search_vector`; trigram GIN on `search_name`; GIN on `styles` and `best_months`; B-tree on `budget_level`, `country_code`, `saved_places(user_id, saved_at)`, `collections(owner_id, updated_at)` and `collection_items(destination_id)`. The integration suite checks the plans.
 
-Deviations from the original design below, and why, are listed in IMPLEMENTATION_STATUS (M3). The original M3–M4 plan is kept for M4:
+Added in M4 (migration `MapAttractionsVisited`):
 
-#### Planned for M4 (original design)
+- `attractions` (id uuid PK derived from the Wikidata id, destination_id FK cascade, name ≤200, kind CHECK in museum/worship/historic/nature/landmark, description ≤400 null, location `geography(point,4326)`, wikidata_id **unique**, rank, updated_at). Seeded from `catalogue.attractions.json` (Wikidata, CC0) by upsert, never deleted by the seeder. Indexes: GiST on `location` (radius search with `ST_DWithin`, plan checked by a test), B-tree on `destination_id`.
+- `visited_places` (user_id, destination_id) PK both, year smallint null CHECK 1900–2100 (the API also refuses future years), marked_at; cascade from destinations; B-tree on (user_id, marked_at). Personal data: exported and erased with the account.
+
+Collection routes need no table: legs are computed from `collection_items` order with `lag(location) OVER (…)` and `ST_Distance`.
+
+Deviations from the original design below, and why, are listed in IMPLEMENTATION_STATUS (M3, M4). The rest of the original plan is kept for later milestones:
+
+#### Original M3–M4 design (kept for reference)
 
 - `countries` (code PK, name, continent, currency, languages, centroid geography)
 - `regions` (id, country_code FK, name)

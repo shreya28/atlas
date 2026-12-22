@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, LoaderCircle, Pencil, Trash2, X } from 'lucide-react'
+import { ArrowLeft, LoaderCircle, Pencil, Route, Trash2, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -61,6 +61,11 @@ function CollectionView({ collection }: { collection: CollectionDetail }) {
           <p className="mt-2 text-sm text-ink-faint">
             {collection.places.length} {collection.places.length === 1 ? 'place' : 'places'}. Private to you.
           </p>
+          {collection.places.length >= 2 && (
+            <Link to={`/map?route=${collection.id}&layers=none`} className="mt-3 inline-flex items-center gap-1.5 font-medium text-forest underline-offset-4 hover:underline">
+              <Route className="size-4" aria-hidden /> Show the route on the map
+            </Link>
+          )}
         </div>
         <div className="flex shrink-0 gap-2">
           <EditDialog collection={collection} />

@@ -73,4 +73,33 @@ public sealed class CatalogueRulesTests
 
         facts.Countries.Should().OnlyContain(c => c.Currency == null || c.Currency.Length == 3);
     }
+
+    [Fact]
+    public void The_sights_file_is_consistent_with_the_catalogue()
+    {
+        var (editorial, _) = CatalogueSeeder.Load();
+        var sights = CatalogueSeeder.LoadAttractions();
+        sights.Licence.Should().Be("CC0 1.0");
+        sights.Attractions.Should().NotBeEmpty();
+        sights.Attractions.Select(a => a.Qid).Should().OnlyHaveUniqueItems();
+        var slugs = editorial.Destinations.Select(d => d.Slug).ToHashSet();
+        foreach (var a in sights.Attractions)
+        {
+            slugs.Should().Contain(a.Destination);
+            a.Qid.Should().MatchRegex("^Q[0-9]+$");
+            a.Name.Should().NotBeNullOrWhiteSpace().And.NotMatchRegex("^Q[0-9]+$");
+            AttractionKinds.All.Should().Contain(a.Kind);
+            a.Latitude.Should().BeInRange(-90, 90);
+            a.Longitude.Should().BeInRange(-180, 180);
+        }
+
+        sights.Attractions.GroupBy(a => a.Destination).Should().OnlyContain(g => g.Count() <= 8);
+    }
+
+    [Fact]
+    public void Attraction_ids_are_stable_and_distinct_from_place_ids()
+    {
+        CatalogueSeeder.StableId("attraction:Q123").Should().Be(CatalogueSeeder.StableId("attraction:Q123"))
+            .And.NotBe(CatalogueSeeder.StableId("q123"));
+    }
 }

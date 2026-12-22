@@ -27,6 +27,7 @@ export type DestinationDetail = {
   nearby: { place: DestinationCard; distanceKm: number }[]
   inMyCollections: { id: string; name: string }[]
   sources: SourceNote[]
+  visited: { year: number | null } | null
 }
 export type CountryOption = { code: string; name: string; continent: string; places: number }
 export type DestinationFilters = { countries: CountryOption[]; continents: string[]; styles: string[]; kinds: string[]; total: number }
@@ -161,6 +162,11 @@ export function formatCoordinates(lat: number, lon: number): string {
 
 export function formatDistance(km: number, unit: DistanceUnit): string {
   const value = unit === 'mi' ? km * 0.621371 : km
+  // Short walks read better in metres; anything under 10 keeps one decimal.
+  if (unit === 'km' && km < 0.05) return 'under 50 m'
+  if (unit === 'mi' && value < 0.1) return 'under 0.1 mi'
+  if (unit === 'km' && km < 1) return `${Math.round((km * 1000) / 50) * 50} m`
+  if (value < 10) return `${(Math.round(value * 10) / 10).toLocaleString()} ${unit}`
   const rounded = value >= 100 ? Math.round(value / 10) * 10 : Math.round(value)
   return `${rounded.toLocaleString()} ${unit}`
 }

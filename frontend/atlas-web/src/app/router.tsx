@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
       ...comingSoon.filter((item) => !accountPaths.has(item.path)).map(modulePage),
       { path: 'discover', lazy: async () => ({ Component: (await import('@/pages/destinations/DiscoverPage')).DiscoverPage }) },
       { path: 'destinations', lazy: async () => ({ Component: (await import('@/pages/destinations/DestinationsPage')).DestinationsPage }) },
+      { path: 'map', lazy: async () => ({ Component: (await import('@/pages/map/MapPage')).MapPage }) },
       { path: 'destinations/:slug', lazy: async () => ({ Component: (await import('@/pages/destinations/DestinationPage')).DestinationPage }) },
       { path: 'u/:handle', lazy: async () => ({ Component: (await import('@/pages/profile/PublicProfilePage')).PublicProfilePage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }) },

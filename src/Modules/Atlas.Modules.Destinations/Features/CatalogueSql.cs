@@ -60,7 +60,7 @@ internal sealed record CatalogueCursor(CatalogueSort Sort, string Filter, string
 /// Hand-written SQL for search, where full-text ranking, trigram similarity and keyset paging meet.
 /// Every value is a parameter; only fixed fragments are concatenated. Plans are recorded in docs/DATABASE_DESIGN.md.
 /// </summary>
-internal sealed class CatalogueSql(DestinationsDbContext db)
+internal sealed partial class CatalogueSql(DestinationsDbContext db)
 {
     private const string CardColumns = """
         d.slug, d.name, d.kind, d.country_code, c.name AS country_name, c.continent, d.summary, d.budget_level,

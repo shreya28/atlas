@@ -4,6 +4,8 @@ import { CollectionPicker } from '@/components/destinations/CollectionPicker'
 import { PlaceCard, PlaceGrid } from '@/components/destinations/PlaceCard'
 import { SaveButton } from '@/components/destinations/SaveButton'
 import { SeasonStrip } from '@/components/destinations/SeasonStrip'
+import { SightsNearby } from '@/components/destinations/SightsNearby'
+import { VisitedButton } from '@/components/destinations/VisitedButton'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -42,7 +44,7 @@ export function DestinationPage() {
     )
   }
 
-  const { place, nearby, sources, inMyCollections, currency } = detail.data
+  const { place, nearby, sources, inMyCollections, currency, visited } = detail.data
   const tier = budgetTiers[place.budgetLevel]
   const goodNow = place.bestMonths.includes(now)
 
@@ -59,6 +61,7 @@ export function DestinationPage() {
           <div className="mt-7 flex flex-wrap gap-3">
             <SaveButton slug={place.slug} name={place.name} saved={place.isSaved} variant="full" />
             <CollectionPicker slug={place.slug} name={place.name} inCollections={inMyCollections} />
+            <VisitedButton slug={place.slug} name={place.name} visited={visited} />
           </div>
           {inMyCollections.length > 0 && (
             <p className="mt-3 text-sm text-ink-muted">
@@ -114,8 +117,10 @@ export function DestinationPage() {
           </dl>
         </div>
 
+        <SightsNearby place={place} unit={unit} />
+
         {nearby.length > 0 && (
-          <section aria-labelledby="nearby" className="border-t border-line pt-10">
+          <section aria-labelledby="nearby" className="mt-12 border-t border-line pt-10">
             <h2 id="nearby" className="font-display text-display-sm text-ink">
               Closest in the catalogue
             </h2>
@@ -133,7 +138,7 @@ export function DestinationPage() {
 
         <footer className="mt-12 border-t border-line pt-6 text-sm text-ink-muted">
           <h2 className="font-medium text-ink">Sources</h2>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-2 space-y-1" aria-label="Sources">
             {sources.map((s) => (
               <li key={s.covers}>
                 {s.covers}:{' '}

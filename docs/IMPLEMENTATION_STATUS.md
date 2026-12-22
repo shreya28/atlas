@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-22_
 
 | Milestone | Status | Evidence |
 |---|---|---|
@@ -8,8 +8,68 @@ _Last updated: 2026-12-21_
 | M1 Foundation & design system | ✅ Complete, with one open item (below) | Test runs listed under "M1 verification log" |
 | M2 Auth & profiles | ✅ Complete | Test runs listed under "M2 verification log" |
 | M3 Destinations | ✅ Complete | Technical and feature audits under "M3 verification log" |
-| M4 Maps & places | ⏭ Next | – |
-| M5 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+| M4 Maps & places | ✅ Complete | Technical and feature audits under "M4 verification log" |
+| M5 My trips | ⏭ Next | – |
+| M6 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+
+## M4 verification log (2026-12-21 to 2026-12-22, run on the development machine)
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **147 / 147 passed** (unit, architecture, integration against real PostGIS, Azurite and Mailpit). One earlier run logged an `ERR` line from the M2 profile-handle race test, which forces a unique-key clash on purpose; EF Core logs the caught exception. The final run had none |
+| Distances | `MapTests`, `VisitedAndRouteTests` | Every sight distance and route leg is checked against an independent WGS 84 (Vincenty) calculation, itself checked against the published Flinders Peak–Buninyong case (54.972 km); within ±0.02 km (sights) and ±0.06 km (legs). Radius edges tested both ways: the farthest sight is in at d + 0.05 km and out at d − 0.05 km; Tokyo is in/out of a Kyoto search at ⌈d⌉ + 1 / ⌊d⌋ − 1 |
+| Query plans | `EXPLAIN` with `enable_seqscan=off` | `ST_DWithin` uses the GiST index `ix_attractions_location` |
+| EF model drift | `has-pending-model-changes` for Platform, Identity, Destinations | No pending changes |
+| Clean-database migrations | `Atlas.MigrationService` against a new empty database | Migrates; 67 places and 500 sights (all 67 places covered); reseeding changes nothing (tested). EF's "failed" probe of the missing history table on first run is expected |
+| Frontend lint / types / unit / build | `npm run lint`, `tsc -b`, `vitest run`, `npm run build` | Clean, no build warnings; **34 / 34** Vitest; `npm audit --omit=dev`: 0 vulnerabilities |
+| End-to-end (API up) | `npx playwright test --workers=4`, 4 viewports | **270 passed, 6 skipped by design, 0 failed** |
+| End-to-end (API down, as in CI) | same, API stopped | **166 passed, 110 skipped with a stated reason, 0 failed** |
+| Payload | E2E + integration | `/map/places` for the whole catalogue is under 16 KB. The map engine (993 kB, 263 kB gzipped) and its worker load only on pages with a map; the Destinations page loads neither (tested) |
+| Frame rate | E2E, mouse drag across the world map, `requestAnimationFrame` timing | Desktop **60.0 fps** (longest frame 17 ms), laptop **59.5 fps** (longest 33 ms). Headless Chromium with software WebGL on the development machine, one test at a time; not a measurement on real devices. Not measured on tablet or mobile (touch) |
+| Real tiles | Headless Chromium against OpenFreeMap, both themes | Style, sprites, fonts and 13–14 vector tiles (~0.5 MB) load; no console errors |
+| Accessibility | axe WCAG 2.x A/AA on the map (guest and signed in, with a place selected), a place page with sights and mini map, and the visited dialog; both themes, 4 viewports | No violations (after the fix below) |
+
+Security review:
+- New SQL interpolates only fixed fragments and M3's parameterised filter builder; coordinates, radius, ids and limits are Npgsql parameters. Inputs are range-checked (lat −90–90, lon −180–180, radius 1–500 km or 0.1–50 km for sights) and every list is capped (20 places, 30 or 50 sights).
+- Visited places and routes are filtered by the session user. Another person's collection answers `404 collections.not_found` on the route endpoint, as on every other collection route (tested). Guests get `401`; `visited` is always null for guests.
+- Limits: 2,000 visited places; years 1900 to the current year.
+- DPDP: visited places are in "Download my data" and erased with the account (tested). The privacy notice now lists saved, collected and visited places and explains the map tiles (below). Its version moved to 2026-12-21, so new sign-ups record consent to this text.
+- Third party at runtime: the browser fetches map tiles from OpenFreeMap. That shows them the visitor's network address and the map area, nothing about the account; saved and visited places are drawn locally. No key, no cost.
+- Wikidata is used only by the offline seed tool (`tools/seed/fetch-attractions.mjs`), which sends place coordinates and nothing personal.
+- For M13: the SPA needs a CSP allowing `https://tiles.openfreemap.org` (connect-src, img-src) and `worker-src 'self' blob:`, and must serve `.mjs` as JavaScript (recorded in ADR-0007).
+
+### Feature audit
+
+Checked by E2E on desktop 1440, laptop 1280, tablet 820 and mobile (Pixel 7), and by screenshots with real tiles in both themes:
+
+| Page | Loading | Empty | Error | Success |
+|---|---|---|---|---|
+| Interactive map | skeleton, "Loading the map…", list skeleton | "No places match these filters"; "No places in this part of the map"; layer hidden message; "Nothing within 100 km" | places: alert with Try again (tested); base map fails: designed message, list still works (tested); no WebGL: designed message, list still works (tested) | clustered places with counts, saved and visited layers, filters in the address bar, selected-place panel, "What's near", places in view as an accessible list, collection route with legs and total |
+| Place page, sights | map and list skeletons | "We don't list any sights within this distance yet" | error with Try again | sights closest first with distances (m under 1 km), mini map, Wikidata and OpenStreetMap credit |
+| Visited (place page) | spinner on save | "I've been here" | error shown in the dialog | year optional, change or remove; button shows "Visited in 2019" |
+| Bucket list | skeletons | "No visits recorded yet" | per-section error with Try again | "Places you've been" with years; "See them on the map" |
+| Collection | – | route link hidden below two places | – | "Show the route on the map" |
+
+Found and fixed during the audit:
+- **The map never drew in a production build.** MapLibre looks for its worker next to its own module, which bundling moves. The worker URL is now set explicitly.
+- **The map frame collapsed to zero height**, so the map was blank while reporting "ready". MapLibre's stylesheet outranked Tailwind's layer. Fixed with an inline style; the tests now check the canvas fills its frame.
+- **A cleared search could come back** (from M3): picking a filter right after clearing the search box rebuilt the address from the previous render and restored the old query (seen on tablet). The Destinations and map pages now build on the address as it is. Repeated runs pass.
+- Cluster circles had no counts; dark-theme map controls were bright white boxes; a "Sign in" link inside a sentence had no underline (axe); sight lines repeated the kind ("Museum, museum in …"). All fixed.
+- Two "Wikidata" links on a place page broke an M3 test's locator; the sources list is now labelled.
+- The Wikidata import timed out on dense cities. It now fetches candidates and labels in two steps, halves the radius after a timeout and skips (rather than stops) a place it cannot fetch.
+- One map filter test failed once under load during the fixes and did not reproduce in 24 further runs; noted, not explained.
+
+### Decisions (made without a checkpoint, per the standing instruction)
+
+- **Base map: OpenFreeMap** (OpenStreetMap data, free, no key), `positron` and `dark` styles, overridable by environment variable. Tests replace the style with a plain local one, so CI never depends on it.
+- **Sights from Wikidata (CC0)**: up to 8 per place within 15 km (cities and towns) or 40 km, of five kinds, with articles in at least 4 Wikipedias. 500 sights. Twelve places have fewer than 8 (Rishikesh 2; Gangtok and Leh 3). Some Wikidata classes are odd (Heliopolis is filed as a place of worship); left as published, for the editorial review.
+- **Visited places** are a separate private list with an optional year, not a flag on saved places.
+- **Routes** are straight great-circle legs between a collection's places, labelled as such ("real journeys are longer"). Road routing comes with trip planning.
+- **Accessibility**: every map has a text equivalent beside it; the map is never the only way to reach a place.
+- The map engine gets its own chunk and the build warning limit is set just above it (1,100 kB), with the reason in `vite.config.ts`.
 
 ## M3 verification log (2026-12-21, run on the development machine)
 
@@ -137,3 +197,5 @@ What the tests prove (selected):
 1. Gemini and OpenRouter API keys (AI-M2 / AI-M3). Store them in user-secrets, never in the repository.
 2. An Azure subscription and cost approval before any deployment (M13).
 3. Grok stays disabled unless a free allowance or an approved budget exists.
+4. Editorial review of the seed data before launch: M3 place text (`[CONFIRM: editorial review]`) and the M4 sights from Wikidata.
+5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.

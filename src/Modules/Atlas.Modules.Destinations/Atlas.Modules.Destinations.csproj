@@ -18,6 +18,7 @@
     <!-- The curated catalogue ships inside the assembly so every environment seeds the same data. -->
     <EmbeddedResource Include="Seed\catalogue.editorial.json" LogicalName="catalogue.editorial.json" />
     <EmbeddedResource Include="Seed\catalogue.wikidata.json" LogicalName="catalogue.wikidata.json" />
+    <EmbeddedResource Include="Seed\catalogue.attractions.json" LogicalName="catalogue.attractions.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Atlas.IntegrationTests" />

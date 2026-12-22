@@ -37,7 +37,34 @@ internal static class DestinationsEndpoints
 
         destinations.MapGet("/{slug}", async (string slug, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new GetDestinationQuery(slug, user.GetUserIdOrNull()), ct).ConfigureAwait(false)).ToHttpResult())
-            .WithSummary("One place with its sources, the closest places in the catalogue and, when signed in, whether you saved it.");
+            .WithSummary("One place with its sources, the closest places in the catalogue and, when signed in, whether you saved or visited it.");
+
+        destinations.MapGet("/{slug}/attractions", async (string slug, [FromQuery(Name = "radiusKm")] double? radiusKm, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new AttractionsNearPlaceQuery(slug, radiusKm), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Notable sights within a radius of a place (default 25 km, at most 50), closest first. From Wikidata (CC0).");
+
+        var map = api.MapGroup("/map").WithTags("Map");
+
+        map.MapGet("/places", async (
+                [FromQuery(Name = "budget")] int? budgetMax,
+                string? continent,
+                string? country,
+                [FromQuery(Name = "style")] string[]? styles,
+                int? month,
+                ISender sender,
+                CancellationToken ct) =>
+                (await sender.Send(new MapPlacesQuery(budgetMax, continent, country?.ToUpperInvariant(), styles ?? [], month), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Every catalogue place matching the filters, in a compact shape for drawing on a map.");
+
+        map.MapGet("/near", async (
+                [FromQuery(Name = "lat")] double? latitude,
+                [FromQuery(Name = "lon")] double? longitude,
+                [FromQuery(Name = "radiusKm")] double? radiusKm,
+                ClaimsPrincipal user,
+                ISender sender,
+                CancellationToken ct) =>
+                (await sender.Send(new NearPointQuery(latitude, longitude, radiusKm, user.GetUserIdOrNull()), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Catalogue places and sights within a radius of a point (default 100 km, at most 500), closest first.");
     }
 
     public static void MapSaved(RouteGroupBuilder api)
@@ -54,6 +81,18 @@ internal static class DestinationsEndpoints
         saved.MapDelete("/{slug}", async (string slug, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new UnsavePlaceCommand(user.GetUserId(), slug), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()));
 
+        var visited = api.MapGroup("/me/visited-places").WithTags("Bucket list").RequireAuthorization();
+
+        visited.MapGet("/", async (ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new ListVisitedPlacesQuery(user.GetUserId()), ct).ConfigureAwait(false)).ToHttpResult());
+
+        visited.MapPut("/{slug}", async (string slug, VisitedRequest? body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new MarkVisitedCommand(user.GetUserId(), slug, body?.Year), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()))
+            .WithSummary("Marks a place as visited, optionally with the year. Marking again replaces the year.");
+
+        visited.MapDelete("/{slug}", async (string slug, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new UnmarkVisitedCommand(user.GetUserId(), slug), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()));
+
         var collections = api.MapGroup("/me/collections").WithTags("Bucket list").RequireAuthorization();
 
         collections.MapGet("/", async (ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
@@ -65,6 +104,10 @@ internal static class DestinationsEndpoints
 
         collections.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetCollectionQuery(user.GetUserId(), id), ct).ConfigureAwait(false)).ToHttpResult());
+
+        collections.MapGet("/{id:guid}/route", async (Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new CollectionRouteQuery(user.GetUserId(), id), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("The collection's places in order, with the straight-line distance of each leg.");
 
         collections.MapPut("/{id:guid}", async (Guid id, CollectionRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new UpdateCollectionCommand(user.GetUserId(), id, body.Name, body.Description), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()));

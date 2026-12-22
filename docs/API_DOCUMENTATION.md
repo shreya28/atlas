@@ -13,7 +13,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M1 | `GET /health/live`, `GET /health/ready`, `GET /api/v1/meta` |
 | M2 | `auth/*`, `me/*`, `profiles/{handle}` (below) |
 | M3 | `destinations*`, `me/saved-places*`, `me/collections*` (below) |
-| M4+ | *added as implemented* |
+| M4 | `destinations/{slug}/attractions`, `map/*`, `me/visited-places*`, `me/collections/{id}/route` (below) |
+| M5+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -48,6 +49,22 @@ All under `/api/v1`. State-changing calls need `X-XSRF-TOKEN` as in M2. `Card` i
 | `DELETE me/collections/{id}/places/{slug}` | session | – | `204` |
 
 Every `me/collections/{id}*` route answers `404 collections.not_found` for a collection that belongs to someone else, exactly as for one that does not exist.
+
+## M4 endpoints
+
+All under `/api/v1`. Distances are great-circle distances on the WGS 84 spheroid, computed by PostGIS (`geography`), in kilometres. `Sight` is `{ id, name, kind (museum|worship|historic|nature|landmark), description, latitude, longitude, distanceKm (0.01), wikidataUrl }`.
+
+| Method and path | Auth | Query or body | Response |
+|---|---|---|---|
+| `GET destinations/{slug}/attractions` | none | `radiusKm` 0.1–50 (25) | `{ sights: Sight[] (≤50, closest first), radiusKm, source: { covers, source: "Wikidata", url, licence: "CC0 1.0" } }`; `404 destinations.not_found` |
+| `GET map/places` | none | same filters as `GET destinations`: `budget`, `continent`, `country`, `style` (repeat), `month` | `{ places: [{ slug, name, kind, countryCode, budgetLevel, latitude, longitude }], total }`, every match in one compact response (under 16 KB for the whole catalogue; tested) |
+| `GET map/near` | none (cards carry `isSaved` when signed in) | `lat` −90–90, `lon` −180–180 (both required), `radiusKm` 1–500 (100) | `{ places: [{ place: Card, distanceKm }] (≤20), sights: Sight[] (≤30), radiusKm }`, closest first |
+| `GET me/visited-places` | session | – | `[{ place: Card, year, markedAt }]`: years first (newest first), then undated, newest mark first |
+| `PUT me/visited-places/{slug}` | session | `{ year? }` 1900 to the current year, optional | `204` (idempotent; a second call replaces the year); `404`; `409 visited.limit` (2,000) |
+| `DELETE me/visited-places/{slug}` | session | – | `204` (idempotent) |
+| `GET me/collections/{id}/route` | session | – | `{ id, name, stops: [{ slug, name, latitude, longitude, legKm (0.1; null for the first) }], totalKm }` in collection order; `404 collections.not_found` for someone else's collection |
+
+`GET destinations/{slug}` also returns `visited: { year } | null` (always null for guests).
 
 ## M2 endpoints
 

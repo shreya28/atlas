@@ -14,7 +14,7 @@ namespace Atlas.Modules.Identity.Features.Auth;
 public sealed class ConsentOptions
 {
     /// <summary>Version of the terms and privacy notice a new account agrees to. Bump it when either text changes.</summary>
-    public string CurrentVersion { get; set; } = "2026-12-20";
+    public string CurrentVersion { get; set; } = "2026-12-21";
 }
 
 internal static class AuthErrors

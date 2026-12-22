@@ -38,7 +38,10 @@ function writeParams(p: SearchParams): URLSearchParams {
 export function DestinationsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const params = useMemo(() => readParams(searchParams), [searchParams])
-  const update = (patch: Partial<SearchParams>) => setSearchParams(writeParams({ ...params, ...patch }), { replace: true })
+  // Start from the address bar as it is now, not as last rendered: two quick changes (clear the box, then pick a
+  // filter) must not let the second bring back what the first removed.
+  const update = (patch: Partial<SearchParams>) =>
+    setSearchParams(writeParams({ ...readParams(new URLSearchParams(window.location.search)), ...patch }), { replace: true })
   const filters = useDestinationFilters()
   const results = useDestinationSearch({ ...params, limit: 24 })
   const activeFilters = Boolean(params.budget || params.continent || params.country || params.styles?.length || params.month)

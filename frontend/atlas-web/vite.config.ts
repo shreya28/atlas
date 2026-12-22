@@ -30,6 +30,9 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
+    // The map engine (maplibre-gl) is one ~1 MB module that cannot be split and loads only on pages with a map.
+    // Every other chunk stays far below this; the e2e payload test checks the map code stays off other pages.
+    chunkSizeWarningLimit: 1100,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -37,6 +40,7 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
             { name: 'motion', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
             { name: 'data', test: /node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'maplibre', test: /node_modules[\\/]maplibre-gl[\\/]/ },
           ],
         },
       },

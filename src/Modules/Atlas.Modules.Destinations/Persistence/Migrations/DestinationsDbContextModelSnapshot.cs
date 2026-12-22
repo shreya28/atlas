@@ -27,6 +27,74 @@ namespace Atlas.Modules.Destinations.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Atlas.Modules.Destinations.Domain.Attraction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("destination_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Point>("Location")
+                        .IsRequired()
+                        .HasColumnType("geography (point, 4326)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("WikidataId")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("wikidata_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attractions");
+
+                    b.HasIndex("DestinationId")
+                        .HasDatabaseName("ix_attractions_destination_id");
+
+                    b.HasIndex("Location")
+                        .HasDatabaseName("ix_attractions_location");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Location"), "gist");
+
+                    b.HasIndex("WikidataId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attractions_wikidata_id");
+
+                    b.ToTable("attractions", "destinations", t =>
+                        {
+                            t.HasCheckConstraint("ck_attractions_kind", "kind IN ('museum', 'worship', 'historic', 'nature', 'landmark')");
+                        });
+                });
+
             modelBuilder.Entity("Atlas.Modules.Destinations.Domain.CollectionItem", b =>
                 {
                     b.Property<Guid>("CollectionId")
@@ -293,6 +361,51 @@ namespace Atlas.Modules.Destinations.Persistence.Migrations
                     b.ToTable("saved_places", "destinations");
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Destinations.Domain.VisitedPlace", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("destination_id");
+
+                    b.Property<DateTimeOffset>("MarkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("marked_at");
+
+                    b.Property<short?>("Year")
+                        .HasColumnType("smallint")
+                        .HasColumnName("year");
+
+                    b.HasKey("UserId", "DestinationId")
+                        .HasName("pk_visited_places");
+
+                    b.HasIndex("DestinationId")
+                        .HasDatabaseName("ix_visited_places_destination_id");
+
+                    b.HasIndex("UserId", "MarkedAt")
+                        .HasDatabaseName("ix_visited_places_user_id_marked_at");
+
+                    b.ToTable("visited_places", "destinations", t =>
+                        {
+                            t.HasCheckConstraint("ck_visited_places_year", "year IS NULL OR year BETWEEN 1900 AND 2100");
+                        });
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Destinations.Domain.Attraction", b =>
+                {
+                    b.HasOne("Atlas.Modules.Destinations.Domain.Destination", "Destination")
+                        .WithMany()
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attractions_destinations_destination_id");
+
+                    b.Navigation("Destination");
+                });
+
             modelBuilder.Entity("Atlas.Modules.Destinations.Domain.CollectionItem", b =>
                 {
                     b.HasOne("Atlas.Modules.Destinations.Domain.PlaceList", null)
@@ -332,6 +445,18 @@ namespace Atlas.Modules.Destinations.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_saved_places_destinations_destination_id");
+
+                    b.Navigation("Destination");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Destinations.Domain.VisitedPlace", b =>
+                {
+                    b.HasOne("Atlas.Modules.Destinations.Domain.Destination", "Destination")
+                        .WithMany()
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_visited_places_destinations_destination_id");
 
                     b.Navigation("Destination");
                 });

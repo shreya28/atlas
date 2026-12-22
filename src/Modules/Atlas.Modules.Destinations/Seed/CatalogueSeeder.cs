@@ -24,6 +24,7 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
     public async Task<int> SeedAsync(CancellationToken cancellationToken = default)
     {
         var (editorial, facts) = Load();
+        var sights = LoadAttractions();
         var continents = editorial.Continents;
 
         var countries = await db.Countries.ToDictionaryAsync(c => c.Code, cancellationToken).ConfigureAwait(false);
@@ -89,7 +90,58 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SeedAttractionsAsync(sights, now, cancellationToken).ConfigureAwait(false);
         return editorial.Destinations.Count;
+    }
+
+    /// <summary>Upserts sights by Wikidata id, keeping Wikidata's notability order per place. Never deletes.</summary>
+    private async Task SeedAttractionsAsync(AttractionsFile sights, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var places = await db.Destinations.AsNoTracking().ToDictionaryAsync(d => d.Slug, d => d.Id, cancellationToken).ConfigureAwait(false);
+        var existing = await db.Attractions.ToDictionaryAsync(a => a.WikidataId, cancellationToken).ConfigureAwait(false);
+        foreach (var group in sights.Attractions.GroupBy(a => a.Destination, StringComparer.Ordinal))
+        {
+            if (!places.TryGetValue(group.Key, out var destinationId))
+            {
+                throw new InvalidOperationException($"Sights listed for unknown place '{group.Key}'.");
+            }
+
+            var rank = 0;
+            foreach (var sight in group)
+            {
+                if (!AttractionKinds.All.Contains(sight.Kind))
+                {
+                    throw new InvalidOperationException($"Unknown sight kind '{sight.Kind}' for {sight.Qid}.");
+                }
+
+                if (!existing.TryGetValue(sight.Qid, out var attraction))
+                {
+                    attraction = new Attraction
+                    {
+                        Id = StableId("attraction:" + sight.Qid),
+                        Name = sight.Name,
+                        Kind = sight.Kind,
+                        Location = Geography.CreatePoint(new Coordinate(sight.Longitude, sight.Latitude)),
+                        WikidataId = sight.Qid,
+                    };
+                    db.Attractions.Add(attraction);
+                    existing[sight.Qid] = attraction;
+                }
+
+                attraction.DestinationId = destinationId;
+                attraction.Name = sight.Name;
+                attraction.Kind = sight.Kind;
+                attraction.Description = sight.Description is { Length: > 400 } d ? d[..400] : sight.Description;
+                attraction.Location = Geography.CreatePoint(new Coordinate(sight.Longitude, sight.Latitude));
+                attraction.Rank = rank++;
+                if (db.Entry(attraction).State != EntityState.Unchanged)
+                {
+                    attraction.UpdatedAt = now;
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Lower-case, accents removed: "Reykjavík" → "reykjavik", "Hội An" → "hoi an".</summary>
@@ -112,7 +164,7 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
     /// <summary>The same slug gets the same id in every environment, so links and test fixtures stay stable.</summary>
     internal static Guid StableId(string slug)
     {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes("atlas:destination:" + slug));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(slug.StartsWith("attraction:", StringComparison.Ordinal) ? "atlas:" + slug : "atlas:destination:" + slug));
         var bytes = hash.AsSpan(0, 16).ToArray();
         bytes[7] = (byte)((bytes[7] & 0x0F) | 0x80); // version 8 (custom), little-endian layout of Guid
         bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80); // RFC 9562 variant
@@ -126,6 +178,8 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
         var assembly = typeof(CatalogueSeeder).Assembly;
         return (Read<EditorialFile>(assembly, "catalogue.editorial.json"), Read<FactsFile>(assembly, "catalogue.wikidata.json"));
     }
+
+    internal static AttractionsFile LoadAttractions() => Read<AttractionsFile>(typeof(CatalogueSeeder).Assembly, "catalogue.attractions.json");
 
     private static T Read<T>(Assembly assembly, string name)
     {
@@ -142,4 +196,8 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
     internal sealed record CountryFacts(string Code, string Qid, string Name, string? Currency);
 
     internal sealed record DestinationFacts(string Slug, string Qid, double Latitude, double Longitude);
+
+    internal sealed record AttractionsFile(string Licence, List<AttractionFacts> Attractions);
+
+    internal sealed record AttractionFacts(string Destination, string Qid, string Name, string? Description, string Kind, double Latitude, double Longitude);
 }

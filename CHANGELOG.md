@@ -5,6 +5,20 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M4 interactive map: every catalogue place on a world map (MapLibre over OpenFreeMap / OpenStreetMap), clustered with counts, with saved and visited layers, filters kept in the address bar, a selected-place panel, "What's near" the map centre, and a text list of the places in view. Designed messages when the map cannot load or the browser has no WebGL.
+- M4 sights: 500 notable sights for all 67 places from Wikidata (CC0), shown on each place page closest first with distances and a small map; `GET destinations/{slug}/attractions` and `GET map/near` use PostGIS radius search.
+- M4 visited places: mark a place as visited with an optional year; listed on the bucket list and the map, included in "Download my data" and erased with the account.
+- M4 routes: draw a collection as a route with straight-line leg distances and a total (`GET me/collections/{id}/route`).
+- M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
+
+### Changed
+- The privacy notice describes saved, collected and visited places and map tiles; its version is now 2026-12-21.
+- Short distances read in metres ("450 m") and one decimal under 10 km.
+
+### Fixed
+- Picking a filter straight after clearing the search box could restore the old search (Destinations).
+
+### Added
 - M3 destinations: a curated catalogue of 67 places in 37 countries (20 in India), seeded on every migration run without overwriting or deleting. Coordinates and country facts from Wikidata (CC0, attributed); summaries, best months and budget tiers by Atlas editors, pending editorial review.
 - M3 search: full-text plus typo-tolerant (trigram) search across names, countries and what a place is good for; filters by continent, country, budget, month and trip style; sort by best match, name or budget; keyset paging.
 - M3 pages: Discover (in season now, picks for your travel styles, next month, by continent), Destinations search with filters kept in the address bar, and a page per place with its season, budget, styles, currency, nearest places and sources.

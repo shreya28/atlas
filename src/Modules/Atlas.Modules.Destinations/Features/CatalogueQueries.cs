@@ -130,10 +130,15 @@ internal sealed class GetDestinationHandler(DestinationsDbContext db, CatalogueS
         }
 
         var saved = false;
+        VisitInfo? visited = null;
         IReadOnlyList<CollectionRef> collections = [];
         if (request.ViewerId is { } viewer)
         {
             saved = await db.SavedPlaces.AnyAsync(s => s.UserId == viewer && s.DestinationId == d.Id, cancellationToken).ConfigureAwait(false);
+            visited = await db.VisitedPlaces.AsNoTracking()
+                .Where(v => v.UserId == viewer && v.DestinationId == d.Id)
+                .Select(v => new VisitInfo(v.Year))
+                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
             collections = await db.Collections.AsNoTracking()
                 .Where(c => c.OwnerId == viewer && c.Items.Any(i => i.DestinationId == d.Id))
                 .OrderBy(c => c.Name)
@@ -150,7 +155,8 @@ internal sealed class GetDestinationHandler(DestinationsDbContext db, CatalogueS
             [
                 new SourceNote("Location and country", "Wikidata", $"https://www.wikidata.org/wiki/{d.WikidataId}", "CC0 1.0"),
                 new SourceNote("Summary, trip styles, best months and budget tier", "Atlas editors", null, null),
-            ]);
+            ],
+            visited);
     }
 }
 

@@ -25,6 +25,7 @@ export function PrivacyPage() {
               <ul>
                 <li>Your email address and a one-way hash of your password, to run your account.</li>
                 <li>What you choose to add: name, profile address, bio, home city, photo and travel preferences.</li>
+                <li>Places you save, the collections you make, and places you mark as visited (with the year, if you give one).</li>
                 <li>When you agreed to these terms and this notice, and which version.</li>
                 <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
               </ul>
@@ -44,6 +45,14 @@ export function PrivacyPage() {
               </p>
             </section>
             <section>
+              <h2>Maps</h2>
+              <p>
+                Map images come from OpenFreeMap, using OpenStreetMap data. To draw a map, your browser asks their servers for the area on
+                screen, so they see your network address and that area, as any website you visit would. We send them nothing about your
+                account, and your saved and visited places are drawn by your browser, not sent to them.
+              </p>
+            </section>
+            <section>
               <h2>Photos</h2>
               <p>
                 We crop and re-save every profile photo, which removes hidden details such as the camera and the place it was taken.
@@ -53,7 +62,7 @@ export function PrivacyPage() {
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">

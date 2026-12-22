@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Atlas.Modules.Destinations;
 
-/// <summary>The curated catalogue, search, saved places and collections (Milestone 3).</summary>
+/// <summary>The curated catalogue, search, saved places and collections (M3); the map, sights, visited places and routes (M4).</summary>
 public static class DestinationsModule
 {
     public static IServiceCollection AddDestinationsModule(this IServiceCollection services, string connectionString)

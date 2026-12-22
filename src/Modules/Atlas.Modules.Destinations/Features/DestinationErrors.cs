@@ -15,5 +15,7 @@ internal static class DestinationErrors
 
     public static readonly Error CollectionFull = Error.Conflict("collections.full", $"A collection holds up to {Domain.PlaceList.MaxItems} places.");
 
+    public static readonly Error TooManyVisited = Error.Conflict("visited.limit", $"You can mark up to {Domain.VisitedPlace.MaxPerUser} places as visited.");
+
     public static Error BadCursor => Error.Validation(new Dictionary<string, string[]> { ["cursor"] = ["This page link has expired. Start the search again."] });
 }

@@ -162,7 +162,11 @@ test.describe('catalogue', () => {
     await expect(page.getByText(/^\d[\d,]* km away$/).first()).toHaveText(
       /^3\d0 km away$/,
     )
-    await expect(page.getByRole('link', { name: /Wikidata/ })).toHaveAttribute(
+    await expect(
+      page
+        .getByRole('list', { name: 'Sources' })
+        .getByRole('link', { name: /Wikidata/ }),
+    ).toHaveAttribute(
       'href',
       /^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/,
     )

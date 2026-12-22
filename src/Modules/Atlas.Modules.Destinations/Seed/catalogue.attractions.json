@@ -1,0 +1,4507 @@
+{
+  "source": "Wikidata",
+  "licence": "CC0 1.0",
+  "url": "https://www.wikidata.org",
+  "attractions": [
+    {
+      "destination": "jaipur",
+      "qid": "Q836531",
+      "name": "Hawa Mahal",
+      "description": "palace in Jaipur, Rajasthan, India",
+      "kind": "historic",
+      "latitude": 26.924,
+      "longitude": 75.82672
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q456817",
+      "name": "Amber Fort",
+      "description": "fort and palace in Rajasthan, India",
+      "kind": "historic",
+      "latitude": 26.9859,
+      "longitude": 75.8507
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q2757538",
+      "name": "Jal Mahal",
+      "description": "palace in Man Sagar Lake, Rajasthan, India",
+      "kind": "historic",
+      "latitude": 26.95333,
+      "longitude": 75.84611
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q2723395",
+      "name": "City Palace",
+      "description": "palace complex in Jaipur, India",
+      "kind": "museum",
+      "latitude": 26.9255,
+      "longitude": 75.8236
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q4710411",
+      "name": "Albert Hall Museum",
+      "description": "museum in Jaipur, Rajasthan, India",
+      "kind": "museum",
+      "latitude": 26.9118,
+      "longitude": 75.8195
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q5589834",
+      "name": "Govind Dev Ji Temple",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 26.92892,
+      "longitude": 75.82397
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q24930625",
+      "name": "Maota Lake",
+      "description": "lake in Rajasthan, India",
+      "kind": "nature",
+      "latitude": 26.98333,
+      "longitude": 75.8525
+    },
+    {
+      "destination": "jaipur",
+      "qid": "Q6165903",
+      "name": "Jawahar Kala Kendra",
+      "description": "cultural center in Jaipur",
+      "kind": "museum",
+      "latitude": 26.8763,
+      "longitude": 75.80917
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q2187746",
+      "name": "Lake Palace",
+      "description": "former palace, today hotel on the Jag Niwas island in Lake Pichola, Udaipur, India",
+      "kind": "historic",
+      "latitude": 24.57507,
+      "longitude": 73.68022
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q2723483",
+      "name": "Lake Pichola",
+      "description": "lake in Udaipur city, Rajasthan, India",
+      "kind": "nature",
+      "latitude": 24.572,
+      "longitude": 73.679
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q6122350",
+      "name": "Jagdish Temple",
+      "description": "temple in Udaipur, India",
+      "kind": "worship",
+      "latitude": 24.57972,
+      "longitude": 73.68361
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q2723521",
+      "name": "City Palace, Udaipur",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 24.576,
+      "longitude": 73.683
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q3160448",
+      "name": "Jag Mandir",
+      "description": "palace in Lake Pichola, Udaipur, India",
+      "kind": "historic",
+      "latitude": 24.5672,
+      "longitude": 73.6781
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q3321537",
+      "name": "Monsoon Palace",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 24.594,
+      "longitude": 73.639
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q5437400",
+      "name": "Fateh Sagar Lake",
+      "description": "lake in Udaipur, India",
+      "kind": "nature",
+      "latitude": 24.60222,
+      "longitude": 73.67556
+    },
+    {
+      "destination": "udaipur",
+      "qid": "Q7499209",
+      "name": "Shiv Niwas Palace",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 24.57433,
+      "longitude": 73.68169
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q3675",
+      "name": "Kashi Vishwanath Temple",
+      "description": "Hindu temple in Varanasi, Uttar Pradesh, India",
+      "kind": "worship",
+      "latitude": 25.31078,
+      "longitude": 83.01061
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q3154",
+      "name": "Gyanvapi Mosque",
+      "description": "Mosque in India",
+      "kind": "worship",
+      "latitude": 25.31125,
+      "longitude": 83.01043
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q24912874",
+      "name": "Alamgir Mosque",
+      "description": "mosque in Varanasi, India",
+      "kind": "worship",
+      "latitude": 25.31527,
+      "longitude": 83.01774
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q19894766",
+      "name": "New Vishwanath Temple",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 25.266,
+      "longitude": 82.9878
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q7418686",
+      "name": "Sankat Mochan Hanuman Temple",
+      "description": "Hindu temple in Varanasi, Uttar Pradesh, India",
+      "kind": "worship",
+      "latitude": 25.28211,
+      "longitude": 82.99998
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q19891383",
+      "name": "Durga Mandir, Varanasi",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 25.2886,
+      "longitude": 82.9993
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q7935940",
+      "name": "Vishalakshi Temple",
+      "description": "temple dedicated to Vishalakshi in India",
+      "kind": "worship",
+      "latitude": 25.30996,
+      "longitude": 83.0119
+    },
+    {
+      "destination": "varanasi",
+      "qid": "Q19882307",
+      "name": "Bharat Mata Mandir",
+      "description": "temple in Varanasi, India",
+      "kind": "worship",
+      "latitude": 25.3172,
+      "longitude": 82.9893
+    },
+    {
+      "destination": "rishikesh",
+      "qid": "Q7288488",
+      "name": "Ram Jhula Bridge",
+      "description": "bridge in Uttarakhand, India",
+      "kind": "landmark",
+      "latitude": 30.12324,
+      "longitude": 78.31444
+    },
+    {
+      "destination": "rishikesh",
+      "qid": "Q12063668",
+      "name": "Neelkanth Mahadev Temple",
+      "description": "Hindu temple in Uttarakhand, India",
+      "kind": "worship",
+      "latitude": 30.0807,
+      "longitude": 78.3409
+    },
+    {
+      "destination": "leh",
+      "qid": "Q3043543",
+      "name": "Leh Palace",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 34.16628,
+      "longitude": 77.58639
+    },
+    {
+      "destination": "leh",
+      "qid": "Q1582929",
+      "name": "Palace of Stok",
+      "description": "royal palace in Ladakh, India",
+      "kind": "historic",
+      "latitude": 34.07306,
+      "longitude": 77.54889
+    },
+    {
+      "destination": "leh",
+      "qid": "Q4521832",
+      "name": "Shey Monastery",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 34.07583,
+      "longitude": 77.63528
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q485550",
+      "name": "Anamudi",
+      "description": "mountain in Ernakulam and Idukki districts, Kerala, India",
+      "kind": "nature",
+      "latitude": 10.16667,
+      "longitude": 77.06667
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q1194252",
+      "name": "Eravikulam National Park",
+      "description": "national park in India",
+      "kind": "nature",
+      "latitude": 10.2,
+      "longitude": 77.083
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q3091867",
+      "name": "Mathikettan Shola National Park",
+      "description": "village in Idukki District, Kerala, India",
+      "kind": "nature",
+      "latitude": 10.03333,
+      "longitude": 77.13333
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q3333420",
+      "name": "Anamudi Shola National Park",
+      "description": "protected area in Idukki District, Kerala, South India",
+      "kind": "nature",
+      "latitude": 10.20833,
+      "longitude": 77.08333
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q6479721",
+      "name": "Lakkam Waterfalls",
+      "description": "waterfall in Kerala, India",
+      "kind": "nature",
+      "latitude": 10.18889,
+      "longitude": 77.11111
+    },
+    {
+      "destination": "munnar",
+      "qid": "Q27996483",
+      "name": "Subramanya Temple, Munnar",
+      "description": "Hindu temple in Munnar, Kerala",
+      "kind": "worship",
+      "latitude": 10.08917,
+      "longitude": 77.06083
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q384565",
+      "name": "Alappuzha Beach",
+      "description": "beach in Kerala, India",
+      "kind": "nature",
+      "latitude": 9.49299,
+      "longitude": 76.3177
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q3595345",
+      "name": "Ambalappuzha Sri Krishna Temple",
+      "description": "Hindu temple in Ambalappuzha, India",
+      "kind": "worship",
+      "latitude": 9.3836,
+      "longitude": 76.3695
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q6754857",
+      "name": "Marari Beach",
+      "description": "Beach in Kerala, India",
+      "kind": "nature",
+      "latitude": 9.6008,
+      "longitude": 76.2983
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q15302773",
+      "name": "Kanichukulangara Devi Temple",
+      "description": "famous Bhagavathi temple in Kanichukulangara, Alappuzha, Kerala",
+      "kind": "worship",
+      "latitude": 9.62895,
+      "longitude": 76.31396
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q7590440",
+      "name": "St. Mary's Syro-Malabar Catholic Forane Church, Champakulam",
+      "description": "building in India",
+      "kind": "worship",
+      "latitude": 9.40917,
+      "longitude": 76.4111
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q17059040",
+      "name": "Mullakkal Temple",
+      "description": "Hindu temple in Kerala, India",
+      "kind": "worship",
+      "latitude": 9.49721,
+      "longitude": 76.3432
+    },
+    {
+      "destination": "alappuzha",
+      "qid": "Q122616131",
+      "name": "International Coir Museum",
+      "description": "museum by coir board in Alappuzha, Kerala",
+      "kind": "museum",
+      "latitude": 9.56311,
+      "longitude": 76.32827
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q1611788",
+      "name": "Vijayanagara",
+      "description": "now ruins, previously the capital of Vijayanagara Empire founded in the 14th century",
+      "kind": "historic",
+      "latitude": 15.325,
+      "longitude": 76.465
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q2502406",
+      "name": "Virupaksha Temple",
+      "description": "Hindu temple in India",
+      "kind": "worship",
+      "latitude": 15.33517,
+      "longitude": 76.45873
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q2763469",
+      "name": "Pampa Sarovar",
+      "description": "lake in India in karnatka",
+      "kind": "nature",
+      "latitude": 15.35376,
+      "longitude": 76.47737
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q123416595",
+      "name": "Matanga Hill",
+      "description": "hill in Karnataka, India",
+      "kind": "nature",
+      "latitude": 15.31667,
+      "longitude": 76.46667
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q4751490",
+      "name": "Ananthasayana temple",
+      "description": "This Temple was sanctioned by the King and Village's revenue was kept for the Usage of Temple",
+      "kind": "worship",
+      "latitude": 15.27806,
+      "longitude": 76.40722
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q97440781",
+      "name": "Lotus Mahal Pavilion",
+      "description": "important secular structure in Hampi, India",
+      "kind": "historic",
+      "latitude": 15.32053,
+      "longitude": 76.47138
+    },
+    {
+      "destination": "hampi",
+      "qid": "Q5769587",
+      "name": "Hirebenkal",
+      "description": "archaeological site in Karnataka, India",
+      "kind": "historic",
+      "latitude": 15.43781,
+      "longitude": 76.456
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q2861278",
+      "name": "Arikamedu",
+      "description": "still digging arikamedu",
+      "kind": "historic",
+      "latitude": 11.90267,
+      "longitude": 79.81993
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q810086",
+      "name": "Basilica of the Sacred Heart of Jesus",
+      "description": "Pondicherry",
+      "kind": "worship",
+      "latitude": 11.92626,
+      "longitude": 79.82704
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q1659902",
+      "name": "Immaculate Conception Cathedral, Pondicherry",
+      "description": "building in India",
+      "kind": "worship",
+      "latitude": 11.93299,
+      "longitude": 79.83055
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q1888623",
+      "name": "Manakula Vinayagar Temple",
+      "description": "Hindu temple in India",
+      "kind": "worship",
+      "latitude": 11.93578,
+      "longitude": 79.83371
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q24578028",
+      "name": "Meeran Mosque",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 11.928,
+      "longitude": 79.83
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q64604953",
+      "name": "Ousteri Lake",
+      "description": "lake in Puducherry, India",
+      "kind": "nature",
+      "latitude": 11.955,
+      "longitude": 79.745
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q20572068",
+      "name": "Aayi Mandapam",
+      "description": "park monument",
+      "kind": "historic",
+      "latitude": 11.9331,
+      "longitude": 79.8342
+    },
+    {
+      "destination": "puducherry",
+      "qid": "Q18750135",
+      "name": "French War Memorial",
+      "description": "war memorial in Pondicherry, India",
+      "kind": "historic",
+      "latitude": 11.93192,
+      "longitude": 79.83539
+    },
+    {
+      "destination": "goa",
+      "qid": "Q37545",
+      "name": "Dudhsagar Falls",
+      "description": "tiered waterfall located on the Mandovi River in the Indian state of Goa",
+      "kind": "nature",
+      "latitude": 15.31277,
+      "longitude": 74.31416
+    },
+    {
+      "destination": "goa",
+      "qid": "Q391123",
+      "name": "Basilica of Bom Jesus",
+      "description": "church in Velha Goa, India",
+      "kind": "worship",
+      "latitude": 15.50087,
+      "longitude": 73.91159
+    },
+    {
+      "destination": "goa",
+      "qid": "Q2942482",
+      "name": "Se Cathedral",
+      "description": "church in Velha Goa, India",
+      "kind": "worship",
+      "latitude": 15.50377,
+      "longitude": 73.91229
+    },
+    {
+      "destination": "goa",
+      "qid": "Q2397554",
+      "name": "Bhagwan Mahaveer Sanctuary and Mollem National Park",
+      "description": "national park in Goa, India",
+      "kind": "nature",
+      "latitude": 15.37361,
+      "longitude": 74.25861
+    },
+    {
+      "destination": "goa",
+      "qid": "Q20047855",
+      "name": "Church of Our Lady of the Rosary",
+      "description": "church in Old Goa",
+      "kind": "worship",
+      "latitude": 15.50174,
+      "longitude": 73.90495
+    },
+    {
+      "destination": "goa",
+      "qid": "Q5575115",
+      "name": "Goa State Museum",
+      "description": "museum in Goa, India",
+      "kind": "museum",
+      "latitude": 15.49592,
+      "longitude": 73.83361
+    },
+    {
+      "destination": "goa",
+      "qid": "Q29052432",
+      "name": "Safa Masjid",
+      "description": "mosque in Goa",
+      "kind": "worship",
+      "latitude": 15.40632,
+      "longitude": 74.00012
+    },
+    {
+      "destination": "goa",
+      "qid": "Q6732753",
+      "name": "Mahadev Temple, Tambdi Surla",
+      "description": "building in India",
+      "kind": "worship",
+      "latitude": 15.43907,
+      "longitude": 74.25256
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q3495905",
+      "name": "Padmaja Naidu Himalayan Zoological Park",
+      "description": "zoological park in Darjeeling",
+      "kind": "nature",
+      "latitude": 27.05861,
+      "longitude": 88.25441
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q16901632",
+      "name": "Tiger Hill, Darjeeling",
+      "description": "Hill in India with views of the Himalayas",
+      "kind": "nature",
+      "latitude": 26.99484,
+      "longitude": 88.28542
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q7335564",
+      "name": "Senchal Lake",
+      "description": "lake in India",
+      "kind": "nature",
+      "latitude": 26.9938,
+      "longitude": 88.2652
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q56278170",
+      "name": "Mahakal temple",
+      "description": "Temple in West Bengal",
+      "kind": "worship",
+      "latitude": 27.04776,
+      "longitude": 88.26796
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q7285245",
+      "name": "Raj Bhavan, Darjeeling",
+      "description": "summer residence",
+      "kind": "landmark",
+      "latitude": 27.05144,
+      "longitude": 88.26347
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q7278751",
+      "name": "Rabindra Museum",
+      "description": "Tagore museum in Mungpoo, near Kalimpong, West Bengal, India",
+      "kind": "museum",
+      "latitude": 26.97443,
+      "longitude": 88.37509
+    },
+    {
+      "destination": "darjeeling",
+      "qid": "Q3228703",
+      "name": "Lebong",
+      "description": "valley in Darjeeling district, India",
+      "kind": "nature",
+      "latitude": 27.05944,
+      "longitude": 88.27861
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q456575",
+      "name": "Mysore Palace",
+      "description": "historical palace in Mysuru, Karnataka, India",
+      "kind": "historic",
+      "latitude": 12.30389,
+      "longitude": 76.65444
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q1436463",
+      "name": "St. Philomena's Cathedral",
+      "description": "church in Mysore, India",
+      "kind": "worship",
+      "latitude": 12.32112,
+      "longitude": 76.65832
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q5070260",
+      "name": "Chamundi Hills",
+      "description": "hills east of Mysore in Karnataka, India",
+      "kind": "nature",
+      "latitude": 12.273,
+      "longitude": 76.67
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q12061086",
+      "name": "Lalitha Mahal",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 12.298,
+      "longitude": 76.693
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q1061529",
+      "name": "Chamundeshwari Temple",
+      "description": "temple in the state of Karnataka in India",
+      "kind": "worship",
+      "latitude": 12.27248,
+      "longitude": 76.6707
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q57083767",
+      "name": "Masjid-i-Ala",
+      "description": "mosque in Mandya, Karnataka, India",
+      "kind": "worship",
+      "latitude": 12.42242,
+      "longitude": 76.68895
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q3523523",
+      "name": "Mysore Zoo",
+      "description": "zoo in Mysore, India",
+      "kind": "nature",
+      "latitude": 12.3008,
+      "longitude": 76.6677
+    },
+    {
+      "destination": "mysuru",
+      "qid": "Q6122134",
+      "name": "Jaganmohan Palace",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 12.30684,
+      "longitude": 76.64986
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q1424358",
+      "name": "Meenakshi Temple",
+      "description": "historic Hindu temple in Madurai, Tamil Nadu, India",
+      "kind": "worship",
+      "latitude": 9.91972,
+      "longitude": 78.11944
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q6381119",
+      "name": "Kazimar Big Mosque",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 9.91275,
+      "longitude": 78.1142
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q3536592",
+      "name": "Thirumalai Nayakkar Mahal",
+      "description": "17th-century palace in Madurai, Tamil Nadu, India",
+      "kind": "historic",
+      "latitude": 9.91488,
+      "longitude": 78.1243
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q5520712",
+      "name": "Gandhi Memorial Museum",
+      "description": "memorial museum for Gandhi located in Madurai",
+      "kind": "museum",
+      "latitude": 9.92992,
+      "longitude": 78.13859
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q7785423",
+      "name": "Subramaniya Swamy Temple, Thiruparankundram",
+      "description": "Hindu temple in Madurai, Tamil Nadu, India",
+      "kind": "worship",
+      "latitude": 9.8798,
+      "longitude": 78.0711
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q5586525",
+      "name": "Goripalayam Mosque",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 9.92976,
+      "longitude": 78.12913
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q15694332",
+      "name": "Yanaimalai",
+      "description": "hill in Tamil Nadu, India",
+      "kind": "historic",
+      "latitude": 9.97083,
+      "longitude": 78.19194
+    },
+    {
+      "destination": "madurai",
+      "qid": "Q25551381",
+      "name": "Keeladi excavation site",
+      "description": "ASI Archaeological site in Tamil Nadu",
+      "kind": "historic",
+      "latitude": 9.86307,
+      "longitude": 78.18209
+    },
+    {
+      "destination": "shillong",
+      "qid": "Q24882966",
+      "name": "Madina Mosque, Shillong",
+      "description": "mosque in Shillong, Meghalaya, India",
+      "kind": "worship",
+      "latitude": 25.56708,
+      "longitude": 91.87792
+    },
+    {
+      "destination": "shillong",
+      "qid": "Q4917550",
+      "name": "Bishop Falls",
+      "description": "waterfall in Meghalaya, India",
+      "kind": "nature",
+      "latitude": 25.584,
+      "longitude": 91.864
+    },
+    {
+      "destination": "shillong",
+      "qid": "Q5052318",
+      "name": "Cathedral of Mary Help of Christians, Shillong",
+      "description": "Cathedral in Shilong, Meghalaya, India",
+      "kind": "worship",
+      "latitude": 25.56845,
+      "longitude": 91.89134
+    },
+    {
+      "destination": "shillong",
+      "qid": "Q85758968",
+      "name": "Elephant Falls",
+      "description": "waterfall in Shillong, Meghalaya, India",
+      "kind": "nature",
+      "latitude": 25.5361,
+      "longitude": 91.8225
+    },
+    {
+      "destination": "shillong",
+      "qid": "Q12459431",
+      "name": "Sweet Falls",
+      "description": "waterfall in Meghalaya, India",
+      "kind": "nature",
+      "latitude": 25.56111,
+      "longitude": 91.95861
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q10904104",
+      "name": "Jallianwala Bagh",
+      "description": "Historic site in India",
+      "kind": "historic",
+      "latitude": 31.6205,
+      "longitude": 74.8806
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q5316436",
+      "name": "Durgiana Temple",
+      "description": "Hindu temple in Amritsar, Punjab, India",
+      "kind": "worship",
+      "latitude": 31.62723,
+      "longitude": 74.86741
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q30595186",
+      "name": "Partition Museum",
+      "description": "museum in Punjab, India",
+      "kind": "museum",
+      "latitude": 31.62581,
+      "longitude": 74.87869
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q7289508",
+      "name": "Ramgarhia bunga",
+      "description": "building in India",
+      "kind": "historic",
+      "latitude": 31.62012,
+      "longitude": 74.87773
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q26898105",
+      "name": "Summer Palace of Maharaja Ranjit Singh",
+      "description": "palace in Amritsar, Punjab, India",
+      "kind": "historic",
+      "latitude": 31.63767,
+      "longitude": 74.87717
+    },
+    {
+      "destination": "amritsar",
+      "qid": "Q16892565",
+      "name": "Ram Teerath",
+      "description": "building in India",
+      "kind": "worship",
+      "latitude": 31.67417,
+      "longitude": 74.75583
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q2641899",
+      "name": "Vembanad",
+      "description": "lake in India",
+      "kind": "nature",
+      "latitude": 9.85,
+      "longitude": 76.35
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q3595372",
+      "name": "St. Francis Church",
+      "description": "church in Kerala",
+      "kind": "worship",
+      "latitude": 9.96593,
+      "longitude": 76.24108
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q2942478",
+      "name": "Santa Cruz Basilica",
+      "description": "church in Kerala, India",
+      "kind": "worship",
+      "latitude": 9.965,
+      "longitude": 76.243
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q1267941",
+      "name": "Mattancherry Palace",
+      "description": "Palace in Ernakulam district, Keralam, India",
+      "kind": "historic",
+      "latitude": 9.95827,
+      "longitude": 76.25936
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q3531081",
+      "name": "Chottanikkara Temple",
+      "description": "Bhagavathi temple in Ernakulam District, Kerala, India",
+      "kind": "worship",
+      "latitude": 9.933,
+      "longitude": 76.391
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q3595669",
+      "name": "Vallarpadam Church",
+      "description": "church in India",
+      "kind": "worship",
+      "latitude": 9.99,
+      "longitude": 76.25
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q5762228",
+      "name": "Hill Palace",
+      "description": "archeological museum, heritage museum in Kochi, India",
+      "kind": "museum",
+      "latitude": 9.9528,
+      "longitude": 76.3639
+    },
+    {
+      "destination": "kochi",
+      "qid": "Q7337380",
+      "name": "Veeranpuzha",
+      "description": "lake in India",
+      "kind": "nature",
+      "latitude": 10.07,
+      "longitude": 76.24
+    },
+    {
+      "destination": "gangtok",
+      "qid": "Q5651365",
+      "name": "Hanuman Tok",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 27.3478,
+      "longitude": 88.6286
+    },
+    {
+      "destination": "gangtok",
+      "qid": "Q7709430",
+      "name": "Thakurbari Temple, Gangtok",
+      "description": "Hindu temple in India",
+      "kind": "worship",
+      "latitude": 27.3301,
+      "longitude": 88.6131
+    },
+    {
+      "destination": "gangtok",
+      "qid": "Q23038925",
+      "name": "Banjhakri falls and park",
+      "description": "recreation centre and tourist attraction near Gangtok, Sikkim, India",
+      "kind": "nature",
+      "latitude": 27.35083,
+      "longitude": 88.60361
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q649384",
+      "name": "Elephanta Caves",
+      "description": "Shiva cave temples and UNESCO world heritage site on a Mumbai harbor island",
+      "kind": "nature",
+      "latitude": 18.96333,
+      "longitude": 72.93139
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q507939",
+      "name": "Lodha World One",
+      "description": "skyscraper in Mumbai, India",
+      "kind": "landmark",
+      "latitude": 19.00254,
+      "longitude": 72.82653
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q13115097",
+      "name": "Siddhivinayak Temple, Mumbai",
+      "description": "Hindu temple in Prabhadevi, Mumbai, Maharashtra, India",
+      "kind": "worship",
+      "latitude": 19.01692,
+      "longitude": 72.83041
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q620809",
+      "name": "Palais Royale",
+      "description": "Supertall skyscraper in Mumbai, India",
+      "kind": "landmark",
+      "latitude": 18.99917,
+      "longitude": 72.82028
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q3348756",
+      "name": "Powai Lake",
+      "description": "lake in Mumbai",
+      "kind": "nature",
+      "latitude": 19.13,
+      "longitude": 72.91
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q3520892",
+      "name": "Mumba Devi Temple",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 18.95,
+      "longitude": 72.83
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q6732862",
+      "name": "Mahakali Caves",
+      "description": "Caves in Maharashtra state of India",
+      "kind": "nature",
+      "latitude": 19.13044,
+      "longitude": 72.87413
+    },
+    {
+      "destination": "mumbai",
+      "qid": "Q3630420",
+      "name": "Tulsi Lake",
+      "description": "lake in India",
+      "kind": "nature",
+      "latitude": 19.1901,
+      "longitude": 72.9179
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q233678",
+      "name": "Jama Masjid, Delhi",
+      "description": "mosque in Delhi, India",
+      "kind": "worship",
+      "latitude": 28.65083,
+      "longitude": 77.23306
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q940843",
+      "name": "Lotus Temple",
+      "description": "Bahá'í House of Worship in Delhi, India",
+      "kind": "worship",
+      "latitude": 28.55333,
+      "longitude": 77.2586
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q1849858",
+      "name": "Akshardham",
+      "description": "spiritual and cultural Mandir dedicated to devotion, learning and harmony",
+      "kind": "worship",
+      "latitude": 28.6125,
+      "longitude": 77.2773
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q375624",
+      "name": "Tomb of Safdar Jang",
+      "description": "sandstone and marble mausoleum in Delhi",
+      "kind": "historic",
+      "latitude": 28.58929,
+      "longitude": 77.21061
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q1356138",
+      "name": "National Museum",
+      "description": "National and art museum in New Delhi, India",
+      "kind": "museum",
+      "latitude": 28.61181,
+      "longitude": 77.21926
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q1210083",
+      "name": "Raj Ghat and associated memorials",
+      "description": "memorial dedicated to Mahatma Gandhi in Delhi, India",
+      "kind": "historic",
+      "latitude": 28.64055,
+      "longitude": 77.24943
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q2991448",
+      "name": "Moti Masjid, Delhi",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 28.65682,
+      "longitude": 77.24319
+    },
+    {
+      "destination": "delhi",
+      "qid": "Q1381516",
+      "name": "Gandhi Smriti",
+      "description": "museum and death place of Mahatma Gandhi, in New Delhi, India",
+      "kind": "museum",
+      "latitude": 28.60186,
+      "longitude": 77.21436
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q673659",
+      "name": "Marina Beach",
+      "description": "longest beach of India",
+      "kind": "nature",
+      "latitude": 13.05418,
+      "longitude": 80.28368
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q648548",
+      "name": "Guindy National Park",
+      "description": "national park in Chennai, India",
+      "kind": "nature",
+      "latitude": 13.00259,
+      "longitude": 80.23079
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q1587164",
+      "name": "Kapaleeshwarar Temple",
+      "description": "temple of Shivan (Kapaleeswarar) and a form of Shiva's consort Parvati called Karpagambal (\"Goddess of the Wish-Yielding Tree\"), located in Mylapore, Chennai in the Indian state of Tamil Nadu",
+      "kind": "worship",
+      "latitude": 13.03389,
+      "longitude": 80.26972
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q3522649",
+      "name": "Parthasarathy Temple",
+      "description": "temple in India",
+      "kind": "worship",
+      "latitude": 13.05395,
+      "longitude": 80.27675
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q3536763",
+      "name": "Government Museum, Chennai",
+      "description": "museum of human history and culture in India",
+      "kind": "museum",
+      "latitude": 13.07065,
+      "longitude": 80.25729
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q3535254",
+      "name": "Thousand Lights Mosque",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 13.055,
+      "longitude": 80.255
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q2509435",
+      "name": "Valluvar Kottam",
+      "description": "building in India",
+      "kind": "landmark",
+      "latitude": 13.05503,
+      "longitude": 80.24177
+    },
+    {
+      "destination": "chennai",
+      "qid": "Q5638358",
+      "name": "Hafiz Ahmad Khan Mosque",
+      "description": "mosque in India",
+      "kind": "worship",
+      "latitude": 13.05313,
+      "longitude": 80.27348
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q221716",
+      "name": "Kiyomizu-dera",
+      "description": "Buddhist temple in Higashiyama-ku, Kyoto",
+      "kind": "worship",
+      "latitude": 34.99483,
+      "longitude": 135.785
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q270983",
+      "name": "Kinkaku-ji Temple",
+      "description": "Zen Buddhist temple in Kyoto, Japan",
+      "kind": "worship",
+      "latitude": 35.0395,
+      "longitude": 135.7285
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q714828",
+      "name": "Fushimi Inari-taisha",
+      "description": "Shinto shrines in Kyoto, Japan",
+      "kind": "worship",
+      "latitude": 34.9672,
+      "longitude": 135.77339
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q748040",
+      "name": "Mount Hiei",
+      "description": "mountain in Kyōto, Kyōto prefefecture and Ōtsu, Shiga Prefectures, Japan",
+      "kind": "nature",
+      "latitude": 35.06667,
+      "longitude": 135.83833
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q61094",
+      "name": "Byōdō-in Temple",
+      "description": "Buddhist temple in Kyoto Prefecture, Japan",
+      "kind": "worship",
+      "latitude": 34.88944,
+      "longitude": 135.80778
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q2859566",
+      "name": "Arashiyama",
+      "description": "human settlement in Japan",
+      "kind": "nature",
+      "latitude": 35.00958,
+      "longitude": 135.66639
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q257473",
+      "name": "Ginkaku-ji Temple",
+      "description": "temple in Sakyo ward of Kyoto, Japan",
+      "kind": "worship",
+      "latitude": 35.02667,
+      "longitude": 135.79833
+    },
+    {
+      "destination": "kyoto",
+      "qid": "Q917195",
+      "name": "Enryaku-ji Temple",
+      "description": "Buddhist temple in Shiga Prefecture, Japan",
+      "kind": "worship",
+      "latitude": 35.07056,
+      "longitude": 135.84111
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q1030463",
+      "name": "Mode Gakuen Cocoon Tower",
+      "description": "building in Tokyo, Japan",
+      "kind": "landmark",
+      "latitude": 35.69167,
+      "longitude": 139.69694
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q183536",
+      "name": "Tokyo Tower",
+      "description": "tower in Tokyo, Japan",
+      "kind": "landmark",
+      "latitude": 35.65861,
+      "longitude": 139.74556
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q242803",
+      "name": "Yasukuni Shrine",
+      "description": "Shinto shrine in Tokyo, Japan",
+      "kind": "worship",
+      "latitude": 35.69396,
+      "longitude": 139.74269
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q865913",
+      "name": "Edo Castle",
+      "description": "castle in Tokyo, Japan",
+      "kind": "historic",
+      "latitude": 35.68832,
+      "longitude": 139.75439
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q287165",
+      "name": "Meiji Jingū",
+      "description": "Shinto shrine in Tokyo, Japan",
+      "kind": "worship",
+      "latitude": 35.67611,
+      "longitude": 139.69917
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q1710283",
+      "name": "Tokyo Mosque",
+      "description": "mosque in Japan",
+      "kind": "worship",
+      "latitude": 35.66814,
+      "longitude": 139.6765
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q1193480",
+      "name": "St. Mary's Cathedral",
+      "description": "seat of the Roman Catholic Archdiocese of Tokyo",
+      "kind": "worship",
+      "latitude": 35.71417,
+      "longitude": 139.72667
+    },
+    {
+      "destination": "tokyo",
+      "qid": "Q1362638",
+      "name": "National Art Center, Tokyo",
+      "description": "art museum in Tokyo, Japan",
+      "kind": "museum",
+      "latitude": 35.66528,
+      "longitude": 139.72634
+    },
+    {
+      "destination": "bali",
+      "qid": "Q515253",
+      "name": "Tanah Lot",
+      "description": "rock formation off the Indonesian island of Bali",
+      "kind": "worship",
+      "latitude": -8.62114,
+      "longitude": 115.08675
+    },
+    {
+      "destination": "bali",
+      "qid": "Q43876",
+      "name": "Mount Batur",
+      "description": "volcano in Bali, Indonesia",
+      "kind": "nature",
+      "latitude": -8.23722,
+      "longitude": 115.37694
+    },
+    {
+      "destination": "bali",
+      "qid": "Q2037360",
+      "name": "Goa Gajah",
+      "description": "Hindu temple in Indonesia",
+      "kind": "historic",
+      "latitude": -8.52339,
+      "longitude": 115.28633
+    },
+    {
+      "destination": "bali",
+      "qid": "Q2220851",
+      "name": "Pura Ulun Danu Bratan",
+      "description": "Balinese Hindu temple in Tabanan, Bali, Indonesia",
+      "kind": "worship",
+      "latitude": -8.27061,
+      "longitude": 115.16658
+    },
+    {
+      "destination": "bali",
+      "qid": "Q1872519",
+      "name": "Lovina Beach",
+      "description": "village in Bali in Indonesia",
+      "kind": "nature",
+      "latitude": -8.1625,
+      "longitude": 115.02566
+    },
+    {
+      "destination": "bali",
+      "qid": "Q1028566",
+      "name": "Pura Taman Ayun",
+      "description": "Hindu temple in Bali, Indonesia",
+      "kind": "worship",
+      "latitude": -8.54161,
+      "longitude": 115.1726
+    },
+    {
+      "destination": "bali",
+      "qid": "Q13511216",
+      "name": "Lake Batur",
+      "description": "Crater lake in Kintamani, Bali",
+      "kind": "nature",
+      "latitude": -8.2569,
+      "longitude": 115.4088
+    },
+    {
+      "destination": "bali",
+      "qid": "Q2390081",
+      "name": "Pura Ulun Danu Batur",
+      "description": "Balinese hindu temple in Indonesia",
+      "kind": "worship",
+      "latitude": -8.25444,
+      "longitude": 115.33611
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q206219",
+      "name": "Imperial Citadel of Thăng Long",
+      "description": "imperial citadel in Hanoi, Vietnam",
+      "kind": "historic",
+      "latitude": 21.0325,
+      "longitude": 105.83972
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q874234",
+      "name": "Ho Chi Minh Mausoleum",
+      "description": "national mausoleum in Hanoi, Vietnam",
+      "kind": "historic",
+      "latitude": 21.03667,
+      "longitude": 105.83472
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q1202019",
+      "name": "Temple of Literature",
+      "description": "complex of monuments in Hanoi",
+      "kind": "historic",
+      "latitude": 21.02861,
+      "longitude": 105.83556
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q609140",
+      "name": "AON Hanoi Landmark Tower",
+      "description": "Skyscraper in Hanoi, Vietnam",
+      "kind": "landmark",
+      "latitude": 21.01732,
+      "longitude": 105.78405
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q1151254",
+      "name": "Hoàn Kiếm Lake",
+      "description": "Water area in Hoàn Kiếm Ward",
+      "kind": "nature",
+      "latitude": 21.02889,
+      "longitude": 105.8525
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q864758",
+      "name": "Presidential Palace of Vietnam",
+      "description": "Vietnamese palace",
+      "kind": "historic",
+      "latitude": 21.03944,
+      "longitude": 105.83444
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q1359941",
+      "name": "Hỏa Lò Prison",
+      "description": "prison in Hanoi used for political prisoners in colonial times and for prisoners of war during the Vietnam war",
+      "kind": "museum",
+      "latitude": 21.02528,
+      "longitude": 105.84639
+    },
+    {
+      "destination": "hanoi",
+      "qid": "Q2234574",
+      "name": "Ba Ðình Square",
+      "description": "square in Hanoi, Vietnam",
+      "kind": "landmark",
+      "latitude": 21.03667,
+      "longitude": 105.83583
+    },
+    {
+      "destination": "hoi-an",
+      "qid": "Q30744118",
+      "name": "Precious Heritage Art Gallery Museum",
+      "description": "museum located in Hoi An, Vietnam",
+      "kind": "museum",
+      "latitude": 15.87723,
+      "longitude": 108.33421
+    },
+    {
+      "destination": "hoi-an",
+      "qid": "Q6941009",
+      "name": "Museum of Sa Huynh Culture",
+      "description": null,
+      "kind": "museum",
+      "latitude": 15.87701,
+      "longitude": 108.32642
+    },
+    {
+      "destination": "hoi-an",
+      "qid": "Q6941034",
+      "name": "Museum of Trade Ceramics",
+      "description": "museum",
+      "kind": "museum",
+      "latitude": 15.87723,
+      "longitude": 108.32968
+    },
+    {
+      "destination": "hoi-an",
+      "qid": "Q114397271",
+      "name": "Hoi An Museum",
+      "description": "history museum in Hội An, Vietnam",
+      "kind": "museum",
+      "latitude": 15.879,
+      "longitude": 108.329
+    },
+    {
+      "destination": "luang-prabang",
+      "qid": "Q7972957",
+      "name": "Wat Sen",
+      "description": "Buddhist temple (wat) in Luang Phrabang, Laos",
+      "kind": "worship",
+      "latitude": 19.8956,
+      "longitude": 102.142
+    },
+    {
+      "destination": "luang-prabang",
+      "qid": "Q7187956",
+      "name": "Phou si",
+      "description": "hill in Laos",
+      "kind": "nature",
+      "latitude": 19.8904,
+      "longitude": 102.1369
+    },
+    {
+      "destination": "luang-prabang",
+      "qid": "Q54468244",
+      "name": "Wat Phol Phao",
+      "description": "Buddhist temple in Luang Prabang in Laos",
+      "kind": "worship",
+      "latitude": 19.87889,
+      "longitude": 102.14583
+    },
+    {
+      "destination": "luang-prabang",
+      "qid": "Q51665342",
+      "name": "Vat Visounarath",
+      "description": "Buddhist temple Vat Visounarath in Luang Prabang in Laos",
+      "kind": "worship",
+      "latitude": 19.88699,
+      "longitude": 102.13827
+    },
+    {
+      "destination": "luang-prabang",
+      "qid": "Q51668648",
+      "name": "Wat Mahathat",
+      "description": "Buddhist temple in Luang Prabang in Laos",
+      "kind": "worship",
+      "latitude": 19.88747,
+      "longitude": 102.13244
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q873769",
+      "name": "Grand Palace",
+      "description": "official residence of the King of Thailand since 1782",
+      "kind": "historic",
+      "latitude": 13.75014,
+      "longitude": 100.49203
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q1255815",
+      "name": "Bangkok National Museum",
+      "description": "museum in Bangkok, Thailand",
+      "kind": "museum",
+      "latitude": 13.75783,
+      "longitude": 100.49231
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q977437",
+      "name": "Lumphini Park",
+      "description": "public park in Bangkok",
+      "kind": "nature",
+      "latitude": 13.73111,
+      "longitude": 100.54167
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q1186076",
+      "name": "Democracy Monument",
+      "description": "monument in Bangkok, Thailand",
+      "kind": "historic",
+      "latitude": 13.75667,
+      "longitude": 100.50167
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q1235886",
+      "name": "Erawan Shrine",
+      "description": "shrine Dedicated to Brahma in Bangkok",
+      "kind": "worship",
+      "latitude": 13.74436,
+      "longitude": 100.54044
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q2089016",
+      "name": "Dusit Palace",
+      "description": "Thai royal residence compound",
+      "kind": "historic",
+      "latitude": 13.77405,
+      "longitude": 100.51246
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q1479428",
+      "name": "Vimanmek Mansion",
+      "description": "royal villa in Bangkok, Thailand",
+      "kind": "museum",
+      "latitude": 13.77389,
+      "longitude": 100.51278
+    },
+    {
+      "destination": "bangkok",
+      "qid": "Q767544",
+      "name": "Sanam Luang",
+      "description": "square in Bangkok, Thailand",
+      "kind": "landmark",
+      "latitude": 13.755,
+      "longitude": 100.49306
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q669271",
+      "name": "Doi Suthep",
+      "description": "mountain near Chiang Mai, northern Thailand",
+      "kind": "nature",
+      "latitude": 18.81639,
+      "longitude": 98.89306
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q1657130",
+      "name": "Wat Phra Sing",
+      "description": "Buddhist temple in Chiang Mai, Thailand",
+      "kind": "worship",
+      "latitude": 18.78875,
+      "longitude": 98.98121
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q3034913",
+      "name": "Chiang Mai Zoo",
+      "description": "zoo in Thailand",
+      "kind": "nature",
+      "latitude": 18.809,
+      "longitude": 98.947
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q4022414",
+      "name": "Ban Ho Mosque",
+      "description": "mosque in Chiang Mai, Thailand",
+      "kind": "worship",
+      "latitude": 18.78669,
+      "longitude": 99.00125
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q4818120",
+      "name": "Attaqwa Mosque",
+      "description": "mosque in Chiang Mai, Thailand",
+      "kind": "worship",
+      "latitude": 18.79203,
+      "longitude": 99.00704
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q1537210",
+      "name": "Wiang Kum Kam",
+      "description": "archaeological site in Chiang Mai province, Thailand",
+      "kind": "historic",
+      "latitude": 18.75409,
+      "longitude": 98.99556
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q4036104",
+      "name": "Chiang Mai Night Safari",
+      "description": "Zoo in Thailand",
+      "kind": "nature",
+      "latitude": 18.74222,
+      "longitude": 98.91722
+    },
+    {
+      "destination": "chiang-mai",
+      "qid": "Q19896645",
+      "name": "Sacred Heart Cathedral",
+      "description": "church in Chiang Mai, Thailand",
+      "kind": "worship",
+      "latitude": 18.77514,
+      "longitude": 99.00311
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q3046409",
+      "name": "Singapore Botanic Gardens",
+      "description": "botanical garden located in Singapore",
+      "kind": "nature",
+      "latitude": 1.3151,
+      "longitude": 103.8162
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q630135",
+      "name": "Gardens by the Bay",
+      "description": "urban park in Singapore",
+      "kind": "nature",
+      "latitude": 1.28332,
+      "longitude": 103.86527
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q720209",
+      "name": "Bukit Timah",
+      "description": "hill in Singapore",
+      "kind": "nature",
+      "latitude": 1.35468,
+      "longitude": 103.77638
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q2709506",
+      "name": "Singapore Zoo",
+      "description": "Zoological gardens in Singapore",
+      "kind": "nature",
+      "latitude": 1.40471,
+      "longitude": 103.79105
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q333305",
+      "name": "One Raffles Place",
+      "description": "skyscraper in Singapore",
+      "kind": "landmark",
+      "latitude": 1.28426,
+      "longitude": 103.85106
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q2681107",
+      "name": "The Helix Bridge",
+      "description": "bridge in Singapore",
+      "kind": "landmark",
+      "latitude": 1.28762,
+      "longitude": 103.861
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q632689",
+      "name": "National Museum of Singapore",
+      "description": "national museum of Singapore",
+      "kind": "museum",
+      "latitude": 1.29672,
+      "longitude": 103.84864
+    },
+    {
+      "destination": "singapore",
+      "qid": "Q1547682",
+      "name": "Jurong Bird Park",
+      "description": "former aviary in Singapore",
+      "kind": "nature",
+      "latitude": 1.32101,
+      "longitude": 103.70703
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q970717",
+      "name": "Kathmandu Valley",
+      "description": "valley in Bagmati Province, Nepal",
+      "kind": "nature",
+      "latitude": 27.70394,
+      "longitude": 85.30858
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q380384",
+      "name": "Pashupatinath Temple",
+      "description": "Hindu temple in Kathmandu",
+      "kind": "worship",
+      "latitude": 27.7105,
+      "longitude": 85.34865
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q5269090",
+      "name": "Dharahara",
+      "description": "nine storey tower built in 1832",
+      "kind": "historic",
+      "latitude": 27.7006,
+      "longitude": 85.3117
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q12946982",
+      "name": "Swayambhunath",
+      "description": "Hindus and Buddhist holy place and tourist center in Kathmandu, Nepal",
+      "kind": "worship",
+      "latitude": 27.715,
+      "longitude": 85.29
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q1050042",
+      "name": "Narayanhiti Palace",
+      "description": "palace in Kathmandu, Nepal",
+      "kind": "museum",
+      "latitude": 27.7156,
+      "longitude": 85.32
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q6122177",
+      "name": "Basantapur Durbar Square",
+      "description": "square in Kathmandu, Nepal",
+      "kind": "landmark",
+      "latitude": 27.70408,
+      "longitude": 85.30708
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q1062150",
+      "name": "Changu Narayan Temple",
+      "description": "Hindu temple in Changunarayan, Nepal",
+      "kind": "worship",
+      "latitude": 27.71639,
+      "longitude": 85.42778
+    },
+    {
+      "destination": "kathmandu",
+      "qid": "Q1001415",
+      "name": "Budhanilkantha Temple",
+      "description": "Hindu temple in Kathmandu District, Nepal",
+      "kind": "worship",
+      "latitude": 27.77806,
+      "longitude": 85.36222
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q1192928",
+      "name": "Phewa Lake",
+      "description": "lake in Kaski District, Nepal",
+      "kind": "nature",
+      "latitude": 28.21417,
+      "longitude": 83.94722
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q3451677",
+      "name": "Begnas Lake",
+      "description": "lake in Kaski District, Nepal",
+      "kind": "nature",
+      "latitude": 28.17167,
+      "longitude": 84.1
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q7208644",
+      "name": "Pokhara Valley",
+      "description": "valley in the hilly region of western Nepal",
+      "kind": "nature",
+      "latitude": 28.23333,
+      "longitude": 83.98333
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q37724",
+      "name": "Davis Falls",
+      "description": "waterfall",
+      "kind": "nature",
+      "latitude": 28.19008,
+      "longitude": 83.95924
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q3451065",
+      "name": "Rupa Lake",
+      "description": "freshwater lake in Nepal",
+      "kind": "nature",
+      "latitude": 28.14861,
+      "longitude": 84.11111
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q16254765",
+      "name": "Bindhyabasini Temple",
+      "description": "Hindu temple in Pokhara, Nepal",
+      "kind": "worship",
+      "latitude": 28.23778,
+      "longitude": 83.98417
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q16172918",
+      "name": "Tal Barahi Temple",
+      "description": "Hindu temple on an island in Phewa Lake, Nepal",
+      "kind": "worship",
+      "latitude": 28.2074,
+      "longitude": 83.9536
+    },
+    {
+      "destination": "pokhara",
+      "qid": "Q31154559",
+      "name": "Gupteshwor Mahadev Cave",
+      "description": "cave in Nepal",
+      "kind": "nature",
+      "latitude": 28.18944,
+      "longitude": 83.95778
+    },
+    {
+      "destination": "ella",
+      "qid": "Q37424",
+      "name": "Ravana Falls",
+      "description": "waterfall in Sri Lanka",
+      "kind": "nature",
+      "latitude": 6.90389,
+      "longitude": 81.05167
+    },
+    {
+      "destination": "ella",
+      "qid": "Q20722599",
+      "name": "Nine Arches Bridge, Demodara",
+      "description": "bridge in Sri Lanka",
+      "kind": "landmark",
+      "latitude": 6.87667,
+      "longitude": 81.06111
+    },
+    {
+      "destination": "ella",
+      "qid": "Q27919202",
+      "name": "Halpe Pattini Devalaya",
+      "description": "Hindu temple in Sri Lanka",
+      "kind": "worship",
+      "latitude": 6.89003,
+      "longitude": 81.04147
+    },
+    {
+      "destination": "ella",
+      "qid": "Q20823240",
+      "name": "Badulla Kataragama Devalaya",
+      "description": null,
+      "kind": "worship",
+      "latitude": 6.98719,
+      "longitude": 81.05778
+    },
+    {
+      "destination": "ella",
+      "qid": "Q30850773",
+      "name": "Lindamulla Pattini Devalaya",
+      "description": null,
+      "kind": "worship",
+      "latitude": 6.97989,
+      "longitude": 81.06964
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q289175",
+      "name": "Temple of the Tooth",
+      "description": "Buddhist temple housing the relic of the tooth of Buddha",
+      "kind": "worship",
+      "latitude": 7.29361,
+      "longitude": 80.64139
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q3119056",
+      "name": "Royal Botanic Gardens, Peradeniya",
+      "description": "botanical garden in Sri Lanka",
+      "kind": "nature",
+      "latitude": 7.27111,
+      "longitude": 80.5956
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q25637940",
+      "name": "Gadaladeniya Vihara",
+      "description": "ancient Buddhist temple in Pilimathalawa, Sri Lanka",
+      "kind": "worship",
+      "latitude": 7.25731,
+      "longitude": 80.55608
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q5370021",
+      "name": "Embekka Devalaya",
+      "description": "A Sinhalese indigenous deity shrine in Kandy District, Sri Lanka",
+      "kind": "worship",
+      "latitude": 7.21792,
+      "longitude": 80.56772
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q3217592",
+      "name": "Lankatilaka Vihara",
+      "description": "Buddhist temple in Sri Lanka",
+      "kind": "worship",
+      "latitude": 7.23388,
+      "longitude": 80.5647
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q3273212",
+      "name": "Royal Palace of Kandy",
+      "description": "royal palace of the Kingdom of Kandy",
+      "kind": "historic",
+      "latitude": 7.29474,
+      "longitude": 80.64114
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q19712009",
+      "name": "Degaldoruwa Raja Maha Vihara",
+      "description": "Buddhist rock temple",
+      "kind": "worship",
+      "latitude": 7.30444,
+      "longitude": 80.66389
+    },
+    {
+      "destination": "kandy",
+      "qid": "Q4937357",
+      "name": "Bogambara Prison",
+      "description": "former prison in Sri Lanka",
+      "kind": "museum",
+      "latitude": 7.29056,
+      "longitude": 80.63545
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q477157",
+      "name": "Changdeokgung",
+      "description": "palace in Seoul, South Korea",
+      "kind": "historic",
+      "latitude": 37.57944,
+      "longitude": 126.99167
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q482485",
+      "name": "Gyeongbokgung",
+      "description": "palace in Seoul, South Korea",
+      "kind": "historic",
+      "latitude": 37.57988,
+      "longitude": 126.9768
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q465345",
+      "name": "Namdaemun",
+      "description": "main gate of Seoul fortress; one of The Four Great Gates (cardinal) as one of The Eight Gates of Seoul as part of the Fortress Wall of Seoul, South Korea",
+      "kind": "historic",
+      "latitude": 37.55997,
+      "longitude": 126.97531
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q494895",
+      "name": "Lotte World Tower",
+      "description": "Skyscraper in Seoul, South Korea",
+      "kind": "landmark",
+      "latitude": 37.5125,
+      "longitude": 127.1025
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q69134",
+      "name": "Namsan Seoul Tower",
+      "description": "communications tower in Seoul, South Korea",
+      "kind": "landmark",
+      "latitude": 37.55122,
+      "longitude": 126.98828
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q482631",
+      "name": "Deoksugung",
+      "description": "palace",
+      "kind": "historic",
+      "latitude": 37.56611,
+      "longitude": 126.975
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q494668",
+      "name": "Lotte World",
+      "description": "Indoor amusement park in Seoul",
+      "kind": "landmark",
+      "latitude": 37.51119,
+      "longitude": 127.09811
+    },
+    {
+      "destination": "seoul",
+      "qid": "Q482852",
+      "name": "Changgyeonggung",
+      "description": "palace",
+      "kind": "historic",
+      "latitude": 37.57843,
+      "longitude": 126.99598
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q215003",
+      "name": "Belém Tower",
+      "description": "fortified tower located in the civil parish of Santa Maria de Belém in the municipality of Lisbon, Portugal",
+      "kind": "landmark",
+      "latitude": 38.69139,
+      "longitude": -9.21583
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q272781",
+      "name": "Jerónimos Monastery",
+      "description": "building in Santa Maria de Belém, Lisbon District, Portugal",
+      "kind": "worship",
+      "latitude": 38.69785,
+      "longitude": -9.2056
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q1133712",
+      "name": "Padrão dos Descobrimentos",
+      "description": "memorial in Lisbon, Portugal",
+      "kind": "historic",
+      "latitude": 38.69368,
+      "longitude": -9.20569
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q999002",
+      "name": "Praça do Comércio",
+      "description": "square in Lisbon, Portugal",
+      "kind": "landmark",
+      "latitude": 38.7075,
+      "longitude": -9.13639
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q636780",
+      "name": "Castle of Saint George",
+      "description": "Moorish castle in Lisbon, Portugal",
+      "kind": "historic",
+      "latitude": 38.71389,
+      "longitude": -9.13333
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q211262",
+      "name": "Calouste Gulbenkian Museum",
+      "description": "art museum in Lisbon, Portugal",
+      "kind": "museum",
+      "latitude": 38.73667,
+      "longitude": -9.15417
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q212459",
+      "name": "National Museum of Ancient Art",
+      "description": "museum in Lisboa, Portugal",
+      "kind": "museum",
+      "latitude": 38.7053,
+      "longitude": -9.16072
+    },
+    {
+      "destination": "lisbon",
+      "qid": "Q1144592",
+      "name": "Belém Palace",
+      "description": "building in Santa Maria de Belém, Lisbon District, Portugal and official residence of the President of the Portuguese Republic",
+      "kind": "historic",
+      "latitude": 38.69799,
+      "longitude": -9.2006
+    },
+    {
+      "destination": "porto",
+      "qid": "Q1441255",
+      "name": "Porto Cathedral",
+      "description": "cathedral",
+      "kind": "worship",
+      "latitude": 41.14282,
+      "longitude": -8.6112
+    },
+    {
+      "destination": "porto",
+      "qid": "Q1371109",
+      "name": "Palácio da Bolsa",
+      "description": "building in Porto, Porto District, Portugal",
+      "kind": "historic",
+      "latitude": 41.14137,
+      "longitude": -8.61569
+    },
+    {
+      "destination": "porto",
+      "qid": "Q1549939",
+      "name": "Church of São Francisco",
+      "description": "church in Porto, Portugal",
+      "kind": "worship",
+      "latitude": 41.141,
+      "longitude": -8.616
+    },
+    {
+      "destination": "porto",
+      "qid": "Q2781524",
+      "name": "Igreja de Santo Ildefonso",
+      "description": "18th-century church in Oporto",
+      "kind": "worship",
+      "latitude": 41.14629,
+      "longitude": -8.60648
+    },
+    {
+      "destination": "porto",
+      "qid": "Q18642",
+      "name": "Clérigos Church",
+      "description": "Baroque church in Portugal",
+      "kind": "worship",
+      "latitude": 41.14587,
+      "longitude": -8.61401
+    },
+    {
+      "destination": "porto",
+      "qid": "Q3819477",
+      "name": "Igreja de Santa Clara",
+      "description": "church in Porto, Portugal",
+      "kind": "worship",
+      "latitude": 41.1425,
+      "longitude": -8.60917
+    },
+    {
+      "destination": "porto",
+      "qid": "Q1141468",
+      "name": "National Museum Soares dos Reis",
+      "description": "art museum in Porto, Portugal",
+      "kind": "museum",
+      "latitude": 41.14778,
+      "longitude": -8.62167
+    },
+    {
+      "destination": "porto",
+      "qid": "Q1140204",
+      "name": "Kadoorie Synagogue",
+      "description": "synagogue in Porto, Portugal",
+      "kind": "museum",
+      "latitude": 41.15592,
+      "longitude": -8.63688
+    },
+    {
+      "destination": "seville",
+      "qid": "Q498261",
+      "name": "Reales Alcázares",
+      "description": "royal palace in Seville, Spain",
+      "kind": "historic",
+      "latitude": 37.38443,
+      "longitude": -5.99119
+    },
+    {
+      "destination": "seville",
+      "qid": "Q658893",
+      "name": "Italica",
+      "description": "ancient city of Hispania Baetica",
+      "kind": "historic",
+      "latitude": 37.44119,
+      "longitude": -6.0445
+    },
+    {
+      "destination": "seville",
+      "qid": "Q956018",
+      "name": "Plaza de España",
+      "description": "plaza in Seville, Spain",
+      "kind": "landmark",
+      "latitude": 37.37708,
+      "longitude": -5.9869
+    },
+    {
+      "destination": "seville",
+      "qid": "Q1353494",
+      "name": "El Alamillo bridge",
+      "description": "first cantilever spar cable-stayed bridge, completed 1992 in Seville, Andalusia, Spain",
+      "kind": "landmark",
+      "latitude": 37.41342,
+      "longitude": -5.99016
+    },
+    {
+      "destination": "seville",
+      "qid": "Q2665595",
+      "name": "Palacio de San Telmo",
+      "description": "cultural property in Sevilla, Spain",
+      "kind": "historic",
+      "latitude": 37.38028,
+      "longitude": -5.99361
+    },
+    {
+      "destination": "seville",
+      "qid": "Q1046529",
+      "name": "Casa de Pilatos",
+      "description": "museum",
+      "kind": "historic",
+      "latitude": 37.39027,
+      "longitude": -5.98699
+    },
+    {
+      "destination": "seville",
+      "qid": "Q2163496",
+      "name": "Museo de Bellas Artes de Sevilla",
+      "description": "cultural property in Sevilla, Spain",
+      "kind": "museum",
+      "latitude": 37.39265,
+      "longitude": -6.00013
+    },
+    {
+      "destination": "seville",
+      "qid": "Q3087671",
+      "name": "Metropol Parasol",
+      "description": "large wooden structure in Seville",
+      "kind": "historic",
+      "latitude": 37.39325,
+      "longitude": -5.99188
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q212867",
+      "name": "Park Güell",
+      "description": "public park system in Barcelona, Spain",
+      "kind": "nature",
+      "latitude": 41.41361,
+      "longitude": 2.15278
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q336246",
+      "name": "Torre Glòries",
+      "description": "38-story skyscraper in Barcelona",
+      "kind": "landmark",
+      "latitude": 41.40349,
+      "longitude": 2.18952
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q822881",
+      "name": "Plaça de Catalunya",
+      "description": "historical public square in Barcelona, Catalonia, Spain",
+      "kind": "landmark",
+      "latitude": 41.38703,
+      "longitude": 2.17008
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q597051",
+      "name": "Palau Güell",
+      "description": "mansion in Barcelona, Spain, designed by Antoni Gaudi",
+      "kind": "historic",
+      "latitude": 41.37882,
+      "longitude": 2.17439
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q658271",
+      "name": "Tibidabo",
+      "description": "mountain in Barcelona, Spain (European Union)",
+      "kind": "nature",
+      "latitude": 41.4225,
+      "longitude": 2.11861
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q861252",
+      "name": "Museu Nacional d'Art de Catalunya",
+      "description": "art museum in Barcelona, Catalonia",
+      "kind": "museum",
+      "latitude": 41.36833,
+      "longitude": 2.15331
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q1050032",
+      "name": "Museu Picasso",
+      "description": "art museum in Barcelona, Spain",
+      "kind": "museum",
+      "latitude": 41.38522,
+      "longitude": 2.18089
+    },
+    {
+      "destination": "barcelona",
+      "qid": "Q1122701",
+      "name": "Montjuïc",
+      "description": "mountain in Barcelona",
+      "kind": "nature",
+      "latitude": 41.36417,
+      "longitude": 2.15806
+    },
+    {
+      "destination": "rome",
+      "qid": "Q10285",
+      "name": "Colosseum",
+      "description": "ancient Roman amphitheatre, a landmark of Rome, Italy",
+      "kind": "historic",
+      "latitude": 41.89028,
+      "longitude": 12.49222
+    },
+    {
+      "destination": "rome",
+      "qid": "Q12512",
+      "name": "St. Peter's Basilica",
+      "description": "church in Vatican City",
+      "kind": "landmark",
+      "latitude": 41.90222,
+      "longitude": 12.45342
+    },
+    {
+      "destination": "rome",
+      "qid": "Q180212",
+      "name": "Roman Forum",
+      "description": "Ancient Roman center of the city, a landmark of Rome, Italy",
+      "kind": "historic",
+      "latitude": 41.8922,
+      "longitude": 12.4852
+    },
+    {
+      "destination": "rome",
+      "qid": "Q34925",
+      "name": "Capitoline Hill",
+      "description": "one of the seven hills of Rome, Italy",
+      "kind": "nature",
+      "latitude": 41.89333,
+      "longitude": 12.48306
+    },
+    {
+      "destination": "rome",
+      "qid": "Q83425",
+      "name": "Saint Peter's Square",
+      "description": "piazza in Vatican City",
+      "kind": "landmark",
+      "latitude": 41.90218,
+      "longitude": 12.45724
+    },
+    {
+      "destination": "rome",
+      "qid": "Q182955",
+      "name": "Vatican Museums",
+      "description": "museums of the Vatican City",
+      "kind": "museum",
+      "latitude": 41.90639,
+      "longitude": 12.45444
+    },
+    {
+      "destination": "rome",
+      "qid": "Q200642",
+      "name": "Palatine Hill",
+      "description": "centremost of the seven hills of Rome, Italy",
+      "kind": "historic",
+      "latitude": 41.88833,
+      "longitude": 12.48694
+    },
+    {
+      "destination": "rome",
+      "qid": "Q145093",
+      "name": "Apostolic Palace",
+      "description": "official residence of the Pope in Vatican City",
+      "kind": "historic",
+      "latitude": 41.90361,
+      "longitude": 12.45639
+    },
+    {
+      "destination": "florence",
+      "qid": "Q51252",
+      "name": "Uffizi Gallery",
+      "description": "palace and art museum in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.76833,
+      "longitude": 11.25528
+    },
+    {
+      "destination": "florence",
+      "qid": "Q191739",
+      "name": "Florence Cathedral",
+      "description": "13th-century cathedral in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.77306,
+      "longitude": 11.25694
+    },
+    {
+      "destination": "florence",
+      "qid": "Q29286",
+      "name": "Palazzo Pitti",
+      "description": "Renaissance palace and museum in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.76515,
+      "longitude": 11.25001
+    },
+    {
+      "destination": "florence",
+      "qid": "Q271928",
+      "name": "Palazzo Vecchio",
+      "description": "palace in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.76944,
+      "longitude": 11.25611
+    },
+    {
+      "destination": "florence",
+      "qid": "Q51177",
+      "name": "Basilica of Santa Croce",
+      "description": "Franciscan church in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.76845,
+      "longitude": 11.26274
+    },
+    {
+      "destination": "florence",
+      "qid": "Q388448",
+      "name": "Bargello National Museum",
+      "description": "art museum in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.7704,
+      "longitude": 11.25801
+    },
+    {
+      "destination": "florence",
+      "qid": "Q51175",
+      "name": "Basilica of Santa Maria Novella",
+      "description": "church in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.7743,
+      "longitude": 11.24937
+    },
+    {
+      "destination": "florence",
+      "qid": "Q573881",
+      "name": "Basilica of San Lorenzo",
+      "description": "church in Florence, Italy",
+      "kind": "museum",
+      "latitude": 43.775,
+      "longitude": 11.25389
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q421232",
+      "name": "Akrotiri",
+      "description": "Bronze Age settlement on the volcanic Greek island of Santorini (Thera)",
+      "kind": "historic",
+      "latitude": 36.35136,
+      "longitude": 25.40356
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q2071883",
+      "name": "Santorini caldera",
+      "description": "caldera in Thira municipality, Greece",
+      "kind": "nature",
+      "latitude": 36.40361,
+      "longitude": 25.39639
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q1495996",
+      "name": "Skarkos",
+      "description": "archaeological site",
+      "kind": "historic",
+      "latitude": 36.73169,
+      "longitude": 25.28239
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q433004",
+      "name": "Ancient Thera",
+      "description": "ancient city and archaeological site on Thera, Greece",
+      "kind": "historic",
+      "latitude": 36.36361,
+      "longitude": 25.47806
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q2613520",
+      "name": "Museum of Ancient Greek, Byzantine and Post-Byzantine Instruments",
+      "description": "museum in Oia, Santorini, Greece",
+      "kind": "museum",
+      "latitude": 36.46172,
+      "longitude": 25.37447
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q15104260",
+      "name": "Profitis Ilias, Thira",
+      "description": "mountain in Thira municipality, Greece",
+      "kind": "nature",
+      "latitude": 36.37,
+      "longitude": 25.46444
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q14733923",
+      "name": "Panagia Episkopi",
+      "description": "church building in Episkopi Gonias, South Aegean, Greece",
+      "kind": "worship",
+      "latitude": 36.3775,
+      "longitude": 25.46417
+    },
+    {
+      "destination": "santorini",
+      "qid": "Q27964450",
+      "name": "Cathedral of Candlemas of the Lord",
+      "description": "church building in Fira, South Aegean, Greece",
+      "kind": "worship",
+      "latitude": 36.41694,
+      "longitude": 25.43167
+    },
+    {
+      "destination": "paris",
+      "qid": "Q19675",
+      "name": "Louvre",
+      "description": "art and archeology museum in Paris, France",
+      "kind": "museum",
+      "latitude": 48.86111,
+      "longitude": 2.33583
+    },
+    {
+      "destination": "paris",
+      "qid": "Q23402",
+      "name": "Musée d'Orsay",
+      "description": "art museum in Paris, France",
+      "kind": "museum",
+      "latitude": 48.85997,
+      "longitude": 2.32653
+    },
+    {
+      "destination": "paris",
+      "qid": "Q1865480",
+      "name": "Bastille",
+      "description": "former fortress in Paris, France",
+      "kind": "historic",
+      "latitude": 48.85333,
+      "longitude": 2.36917
+    },
+    {
+      "destination": "paris",
+      "qid": "Q186115",
+      "name": "Montmartre",
+      "description": "large hill in Paris's northern 18th arrondissement",
+      "kind": "nature",
+      "latitude": 48.88694,
+      "longitude": 2.34111
+    },
+    {
+      "destination": "paris",
+      "qid": "Q189503",
+      "name": "place de la Concorde",
+      "description": "square in the 8th arrondissement of Paris, France",
+      "kind": "landmark",
+      "latitude": 48.86563,
+      "longitude": 2.32124
+    },
+    {
+      "destination": "paris",
+      "qid": "Q188856",
+      "name": "Panthéon",
+      "description": "mausoleum in Paris for the most distinguished French people",
+      "kind": "worship",
+      "latitude": 48.8462,
+      "longitude": 2.34611
+    },
+    {
+      "destination": "paris",
+      "qid": "Q28785",
+      "name": "Sacré-Cœur",
+      "description": "Roman Catholic church in Paris, France",
+      "kind": "worship",
+      "latitude": 48.88665,
+      "longitude": 2.34295
+    },
+    {
+      "destination": "paris",
+      "qid": "Q234364",
+      "name": "Tuileries Palace",
+      "description": "royal and imperial palace in Paris which stood on the right bank of the River Seine",
+      "kind": "historic",
+      "latitude": 48.86222,
+      "longitude": 2.33111
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q212065",
+      "name": "Edinburgh Castle",
+      "description": "castle in Edinburgh, Scotland, UK",
+      "kind": "museum",
+      "latitude": 55.9487,
+      "longitude": -3.20073
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q505950",
+      "name": "Holyrood Palace",
+      "description": "official residence of the British monarch in Scotland",
+      "kind": "historic",
+      "latitude": 55.9527,
+      "longitude": -3.17229
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q1633842",
+      "name": "National Museum of Scotland",
+      "description": "combined museum in Edinburgh",
+      "kind": "museum",
+      "latitude": 55.94694,
+      "longitude": -3.19
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q1547466",
+      "name": "St Giles' Cathedral",
+      "description": "Church of Scotland cathedral in Edinburgh, Scotland, UK",
+      "kind": "worship",
+      "latitude": 55.94944,
+      "longitude": -3.19083
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q712311",
+      "name": "Arthur's Seat",
+      "description": "mountain in Edinburgh, Scotland, UK",
+      "kind": "nature",
+      "latitude": 55.94417,
+      "longitude": -3.16194
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q966862",
+      "name": "Holyrood Abbey",
+      "description": "monastery ruins in Holyrood, City of Edinburgh, Scotland, UK",
+      "kind": "historic",
+      "latitude": 55.95316,
+      "longitude": -3.17157
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q1199959",
+      "name": "Calton Hill",
+      "description": "mountain in Edinburgh, Scotland, UK",
+      "kind": "nature",
+      "latitude": 55.95528,
+      "longitude": -3.18222
+    },
+    {
+      "destination": "edinburgh",
+      "qid": "Q1807521",
+      "name": "Royal Botanic Garden Edinburgh",
+      "description": "Botanical garden in Edinburgh, Scotland, UK",
+      "kind": "nature",
+      "latitude": 55.96507,
+      "longitude": -3.20853
+    },
+    {
+      "destination": "prague",
+      "qid": "Q193369",
+      "name": "Prague Castle",
+      "description": "castle complex in Prague, Czech Republic, dating from the 9th century",
+      "kind": "historic",
+      "latitude": 50.09,
+      "longitude": 14.4
+    },
+    {
+      "destination": "prague",
+      "qid": "Q188112",
+      "name": "National Museum in Prague",
+      "description": "Czech museum institution",
+      "kind": "museum",
+      "latitude": 50.07899,
+      "longitude": 14.43078
+    },
+    {
+      "destination": "prague",
+      "qid": "Q847613",
+      "name": "Wenceslas Square",
+      "description": "city square in Prague",
+      "kind": "landmark",
+      "latitude": 50.08231,
+      "longitude": 14.42614
+    },
+    {
+      "destination": "prague",
+      "qid": "Q616334",
+      "name": "Vyšehrad",
+      "description": "historic fort in Prague",
+      "kind": "historic",
+      "latitude": 50.06443,
+      "longitude": 14.41764
+    },
+    {
+      "destination": "prague",
+      "qid": "Q421678",
+      "name": "Old Town Square",
+      "description": "square in the Old Town quarter of Prague",
+      "kind": "landmark",
+      "latitude": 50.0875,
+      "longitude": 14.42139
+    },
+    {
+      "destination": "prague",
+      "qid": "Q1453427",
+      "name": "Church of Our Lady before Týn",
+      "description": "church building in Old Town, Czech Republic",
+      "kind": "worship",
+      "latitude": 50.08771,
+      "longitude": 14.4227
+    },
+    {
+      "destination": "prague",
+      "qid": "Q969482",
+      "name": "Strahov Monastery",
+      "description": "church complex in Prague",
+      "kind": "worship",
+      "latitude": 50.08596,
+      "longitude": 14.38928
+    },
+    {
+      "destination": "prague",
+      "qid": "Q1413217",
+      "name": "Žižkov Television Tower",
+      "description": "TV tower in Prague, Czech Republic",
+      "kind": "landmark",
+      "latitude": 50.08083,
+      "longitude": 14.45139
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q131330",
+      "name": "Schönbrunn Palace",
+      "description": "palace in Vienna, Austria",
+      "kind": "historic",
+      "latitude": 48.18479,
+      "longitude": 16.31227
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q211818",
+      "name": "Belvedere",
+      "description": "building complex that includes two Baroque palaces in Vienna, Austria",
+      "kind": "historic",
+      "latitude": 48.1934,
+      "longitude": 16.38052
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q46242",
+      "name": "Hofburg Palace",
+      "description": "palace located in Vienna, Austria",
+      "kind": "museum",
+      "latitude": 48.20639,
+      "longitude": 16.36528
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q95569",
+      "name": "Kunsthistorisches Museum",
+      "description": "art museum in Vienna, Austria",
+      "kind": "museum",
+      "latitude": 48.20388,
+      "longitude": 16.3616
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q371908",
+      "name": "Albertina",
+      "description": "art museum in Vienna, Austria",
+      "kind": "museum",
+      "latitude": 48.20472,
+      "longitude": 16.36833
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q304037",
+      "name": "Austrian National Library",
+      "description": "largest library in Austria",
+      "kind": "museum",
+      "latitude": 48.20538,
+      "longitude": 16.36528
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q408847",
+      "name": "Karlskirche",
+      "description": "Baroque church in Vienna, Austria",
+      "kind": "worship",
+      "latitude": 48.19828,
+      "longitude": 16.37188
+    },
+    {
+      "destination": "vienna",
+      "qid": "Q414219",
+      "name": "Academy of Fine Arts Vienna",
+      "description": "art school in Vienna, Austria",
+      "kind": "museum",
+      "latitude": 48.20125,
+      "longitude": 16.3651
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q46313",
+      "name": "Buda Castle",
+      "description": "castle and palace complex of the Hungarian kings in Budapest",
+      "kind": "historic",
+      "latitude": 47.49611,
+      "longitude": 19.03972
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q299973",
+      "name": "Heroes' Square",
+      "description": "major square in district 14 of Budapest, Hungary",
+      "kind": "landmark",
+      "latitude": 47.51528,
+      "longitude": 19.07806
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q623345",
+      "name": "Aquincum",
+      "description": "historical settlement in the Roman Empire",
+      "kind": "historic",
+      "latitude": 47.56414,
+      "longitude": 19.04947
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q493133",
+      "name": "Matthias Church",
+      "description": "Roman Catholic church in Budapest, Hungary",
+      "kind": "worship",
+      "latitude": 47.50194,
+      "longitude": 19.03417
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q840886",
+      "name": "Museum of Fine Arts, Budapest",
+      "description": "art museum in Budapest, Hungary",
+      "kind": "museum",
+      "latitude": 47.51587,
+      "longitude": 19.07678
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q372376",
+      "name": "House of Terror Museum",
+      "description": "museum about about terror regimes in Budapest, Hungary",
+      "kind": "museum",
+      "latitude": 47.50683,
+      "longitude": 19.06514
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q577122",
+      "name": "Gellért Hill",
+      "description": "hill in Budapest, Hungary",
+      "kind": "nature",
+      "latitude": 47.48639,
+      "longitude": 19.04583
+    },
+    {
+      "destination": "budapest",
+      "qid": "Q252071",
+      "name": "Hungarian National Gallery",
+      "description": "national art museum in Hungary",
+      "kind": "museum",
+      "latitude": 47.49623,
+      "longitude": 19.03977
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q12506",
+      "name": "Hagia Sophia",
+      "description": "mosque, museum, and former church in Istanbul, Turkey",
+      "kind": "museum",
+      "latitude": 41.00833,
+      "longitude": 28.98
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q80541",
+      "name": "Sultan Ahmed Mosque",
+      "description": "historic mosque located in Istanbul, Turkey, also known as Blue Mosque",
+      "kind": "worship",
+      "latitude": 41.00539,
+      "longitude": 28.97682
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q170495",
+      "name": "Topkapı Palace",
+      "description": "palace museum in Istanbul, Turkey",
+      "kind": "museum",
+      "latitude": 41.013,
+      "longitude": 28.984
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q178643",
+      "name": "Süleymaniye Mosque",
+      "description": "mosque in İstanbul, Turkey",
+      "kind": "worship",
+      "latitude": 41.01611,
+      "longitude": 28.96389
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q91274",
+      "name": "Galata Tower",
+      "description": "historical tower in İstanbul",
+      "kind": "museum",
+      "latitude": 41.02563,
+      "longitude": 28.97415
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q274141",
+      "name": "Dolmabahçe Palace",
+      "description": "palace in Istanbul, Turkey",
+      "kind": "historic",
+      "latitude": 41.03944,
+      "longitude": 29.00167
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q736072",
+      "name": "Taksim Square",
+      "description": "square in Istanbul, Turkey",
+      "kind": "landmark",
+      "latitude": 41.03694,
+      "longitude": 28.98583
+    },
+    {
+      "destination": "istanbul",
+      "qid": "Q849489",
+      "name": "Chora Church",
+      "description": "church converted to mosque in Turkey",
+      "kind": "museum",
+      "latitude": 41.03111,
+      "longitude": 28.93917
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q271466",
+      "name": "Hallgrímskirkja",
+      "description": "church in Reykjavík, Iceland",
+      "kind": "worship",
+      "latitude": 64.14194,
+      "longitude": -21.92694
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q177174",
+      "name": "Icelandic Phallological Museum",
+      "description": "museum in Reykjavík, Iceland",
+      "kind": "museum",
+      "latitude": 64.1485,
+      "longitude": -21.93578
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q945753",
+      "name": "Tjörnin",
+      "description": "lake in Reykjavík, Capital Region, Iceland",
+      "kind": "nature",
+      "latitude": 64.14453,
+      "longitude": -21.94263
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q116484",
+      "name": "Imagine Peace Tower",
+      "description": "memorial to John Lennon near Reykjavík",
+      "kind": "historic",
+      "latitude": 64.16324,
+      "longitude": -21.85947
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q1332555",
+      "name": "Elliðavatn",
+      "description": "lake",
+      "kind": "nature",
+      "latitude": 64.08333,
+      "longitude": -21.78333
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q1067075",
+      "name": "Höfði",
+      "description": "building in Iceland, location for the 1986 Reykjavík Summit with Ronald Reagan and Mikhail Gorbachev",
+      "kind": "landmark",
+      "latitude": 64.14653,
+      "longitude": -21.90637
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q1367886",
+      "name": "Perlan",
+      "description": "a landmark in the Icelandic capital of Reykjavík",
+      "kind": "landmark",
+      "latitude": 64.12917,
+      "longitude": -21.91917
+    },
+    {
+      "destination": "reykjavik",
+      "qid": "Q1890166",
+      "name": "Álafoss",
+      "description": "waterfall in Iceland",
+      "kind": "nature",
+      "latitude": 64.1666,
+      "longitude": -21.6758
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q14426",
+      "name": "Lake Thun",
+      "description": "lake in the canton of Bern, Switzerland",
+      "kind": "nature",
+      "latitude": 46.68333,
+      "longitude": 7.71667
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q14442",
+      "name": "Lake Brienz",
+      "description": "lake in the Berne Canton, Switzerland",
+      "kind": "nature",
+      "latitude": 46.71667,
+      "longitude": 7.95
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q674801",
+      "name": "Schilthorn",
+      "description": "mountain",
+      "kind": "nature",
+      "latitude": 46.55722,
+      "longitude": 7.83528
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q686835",
+      "name": "Staubbach Falls",
+      "description": "waterfall in Switzerland",
+      "kind": "nature",
+      "latitude": 46.58965,
+      "longitude": 7.90551
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q38141",
+      "name": "Trümmelbach Falls",
+      "description": "waterfalls in Switzerland",
+      "kind": "nature",
+      "latitude": 46.56907,
+      "longitude": 7.91498
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q585048",
+      "name": "Lauberhorn",
+      "description": "mountain in the canton of Bern, Switzerland",
+      "kind": "nature",
+      "latitude": 46.59247,
+      "longitude": 7.94794
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q117417",
+      "name": "Männlichen",
+      "description": "mountain in Switzerland",
+      "kind": "nature",
+      "latitude": 46.61806,
+      "longitude": 7.93806
+    },
+    {
+      "destination": "interlaken",
+      "qid": "Q674769",
+      "name": "Faulhorn",
+      "description": "mountain",
+      "kind": "nature",
+      "latitude": 46.67489,
+      "longitude": 7.99967
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q2497590",
+      "name": "Rector's Palace, Dubrovnik",
+      "description": "building in Croatia",
+      "kind": "museum",
+      "latitude": 42.64028,
+      "longitude": 18.11083
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q584428",
+      "name": "Dubrovnik Cathedral",
+      "description": "cathedral",
+      "kind": "worship",
+      "latitude": 42.6399,
+      "longitude": 18.1104
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q3509032",
+      "name": "Franciscan Church and Monastery",
+      "description": "church building in Dubrovnik, Croatia",
+      "kind": "worship",
+      "latitude": 42.6418,
+      "longitude": 18.1078
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q2986276",
+      "name": "Sponza Palace",
+      "description": "palace in Dubrovnik, Croatia",
+      "kind": "historic",
+      "latitude": 42.64111,
+      "longitude": 18.11056
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q3396134",
+      "name": "Lovrijenac",
+      "description": "fortress and theater in Dubrovnik, Croatia",
+      "kind": "historic",
+      "latitude": 42.64073,
+      "longitude": 18.10441
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q3434033",
+      "name": "St. Saviour Church",
+      "description": "church in Dubrovnik, Croatia",
+      "kind": "worship",
+      "latitude": 42.6417,
+      "longitude": 18.1069
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q2986286",
+      "name": "St Blaise's Church",
+      "description": "Croatian church",
+      "kind": "worship",
+      "latitude": 42.64056,
+      "longitude": 18.11028
+    },
+    {
+      "destination": "dubrovnik",
+      "qid": "Q130591",
+      "name": "Srđ",
+      "description": "mountain in Dubrovnik, Croatia",
+      "kind": "nature",
+      "latitude": 42.65,
+      "longitude": 18.11
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q12495",
+      "name": "Burj Khalifa",
+      "description": "skyscraper in Dubai, United Arab Emirates",
+      "kind": "landmark",
+      "latitude": 25.19722,
+      "longitude": 55.27417
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q648338",
+      "name": "Rose Tower",
+      "description": "hotel on Sheikh Zayed Road in Dubai, United Arab Emirates",
+      "kind": "landmark",
+      "latitude": 25.21174,
+      "longitude": 55.27666
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q845182",
+      "name": "Emirates Office Tower",
+      "description": "54-floor office building along Sheikh Zayed Road in the city of Dubai, United Arab Emirates.",
+      "kind": "landmark",
+      "latitude": 25.2175,
+      "longitude": 55.28333
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q1049027",
+      "name": "Jumeirah Emirates Towers Hotel",
+      "description": "56-storey hotel in the city of Dubai, United Arab Emirates",
+      "kind": "landmark",
+      "latitude": 25.2175,
+      "longitude": 55.28194
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q1470076",
+      "name": "HHHR Tower",
+      "description": "skyscaper in Dubai",
+      "kind": "landmark",
+      "latitude": 25.22111,
+      "longitude": 55.28083
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q1808295",
+      "name": "Al Yaqoub Tower",
+      "description": "skyscraper in the United Arab Emirates",
+      "kind": "landmark",
+      "latitude": 25.21633,
+      "longitude": 55.27981
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q22948398",
+      "name": "Museum of the Future",
+      "description": "exhibition space in the UAE",
+      "kind": "museum",
+      "latitude": 25.21912,
+      "longitude": 55.2821
+    },
+    {
+      "destination": "dubai",
+      "qid": "Q24192494",
+      "name": "Dubai Creek Tower",
+      "description": "obeservation tower under construction in Dubai",
+      "kind": "historic",
+      "latitude": 25.19762,
+      "longitude": 55.35519
+    },
+    {
+      "destination": "petra",
+      "qid": "Q1259626",
+      "name": "Al Khazneh",
+      "description": "The Treasury",
+      "kind": "historic",
+      "latitude": 30.32206,
+      "longitude": 35.45145
+    },
+    {
+      "destination": "petra",
+      "qid": "Q1362749",
+      "name": "Montréal Castle",
+      "description": "crusader castle in Shoubak, Jordan",
+      "kind": "historic",
+      "latitude": 30.53139,
+      "longitude": 35.56083
+    },
+    {
+      "destination": "petra",
+      "qid": "Q4165296",
+      "name": "Tomb of Aaron",
+      "description": "supposed burial place of Aaron, the brother of Moses",
+      "kind": "historic",
+      "latitude": 30.31889,
+      "longitude": 35.40734
+    },
+    {
+      "destination": "petra",
+      "qid": "Q2915115",
+      "name": "Mount Hor",
+      "description": "mountain mentioned in the Bible",
+      "kind": "nature",
+      "latitude": 30.31678,
+      "longitude": 35.40654
+    },
+    {
+      "destination": "petra",
+      "qid": "Q2677032",
+      "name": "Beidha",
+      "description": "archaeological site in Jordan",
+      "kind": "historic",
+      "latitude": 30.37078,
+      "longitude": 35.44776
+    },
+    {
+      "destination": "petra",
+      "qid": "Q15785757",
+      "name": "Basta",
+      "description": "Prehistoric archaeological site in Jordan",
+      "kind": "historic",
+      "latitude": 30.23333,
+      "longitude": 35.53333
+    },
+    {
+      "destination": "petra",
+      "qid": "Q2284751",
+      "name": "Little Petra",
+      "description": "archaeological site in Jordan",
+      "kind": "historic",
+      "latitude": 30.37528,
+      "longitude": 35.45139
+    },
+    {
+      "destination": "petra",
+      "qid": "Q16849904",
+      "name": "Jebel al-Madhbah",
+      "description": "mountain in Jordan",
+      "kind": "nature",
+      "latitude": 30.32194,
+      "longitude": 35.4475
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q1137533",
+      "name": "Koutoubia Mosque",
+      "description": "mosque in Marrakesh, Morocco",
+      "kind": "worship",
+      "latitude": 31.62412,
+      "longitude": -7.99354
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q258348",
+      "name": "Jemaa el-Fnaa",
+      "description": "urban square and market in Marrakech and Moroccan cultural heritage site",
+      "kind": "landmark",
+      "latitude": 31.62597,
+      "longitude": -7.9891
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q1395431",
+      "name": "Majorelle Garden",
+      "description": "art museum garden in Marrakesh, Morocco",
+      "kind": "nature",
+      "latitude": 31.6415,
+      "longitude": -8.0029
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q1920259",
+      "name": "Menara gardens",
+      "description": "Moroccan cultural heritage site",
+      "kind": "nature",
+      "latitude": 31.6167,
+      "longitude": -8.02424
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q4837210",
+      "name": "Bab Agnaou",
+      "description": "city gate of Marrakesh, Morocco",
+      "kind": "historic",
+      "latitude": 31.61761,
+      "longitude": -7.99067
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q2465115",
+      "name": "Bahia Palace",
+      "description": "palace and museum in Marrakesh, Morocco",
+      "kind": "museum",
+      "latitude": 31.62159,
+      "longitude": -7.98223
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q3412514",
+      "name": "Almoravid Koubba",
+      "description": "old water fountain in Marrakesh",
+      "kind": "historic",
+      "latitude": 31.6315,
+      "longitude": -7.9872
+    },
+    {
+      "destination": "marrakesh",
+      "qid": "Q2152745",
+      "name": "Saadian Tombs",
+      "description": "Moroccan cultural heritage site",
+      "kind": "historic",
+      "latitude": 31.61722,
+      "longitude": -7.98861
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q37200",
+      "name": "Great Pyramid of Giza",
+      "description": "oldest and largest of the three pyramids in the Giza Necropolis; one of the seven ancient wonders of the world",
+      "kind": "historic",
+      "latitude": 29.97915,
+      "longitude": 31.13422
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q130958",
+      "name": "The Great Sphinx",
+      "description": "ancient Egyptian monumental sculpture",
+      "kind": "historic",
+      "latitude": 29.97527,
+      "longitude": 31.13768
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q191687",
+      "name": "Heliopolis",
+      "description": "city of ancient Egypt",
+      "kind": "worship",
+      "latitude": 30.12953,
+      "longitude": 31.28889
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q208358",
+      "name": "Pyramid of Khafre",
+      "description": "smooth-sided pyramid in Giza, Egypt",
+      "kind": "historic",
+      "latitude": 29.976,
+      "longitude": 31.13097
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q12061",
+      "name": "Tahrir Square",
+      "description": "public town square in Downtown Cairo, Egypt",
+      "kind": "landmark",
+      "latitude": 30.04444,
+      "longitude": 31.23583
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q915413",
+      "name": "Mosque of Ibn Tulun",
+      "description": "mosque in Cairo, Egypt",
+      "kind": "worship",
+      "latitude": 30.02875,
+      "longitude": 31.24953
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q238623",
+      "name": "Pyramid of Menkaure",
+      "description": "smallest of the three main Pyramids of Giza, Egypt",
+      "kind": "historic",
+      "latitude": 29.9725,
+      "longitude": 31.12833
+    },
+    {
+      "destination": "cairo",
+      "qid": "Q839456",
+      "name": "El-Fustat",
+      "description": "first capital of Islamic Egypt, in Old Cairo",
+      "kind": "historic",
+      "latitude": 30.005,
+      "longitude": 31.2375
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q213360",
+      "name": "Table Mountain",
+      "description": "mountain in Cape Town, South Africa",
+      "kind": "nature",
+      "latitude": -33.96216,
+      "longitude": 18.41352
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q1718867",
+      "name": "Lion's Head",
+      "description": "mountain in South Africa",
+      "kind": "nature",
+      "latitude": -33.93472,
+      "longitude": 18.38917
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q289277",
+      "name": "Kirstenbosch National Botanical Garden",
+      "description": "botanical garden",
+      "kind": "nature",
+      "latitude": -33.9875,
+      "longitude": 18.4325
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q2094786",
+      "name": "Signal Hill",
+      "description": "mountain in Cape Town",
+      "kind": "nature",
+      "latitude": -33.91778,
+      "longitude": 18.40278
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q1419469",
+      "name": "South African National Gallery",
+      "description": "art museum spread over several locations",
+      "kind": "museum",
+      "latitude": -33.92898,
+      "longitude": 18.41717
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q28003638",
+      "name": "Zeitz Museum of Contemporary Art Africa",
+      "description": "museum of contemporary art in South Africa",
+      "kind": "museum",
+      "latitude": -33.90833,
+      "longitude": 18.42278
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q917040",
+      "name": "Devil's Peak",
+      "description": "mountain",
+      "kind": "nature",
+      "latitude": -33.95475,
+      "longitude": 18.43926
+    },
+    {
+      "destination": "cape-town",
+      "qid": "Q7128085",
+      "name": "Palm Tree Mosque",
+      "description": "mosque in South Africa",
+      "kind": "worship",
+      "latitude": -33.92477,
+      "longitude": 18.41679
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q2549607",
+      "name": "Jozani Chwaka Bay National Park",
+      "description": "national park in Tanzania, East Africa",
+      "kind": "nature",
+      "latitude": -6.233,
+      "longitude": 39.404
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q1137520",
+      "name": "Kizimkazi Mosque",
+      "description": "mosque in Kusini, Unguja South, Tanzania",
+      "kind": "worship",
+      "latitude": -6.43333,
+      "longitude": 39.46667
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q2568900",
+      "name": "House of Wonders",
+      "description": "landmark building in Stone Town, Zanzibar",
+      "kind": "landmark",
+      "latitude": -6.1609,
+      "longitude": 39.1896
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q16964197",
+      "name": "Malindi Mosque",
+      "description": "mosque in Zanzibar, Tanzania",
+      "kind": "worship",
+      "latitude": -6.15938,
+      "longitude": 39.19194
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q1960500",
+      "name": "Palace Museum",
+      "description": "museum in Zanzibar",
+      "kind": "museum",
+      "latitude": -6.1599,
+      "longitude": 39.1905
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q3748659",
+      "name": "Old Fort of Zanzibar",
+      "description": "building in Tanzania",
+      "kind": "historic",
+      "latitude": -6.16139,
+      "longitude": 39.1892
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q7821129",
+      "name": "Tongoni Ruins",
+      "description": "ruins in Tongoni, Tanzania",
+      "kind": "historic",
+      "latitude": -6.3833,
+      "longitude": 39.55
+    },
+    {
+      "destination": "zanzibar",
+      "qid": "Q3077682",
+      "name": "Forodhani Gardens",
+      "description": "Garden on Zanzibar",
+      "kind": "nature",
+      "latitude": -6.16056,
+      "longitude": 39.18861
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q9202",
+      "name": "Statue of Liberty",
+      "description": "monument in New York",
+      "kind": "landmark",
+      "latitude": 40.68921,
+      "longitude": -74.04443
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q9188",
+      "name": "Empire State Building",
+      "description": "skyscraper located in Midtown Manhattan, New York City, USA",
+      "kind": "landmark",
+      "latitude": 40.74833,
+      "longitude": -73.98556
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q11274",
+      "name": "Chrysler Building",
+      "description": "building in New York City",
+      "kind": "landmark",
+      "latitude": 40.75143,
+      "longitude": -73.97572
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q11245",
+      "name": "One World Trade Center",
+      "description": "main building of the rebuilt World Trade Center complex in Lower Manhattan, New York City",
+      "kind": "landmark",
+      "latitude": 40.713,
+      "longitude": -74.0135
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q11259",
+      "name": "Times Square",
+      "description": "neighborhood and square in Manhattan, New York City, United States",
+      "kind": "landmark",
+      "latitude": 40.7575,
+      "longitude": -73.98583
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q188740",
+      "name": "Museum of Modern Art",
+      "description": "art museum in Manhattan in New York City, New York, United States",
+      "kind": "museum",
+      "latitude": 40.76144,
+      "longitude": -73.97761
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q632682",
+      "name": "Brooklyn Museum",
+      "description": "art museum in Brooklyn, New York",
+      "kind": "museum",
+      "latitude": 40.67121,
+      "longitude": -73.96363
+    },
+    {
+      "destination": "new-york",
+      "qid": "Q868772",
+      "name": "Trump Tower",
+      "description": "skyscraper in Manhattan, New York",
+      "kind": "landmark",
+      "latitude": 40.7625,
+      "longitude": -73.97417
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q524249",
+      "name": "National Museum of Anthropology",
+      "description": "national museum of Mexico",
+      "kind": "museum",
+      "latitude": 19.42611,
+      "longitude": -99.18611
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q1517884",
+      "name": "National Palace",
+      "description": "Seat of the Executive branch of the Mexican Federal Government in Mexico City",
+      "kind": "museum",
+      "latitude": 19.4325,
+      "longitude": -99.13139
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q2663377",
+      "name": "Frida Kahlo Museum",
+      "description": "historic house museum and art museum dedicated to the life and work of Mexican artist Frida Kahlo",
+      "kind": "museum",
+      "latitude": 19.35514,
+      "longitude": -99.16252
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q774021",
+      "name": "Templo Mayor",
+      "description": "main Temple of Tenochtitlan",
+      "kind": "worship",
+      "latitude": 19.435,
+      "longitude": -99.13139
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q1046414",
+      "name": "Luis Barragán House and Studio",
+      "description": "Mexico City cultural institution",
+      "kind": "museum",
+      "latitude": 19.41111,
+      "longitude": -99.1925
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q1072510",
+      "name": "Chapultepec Castle",
+      "description": "palace in Mexico",
+      "kind": "historic",
+      "latitude": 19.42056,
+      "longitude": -99.18167
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q305419",
+      "name": "Basilica of Our Lady of Guadalupe",
+      "description": "basilica in Mexico City",
+      "kind": "worship",
+      "latitude": 19.48444,
+      "longitude": -99.11722
+    },
+    {
+      "destination": "mexico-city",
+      "qid": "Q928541",
+      "name": "Angel of Independence",
+      "description": "monument in Mexico City",
+      "kind": "historic",
+      "latitude": 19.42694,
+      "longitude": -99.1675
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q464899",
+      "name": "Monte Albán",
+      "description": "pre-Columbian archaeological site in Mexico",
+      "kind": "historic",
+      "latitude": 17.04389,
+      "longitude": -96.76778
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q2942237",
+      "name": "Cathedral of Our Lady of the Assumption, Oaxaca",
+      "description": "Catholic Cathedral in Oaxaca, Mexico",
+      "kind": "worship",
+      "latitude": 17.06152,
+      "longitude": -96.72509
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q2528964",
+      "name": "Valley of Oaxaca",
+      "description": "valley in Mexico",
+      "kind": "nature",
+      "latitude": 17.045,
+      "longitude": -96.7669
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q2779092",
+      "name": "Church of Santo Domingo de Guzmán",
+      "description": "church building in Oaxaca de Juárez, Mexico",
+      "kind": "worship",
+      "latitude": 17.06556,
+      "longitude": -96.72306
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q2535980",
+      "name": "San José Mogote",
+      "description": "pre-Columbian archaeological site of the Zapotec",
+      "kind": "historic",
+      "latitude": 17.1675,
+      "longitude": -96.80333
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q4867365",
+      "name": "Basilica of Our Lady of Solitude",
+      "description": "church building in Oaxaca de Juárez, Mexico",
+      "kind": "worship",
+      "latitude": 17.06361,
+      "longitude": -96.73028
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q1103348",
+      "name": "Zaachila",
+      "description": "human settlement in Mexico",
+      "kind": "historic",
+      "latitude": 16.95267,
+      "longitude": -96.74883
+    },
+    {
+      "destination": "oaxaca",
+      "qid": "Q1539251",
+      "name": "Jardín Etnobotánico de Oaxaca",
+      "description": "botanical garden in Oaxaca City, Mexico",
+      "kind": "nature",
+      "latitude": 17.06656,
+      "longitude": -96.72252
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q828336",
+      "name": "Saqsaywaman",
+      "description": "archaeological site",
+      "kind": "historic",
+      "latitude": -13.50778,
+      "longitude": -71.98222
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q817594",
+      "name": "Coricancha",
+      "description": "sun temple",
+      "kind": "historic",
+      "latitude": -13.52011,
+      "longitude": -71.97572
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q1360456",
+      "name": "Tambomachay",
+      "description": "Archaeological site in Peru",
+      "kind": "historic",
+      "latitude": -13.48083,
+      "longitude": -71.96472
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q2390374",
+      "name": "Puka Pukara",
+      "description": "cultural heritage site in Peru",
+      "kind": "historic",
+      "latitude": -13.48336,
+      "longitude": -71.96181
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q2351926",
+      "name": "Q'inqu",
+      "description": "archeological site",
+      "kind": "historic",
+      "latitude": -13.51056,
+      "longitude": -71.97167
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q1798947",
+      "name": "Basilica of La Merced, Cusco",
+      "description": "cultural heritage site in Peru",
+      "kind": "worship",
+      "latitude": -13.51843,
+      "longitude": -71.97898
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q600475",
+      "name": "Muyuq Marka",
+      "description": "archaeological site in Peru",
+      "kind": "historic",
+      "latitude": -13.50903,
+      "longitude": -71.98286
+    },
+    {
+      "destination": "cusco",
+      "qid": "Q16165664",
+      "name": "Pukamuqu",
+      "description": "mountain in Peru",
+      "kind": "nature",
+      "latitude": -13.5098,
+      "longitude": -71.978
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q571763",
+      "name": "Barolo Palace",
+      "description": "tower block in Buenos Aires",
+      "kind": "landmark",
+      "latitude": -34.60956,
+      "longitude": -58.38586
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q1126357",
+      "name": "Plaza de Mayo",
+      "description": "square in Buenos Aires, Argentina",
+      "kind": "landmark",
+      "latitude": -34.60833,
+      "longitude": -58.37194
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q1848918",
+      "name": "National Museum of Fine Arts, Argentina",
+      "description": "national art museum in Buenos Aires, Argentina",
+      "kind": "museum",
+      "latitude": -34.58399,
+      "longitude": -58.39297
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q831148",
+      "name": "Buenos Aires Botanical Garden",
+      "description": "botanical garden in Buenos Aires, Argentina",
+      "kind": "nature",
+      "latitude": -34.58247,
+      "longitude": -58.4186
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q1674179",
+      "name": "King Fahd Islamic Cultural Center",
+      "description": "Islamic cultural center in Argentina",
+      "kind": "worship",
+      "latitude": -34.57333,
+      "longitude": -58.42528
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q1024829",
+      "name": "Cabildo of Buenos Aires",
+      "description": "historical building in Buenos Aires, government house during colonial times",
+      "kind": "museum",
+      "latitude": -34.60886,
+      "longitude": -58.37376
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q1136338",
+      "name": "National Museum of Decorative Arts",
+      "description": "museum in Buenos Aires, Argentina",
+      "kind": "museum",
+      "latitude": -34.582,
+      "longitude": -58.4015
+    },
+    {
+      "destination": "buenos-aires",
+      "qid": "Q57785",
+      "name": "National Historical Museum",
+      "description": "museum in Buenos Aires, Argentina",
+      "kind": "museum",
+      "latitude": -34.62694,
+      "longitude": -58.37056
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q79961",
+      "name": "Christ the Redeemer",
+      "description": "colossal statue of Jesus in Rio de Janeiro, Brazil",
+      "kind": "historic",
+      "latitude": -22.95192,
+      "longitude": -43.21046
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q202730",
+      "name": "Copacabana",
+      "description": "neighborhood of Rio de Janeiro",
+      "kind": "nature",
+      "latitude": -22.96703,
+      "longitude": -43.1807
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q210722",
+      "name": "Sugarloaf Mountain",
+      "description": "peak situated in Rio de Janeiro, Brazil",
+      "kind": "nature",
+      "latitude": -22.94944,
+      "longitude": -43.15667
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q468540",
+      "name": "Ipanema District",
+      "description": "neighborhood of Rio de Janeiro",
+      "kind": "nature",
+      "latitude": -22.98382,
+      "longitude": -43.20453
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q506938",
+      "name": "Corcovado",
+      "description": "mountain in Rio de Janeiro, Brazil, known for the Christ Statue",
+      "kind": "nature",
+      "latitude": -22.9525,
+      "longitude": -43.21167
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q1974494",
+      "name": "Tijuca National Park",
+      "description": "Brazilian national park",
+      "kind": "nature",
+      "latitude": -22.95944,
+      "longitude": -43.27778
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q20048515",
+      "name": "Valongo Wharf",
+      "description": "former wharf in Rio de Janeiro",
+      "kind": "historic",
+      "latitude": -22.89711,
+      "longitude": -43.18739
+    },
+    {
+      "destination": "rio-de-janeiro",
+      "qid": "Q2411716",
+      "name": "Rio de Janeiro Cathedral",
+      "description": "cathedral in Rio de Janeiro, Brazil",
+      "kind": "worship",
+      "latitude": -22.91092,
+      "longitude": -43.18071
+    },
+    {
+      "destination": "banff",
+      "qid": "Q41858",
+      "name": "Banff National Park",
+      "description": "national park in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.16667,
+      "longitude": -115.55
+    },
+    {
+      "destination": "banff",
+      "qid": "Q842987",
+      "name": "Sulphur Mountain",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.12361,
+      "longitude": -115.55556
+    },
+    {
+      "destination": "banff",
+      "qid": "Q37289",
+      "name": "Bow Falls",
+      "description": "waterfall in Banff National Park, Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.16797,
+      "longitude": -115.56149
+    },
+    {
+      "destination": "banff",
+      "qid": "Q3322071",
+      "name": "Mount Rundle",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.14778,
+      "longitude": -115.49444
+    },
+    {
+      "destination": "banff",
+      "qid": "Q2940838",
+      "name": "Cascade Mountain",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.2283,
+      "longitude": -115.563
+    },
+    {
+      "destination": "banff",
+      "qid": "Q3321713",
+      "name": "Mount Brewster",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.24528,
+      "longitude": -115.65556
+    },
+    {
+      "destination": "banff",
+      "qid": "Q6920264",
+      "name": "Mount Cory",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.20083,
+      "longitude": -115.68972
+    },
+    {
+      "destination": "banff",
+      "qid": "Q6920559",
+      "name": "Mount Edith",
+      "description": "mountain in Alberta, Canada",
+      "kind": "nature",
+      "latitude": 51.2011,
+      "longitude": -115.663
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q1126258",
+      "name": "Stanley Park",
+      "description": "park in Vancouver, British Columbia, Canada",
+      "kind": "nature",
+      "latitude": 49.3,
+      "longitude": -123.14
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q930702",
+      "name": "Hotel Vancouver",
+      "description": "hotel located on West Georgia Street at Burrard Street, in the heart of Downtown Vancouver, British Columbia",
+      "kind": "landmark",
+      "latitude": 49.28384,
+      "longitude": -123.12096
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q1785026",
+      "name": "Living Shangri-La",
+      "description": "skyscraper in Downtown Vancouver, British Columbia, Canada",
+      "kind": "landmark",
+      "latitude": 49.28583,
+      "longitude": -123.12361
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q867340",
+      "name": "Harbour Centre",
+      "description": "Mixed-use skyscraper in Vancouver, British Columbia, Canada",
+      "kind": "landmark",
+      "latitude": 49.28478,
+      "longitude": -123.11206
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q841926",
+      "name": "Grouse Mountain",
+      "description": "mountain in British Columbia, Canada",
+      "kind": "nature",
+      "latitude": 49.38611,
+      "longitude": -123.07639
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q683915",
+      "name": "One Wall Centre",
+      "description": "Skyscraper hotel in Vancouver, British Columbia",
+      "kind": "landmark",
+      "latitude": 49.2805,
+      "longitude": -123.127
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q1954743",
+      "name": "Museum of Anthropology at UBC",
+      "description": "museum of Anthropology in Vancouver, British Columbia, Canada",
+      "kind": "museum",
+      "latitude": 49.26917,
+      "longitude": -123.25972
+    },
+    {
+      "destination": "vancouver",
+      "qid": "Q1514655",
+      "name": "Cathedral of Our Lady of the Rosary, Vancouver",
+      "description": "Catholic cathedral in Vancouver, British Columbia, Canada",
+      "kind": "worship",
+      "latitude": 49.28194,
+      "longitude": -123.11472
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q45178",
+      "name": "Sydney Opera House",
+      "description": "multi-venue performing arts centre in Sydney, New South Wales, Australia",
+      "kind": "landmark",
+      "latitude": -33.85706,
+      "longitude": 151.2149
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q769416",
+      "name": "Australian Museum",
+      "description": "museum in Sydney, Australia",
+      "kind": "museum",
+      "latitude": -33.8743,
+      "longitude": 151.213
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q1064813",
+      "name": "Taronga Zoo",
+      "description": "zoo in Australia",
+      "kind": "nature",
+      "latitude": -33.84333,
+      "longitude": 151.24111
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q705551",
+      "name": "Art Gallery of New South Wales",
+      "description": "public art gallery and museum in Sydney, Australia",
+      "kind": "museum",
+      "latitude": -33.86861,
+      "longitude": 151.21722
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q690242",
+      "name": "Museum of Contemporary Art Australia",
+      "description": "art museum in Sydney, Australia",
+      "kind": "museum",
+      "latitude": -33.86,
+      "longitude": 151.20889
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q54489",
+      "name": "Royal Botanic Gardens, Sydney",
+      "description": "botanic gardens in Sydney, New South Wales, Australia",
+      "kind": "nature",
+      "latitude": -33.86222,
+      "longitude": 151.2175
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q971514",
+      "name": "St Mary’s Cathedral",
+      "description": "cathedral in Sydney, New South Wales, Australia",
+      "kind": "worship",
+      "latitude": -33.87111,
+      "longitude": 151.21333
+    },
+    {
+      "destination": "sydney",
+      "qid": "Q1144894",
+      "name": "Hyde Park",
+      "description": "park in Sydney, New South Wales, Australia",
+      "kind": "nature",
+      "latitude": -33.87333,
+      "longitude": 151.21139
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q829338",
+      "name": "Carlton Gardens",
+      "description": "garden in Melbourne, Victoria, Australia",
+      "kind": "nature",
+      "latitude": -37.8061,
+      "longitude": 144.97
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q1464509",
+      "name": "National Gallery of Victoria",
+      "description": "art museum in Melbourne, Australia",
+      "kind": "museum",
+      "latitude": -37.8225,
+      "longitude": 144.96889
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q1353869",
+      "name": "Melbourne Museum",
+      "description": "museum in Victoria, Australia",
+      "kind": "museum",
+      "latitude": -37.80334,
+      "longitude": 144.97144
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q578027",
+      "name": "Melbourne Zoo",
+      "description": "zoo in Melbourne, Victoria, Australia",
+      "kind": "nature",
+      "latitude": -37.78476,
+      "longitude": 144.9521
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q172402",
+      "name": "120 Collins Street",
+      "description": "Skyscraper in Melbourne, Australia",
+      "kind": "landmark",
+      "latitude": -37.81383,
+      "longitude": 144.9695
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q1138772",
+      "name": "Rialto Towers",
+      "description": "office towers in Melbourne, Australia",
+      "kind": "landmark",
+      "latitude": -37.81889,
+      "longitude": 144.95833
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q165506",
+      "name": "101 Collins Street",
+      "description": "Skyscraper in Melbourne, Australia",
+      "kind": "landmark",
+      "latitude": -37.815,
+      "longitude": 144.97078
+    },
+    {
+      "destination": "melbourne",
+      "qid": "Q923304",
+      "name": "Federation Square",
+      "description": "public square in Melbourne, Victoria, Australia",
+      "kind": "landmark",
+      "latitude": -37.8178,
+      "longitude": 144.96871
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q127469",
+      "name": "Lake Wakatipu",
+      "description": "lake in Otago Region, New Zealand",
+      "kind": "nature",
+      "latitude": -45.085,
+      "longitude": 168.561
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q5056265",
+      "name": "Cecil Peak",
+      "description": "mountain in New Zealand",
+      "kind": "nature",
+      "latitude": -45.1088,
+      "longitude": 168.628
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q2997639",
+      "name": "Coronet Peak",
+      "description": "mountain in New Zealand",
+      "kind": "nature",
+      "latitude": -44.9269,
+      "longitude": 168.73605
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q12869786",
+      "name": "Walter Peak",
+      "description": "Mountain in New Zealand",
+      "kind": "nature",
+      "latitude": -45.1286,
+      "longitude": 168.56
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q4886070",
+      "name": "Te-taumata-o-Hakitekura",
+      "description": "mountain near Queenstown, New Zealand",
+      "kind": "nature",
+      "latitude": -45.0072,
+      "longitude": 168.616
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q7271102",
+      "name": "Queenstown Hill",
+      "description": "mountain in New Zealand",
+      "kind": "nature",
+      "latitude": -45.0083,
+      "longitude": 168.693
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q17052148",
+      "name": "Moke Lake",
+      "description": "lake in Otago Region, New Zealand",
+      "kind": "nature",
+      "latitude": -45,
+      "longitude": 168.56667
+    },
+    {
+      "destination": "queenstown",
+      "qid": "Q1800948",
+      "name": "Lake Hayes",
+      "description": "lake in New Zealand",
+      "kind": "nature",
+      "latitude": -44.98333,
+      "longitude": 168.8
+    }
+  ]
+}

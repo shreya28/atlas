@@ -31,6 +31,9 @@ public sealed class ModelRecord
 
     public ModelStatus Status { get; set; }
 
+    /// <summary>Order within one provider: lower is tried first.</summary>
+    public int Priority { get; set; } = 100;
+
     public DateOnly? LastVerified { get; set; }
 
     public string? Notes { get; set; }
@@ -49,6 +52,7 @@ public sealed class ModelRecord
         RequestsPerDay = seed.RequestsPerDay;
         TokensPerMinute = seed.TokensPerMinute;
         Status = seed.Status;
+        Priority = seed.Priority;
         LastVerified = seed.LastVerified;
         Notes = seed.Notes;
         UpdatedAt = now;
@@ -58,5 +62,5 @@ public sealed class ModelRecord
         ContextWindow == seed.ContextWindow && StructuredOutput == seed.StructuredOutput && FunctionCalling == seed.FunctionCalling
         && Vision == seed.Vision && EmbeddingDimension == seed.EmbeddingDimension && FreeTierEligible == seed.FreeTierEligible
         && RequestsPerMinute == seed.RequestsPerMinute && RequestsPerDay == seed.RequestsPerDay && TokensPerMinute == seed.TokensPerMinute
-        && Status == seed.Status && LastVerified == seed.LastVerified && Notes == seed.Notes;
+        && Status == seed.Status && Priority == seed.Priority && LastVerified == seed.LastVerified && Notes == seed.Notes;
 }

@@ -11,8 +11,65 @@ _Last updated: 2026-12-22_
 | M4 Maps & places | ✅ Complete | Technical and feature audits under "M4 verification log" |
 | M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
 | AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
-| AI-M2 Gemini adapter | ⏭ Next (needs a Gemini key, added by the product owner as a user secret) | – |
+| AI-M2 Gemini adapter | 🟡 Built and tested; the live check is waiting for a working key | "AI-M2 verification log" |
 | M6 – M14, AI-M3 – AI-M9 | ⏳ Not started | – |
+
+## AI-M2 verification log (2026-12-22, run on the development machine)
+
+**Status: built and tested against recorded responses; the live check is waiting for a working key.** The saved AI Studio key is refused by Google (`401 UNAUTHENTICATED`, reason `ACCESS_TOKEN_TYPE_UNSUPPORTED`), whether it is sent as a header, as a query parameter or as a Bearer token. The adapter classifies this as `Auth`, as designed. Once the product owner fixes the key in AI Studio, run the live test (below) and record the result here.
+
+### What was built
+
+- `Providers/Gemini`: an `IChatClient` over REST `POST v1beta/models/{model}:generateContent`, registered as the `Gemini` provider. The key is sent in the `x-goog-api-key` header and read on every call, so a new key needs no restart. The system prompt goes in `systemInstruction`, and roles map to `user` / `model`. Structured output uses `responseMimeType: application/json` plus `responseJsonSchema`, with `$schema` removed. Temperature is sent only when asked for. Thought parts are skipped, and thinking tokens count as output.
+- Two Gemini models in `ai.json`, seeded into `ai.model_registry`: `gemini-3.8-flash` (priority 10) and `gemini-3.5-flash-lite` (priority 20). Both are free tier, with 1,048,576 input tokens, native JSON schema and function calling, according to Google's model pages checked on 2026-12-22. Google does not publish their free-tier limits, so the limit columns stay empty.
+- A `priority` column on `ai.model_registry` (migration `AiModelPriority`), so a provider's models are tried in the order chosen rather than alphabetically.
+
+### Decisions (taken here, recorded for review)
+
+1. **Own REST client, not the Google.GenAI SDK (2.7.0).** Errors must map exactly onto the gateway's taxonomy, and canned HTTP responses make that testable. The adapter is about 300 lines with no new dependency.
+2. **generateContent, not the Interactions API.** Google now recommends the Interactions API and calls generateContent "legacy", but says it "remains fully supported" and gives no end date. Interactions support in the .NET SDK is still a preview. Switching later stays inside the adapter.
+3. **No automatic HTTP retries.** The app-wide HTTP defaults retry 429 and 5xx responses. That would resend AI requests and spend free quota behind the gateway's back, so the adapter owns its HTTP client. Retries arrive with the gateway's resilience work in AI-M6.
+4. **No Gemini embeddings.** Embeddings run on the local model (AI-M4): private text stays local, and vectors from different models cannot be mixed.
+5. **Error mapping** (Google's error table, aistudio.google.com/docs/api-errors):
+
+   | Google's error | Category |
+   |---|---|
+   | 400 with `API_KEY_INVALID`; 400 `FAILED_PRECONDITION` (free tier not offered in the region); 401; 403 | `Auth` |
+   | 402 (prepaid credit used up) | `QuotaExhausted` |
+   | 429 whose quota id or message says per-day | `QuotaExhausted` |
+   | Any other 429, carrying Google's `RetryInfo` delay | `RateLimited` |
+   | 404 model not found | `Transient`, so another provider may answer |
+   | 5xx; network failure | `Transient` |
+   | Other 400 | `InvalidRequest` |
+   | `promptFeedback.blockReason`; safety finish reasons | `ContentFiltered` |
+   | Empty answer; `MALFORMED_RESPONSE`; non-JSON body | `MalformedOutput` |
+
+   Google's own message text is never passed on, because it can quote the request.
+6. **The integration tests never call Google.** The test factory switches cloud providers off, even when a developer's user secrets hold a key. The live test is opt-in (`ATLAS_LIVE_AI=1`) and sends only a made-up public question.
+
+### Needs the product owner's decision: Google's free-tier terms
+
+From Google's Gemini API additional terms (aistudio.google.com/docs/terms, read 2026-12-22):
+
+- On the free tier, Google may use prompts and responses to improve its products, and human reviewers may read them. Atlas already sends cloud models only public data, or data the person agreed to after the AI notice, and never private documents.
+- Apps on the free tier must not be aimed at, or likely to be used by, people under 18.
+- Apps serving users in the EEA, the UK or Switzerland must use the paid tier.
+
+[CONFIRM: Atlas's minimum user age and launch regions. If under-18s or EEA/UK/Swiss users are expected, Gemini must run on the paid tier for them, or stay off.] Until this is decided, the Gemini key stays a development key.
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **303 passed, 2 skipped** (the opt-in live tests), run twice in a row |
+| Adapter | `GeminiAdapterTests` (34) | Endpoint, header-only key, request shape, schema clean-up, JSON mode; thought parts skipped; usage; five safety finish reasons; blocked prompt; three malformed shapes; the 14-case error matrix; Retry-After from `RetryInfo`; network failure; no key means nothing is sent; key rotation without restart; no embeddings; and, through the gateway, a Gemini 429 falling back to the next provider |
+| Tests can fail | Mutation check | Mapping 401/403 to `Transient` failed 2 adapter tests; restored |
+| Shipped models | `AiConfigurationTests` | Only free-tier models, each with a check date and source note, in priority order |
+| Live check | `ATLAS_LIVE_AI=1 dotnet test --filter-class "*GeminiLiveTests"` | **Not passed.** Both models answered `401 UNAUTHENTICATED`, because the key is refused (see Status above) |
+| EF model drift | `has-pending-model-changes`, all five contexts | No pending changes |
+| Migrations | `Atlas.MigrationService` on the local database, run twice | Adds `priority`; seeds the 2 Gemini models; the second run changes nothing |
+| Secrets | Grep of the change for key patterns; staged-file check; adapter has no logging; no key in any URL | Clean |
 
 ## AI-M1 verification log (2026-12-22, run on the development machine)
 

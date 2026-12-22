@@ -95,6 +95,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("ConnectionStrings:blobs", _azurite.GetConnectionString());
         builder.UseSetting("ConnectionStrings:mailpit", $"Endpoint=smtp://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(1025)}");
         builder.UseSetting("App:PublicUrl", "http://localhost:5173");
+        // Tests never call a real AI provider, even when a developer's user secrets hold a key.
+        builder.UseSetting("Ai:Providers:Gemini:Enabled", "false");
+        builder.UseSetting("Ai:Providers:Gemini:ApiKey", "");
+        builder.UseSetting("Ai:Providers:OpenRouter:Enabled", "false");
+        builder.UseSetting("Ai:Providers:OpenRouter:ApiKey", "");
         // High enough that the suite never trips it; one test lowers it to prove the limit works.
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "10000");
         builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");

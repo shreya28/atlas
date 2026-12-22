@@ -61,6 +61,10 @@ namespace Atlas.AI.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("notes");
 
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
+
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasMaxLength(40)

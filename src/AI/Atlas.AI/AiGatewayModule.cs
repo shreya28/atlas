@@ -26,6 +26,14 @@ public static class AiGatewayModule
         services.AddSingleton<IModelRegistry, DatabaseModelRegistry>();
         services.AddScoped<ModelRegistrySeeder>();
         services.AddAiGatewayCore();
+        services.AddAiProviders();
+        return services;
+    }
+
+    /// <summary>The provider adapters. A provider without a key is skipped by the router, so registering it is always safe.</summary>
+    public static IServiceCollection AddAiProviders(this IServiceCollection services)
+    {
+        services.AddSingleton<IAiProvider, Atlas.AI.Providers.Gemini.GeminiProvider>();
         return services;
     }
 

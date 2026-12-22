@@ -89,6 +89,7 @@ public sealed class AiRouter(IOptionsMonitor<AiOptions> options, IModelRegistry 
                 .Where(m => !provider.FreeModelsOnly || m.FreeTierEligible)
                 .Where(m => Meets(m, requirement))
                 .OrderBy(m => m.Status == ModelStatus.Active ? 0 : 1)
+                .ThenBy(m => m.Priority)
                 .ThenBy(m => m.ModelId, StringComparer.Ordinal)
                 .ToList();
             if (suitable.Count == 0)

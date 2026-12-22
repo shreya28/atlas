@@ -76,6 +76,8 @@ Keys are never written in any file in the repository. Locally, the person who ow
 
 **Grok guard:** the router (AI-M1) skips any `RequiresBudget` provider unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). When the Grok adapter is built, it will track spend against the budget and disable itself at 100 %.
 
+**Gemini (AI-M2, as built):** REST `generateContent` on `v1beta`, with the key in the `x-goog-api-key` header. Its own HTTP client, without the app-wide retry handler. Structured output uses `responseJsonSchema`. No embeddings. The full error mapping and the reasons for these choices are in docs/IMPLEMENTATION_STATUS.md, "AI-M2 verification log".
+
 ## 3. Model capability registry (AI-M1)
 
 A table plus a config seed (`ai.model_registry`) with: provider, model id, context window, structured output (native JSON schema / JSON mode / none), function calling, vision, embeddings (with dimension), free-tier eligible, known limits (RPM/RPD/TPM), status (`Active | Degraded | Disabled | Deprecated`), last verified date.

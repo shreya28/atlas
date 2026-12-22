@@ -14,7 +14,20 @@
       "classify.report": [ "Gemini", "OpenRouter", "Ollama" ],
       "embed": [ "Ollama" ]
     },
-    "Models": [],
+    "Models": [
+      {
+        "Provider": "Gemini", "ModelId": "gemini-3.8-flash", "Priority": 10,
+        "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
+        "Notes": "From aistudio.google.com/docs/models/gemini-3.8-flash and the pricing page (free tier). Free-tier limits are not published; see AI Studio's rate-limit page."
+      },
+      {
+        "Provider": "Gemini", "ModelId": "gemini-3.5-flash-lite", "Priority": 20,
+        "ContextWindow": 1048576, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
+        "Notes": "From aistudio.google.com/docs/models/gemini-3.5-flash-lite and the pricing page (free tier). Free-tier limits are not published; see AI Studio's rate-limit page."
+      }
+    ],
     "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }
   }
 }

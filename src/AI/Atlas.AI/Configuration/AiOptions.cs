@@ -99,6 +99,9 @@ public sealed class AiModelSeed
 
     public ModelStatus Status { get; init; } = ModelStatus.Active;
 
+    /// <summary>Order within one provider: lower is tried first.</summary>
+    public int Priority { get; init; } = 100;
+
     public DateOnly? LastVerified { get; init; }
 
     public string? Notes { get; init; }

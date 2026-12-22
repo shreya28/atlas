@@ -77,6 +77,7 @@ From Google's Gemini API additional terms (aistudio.google.com/docs/terms, read 
 | EF model drift | `has-pending-model-changes`, all five contexts | No pending changes |
 | Migrations | `Atlas.MigrationService` on the local database, run twice | Adds `priority`; seeds the 2 Gemini models; the second run changes nothing |
 | Secrets | Grep of the change for key patterns; staged-file check; adapter has no logging; no key in any URL | Clean |
+| CI | GitHub Actions on PR #1 (run 51079715028) and on main after the merge (run 51080905536), commit e85069c | Backend and frontend jobs passed on both runs |
 
 ## AI-M1 verification log (2026-12-22, run on the development machine)
 

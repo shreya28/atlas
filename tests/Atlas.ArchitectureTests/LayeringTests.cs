@@ -15,7 +15,7 @@ public class LayeringTests
     private static readonly Assembly Api = typeof(Program).Assembly;
 
     /// <summary>Every module assembly. Add each new module here when its milestone starts.</summary>
-    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name! };
+    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Trips.TripsModule).Assembly.GetName().Name! };
 
     private static Assembly Load(string name) => Assembly.Load(name);
 
@@ -72,6 +72,15 @@ public class LayeringTests
                 .UseDestinationsPostgres("Host=localhost").Options as Microsoft.EntityFrameworkCore.DbContextOptions<Atlas.Modules.Destinations.Persistence.DestinationsDbContext>
                 ?? throw new InvalidOperationException());
         db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "destinations");
+    }
+
+    [Fact]
+    public void Trips_tables_all_live_in_the_trips_schema()
+    {
+        var builder = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.Modules.Trips.Persistence.TripsDbContext>();
+        Atlas.Modules.Trips.TripsModule.UseTripsPostgres(builder, "Host=localhost");
+        using var db = new Atlas.Modules.Trips.Persistence.TripsDbContext(builder.Options);
+        db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "trips");
     }
 
     [Theory]

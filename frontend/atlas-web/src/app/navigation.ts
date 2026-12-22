@@ -45,7 +45,7 @@ export const navigation: NavGroup[] = [
   {
     label: 'Your world',
     items: [
-      { label: 'My trips', path: '/trips', icon: Luggage, milestone: 'M5', summary: 'Keep every upcoming and past trip, day by day, in one place.' },
+      { label: 'My trips', path: '/trips', icon: Luggage, milestone: null, summary: 'Keep every upcoming and past trip, day by day, in one place.' },
       { label: 'Bucket list', path: '/bucket-list', icon: Bookmark, milestone: null, summary: 'Save the places you want to see one day.' },
       { label: 'Travel journal', path: '/journal', icon: NotebookPen, milestone: 'M9', summary: 'Write about your journeys while they are still fresh.' },
       { label: 'Travel memories', path: '/memories', icon: Images, milestone: 'M9', summary: 'Keep your photos and videos organised by trip and place.' },

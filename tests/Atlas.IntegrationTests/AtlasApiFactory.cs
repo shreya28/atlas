@@ -66,6 +66,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await destinations.Database.MigrateAsync();
         }
 
+        await using (var trips = new Atlas.Modules.Trips.Persistence.TripsDbContext(Options<Atlas.Modules.Trips.Persistence.TripsDbContext>(o => Atlas.Modules.Trips.TripsModule.UseTripsPostgres(o, ConnectionString))))
+        {
+            await trips.Database.MigrateAsync();
+        }
+
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<CatalogueSeeder>().SeedAsync();
     }
@@ -90,6 +95,8 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");
         // Check the session's security stamp on every request so revocation tests are deterministic.
         builder.UseSetting("Auth:SessionRevalidationInterval", "00:00:00");
+        // Tests send due reminders themselves (ReminderDispatcher), so the timer stays off.
+        builder.UseSetting("Trips:ReminderIntervalSeconds", "0");
     }
 
     public override async ValueTask DisposeAsync()

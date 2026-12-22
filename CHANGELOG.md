@@ -5,6 +5,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M5 My trips: create a trip from a name and dates (or from a place page with "Plan a trip here"), with places on a route, upcoming and past lists, and status, time zone and currency. Changing the dates moves every day's plans with them; shortening a trip that would drop planned days is refused with the dates named.
+- M5 day-by-day plans: activities with kind, times, place, estimated cost and booking reference, reordered within a day or moved to another day; day names and notes; an estimated total in the trip's currency. Edits made elsewhere are detected and never silently overwritten.
+- M5 stays and journeys (local wall-clock times, booking references only), shown on the days they happen.
+- M5 private trip documents: PDF, JPEG, PNG or WebP (checked by content), up to 10 MB each and 200 MB per account, stored in private blob storage and downloaded only through the API.
+- M5 packing lists with groups, progress and "untick everything", and email reminders sent once at the time you choose, to a confirmed address.
+- M5 tests: backend integration tests for every route including isolation between accounts, cascades and blob clean-up, export and erase; Vitest for the date and formatting helpers; e2e journeys, error and loading states and axe in both themes on four viewports.
 - M4 interactive map: every catalogue place on a world map (MapLibre over OpenFreeMap / OpenStreetMap), clustered with counts, with saved and visited layers, filters kept in the address bar, a selected-place panel, "What's near" the map centre, and a text list of the places in view. Designed messages when the map cannot load or the browser has no WebGL.
 - M4 sights: 500 notable sights for all 67 places from Wikidata (CC0), shown on each place page closest first with distances and a small map; `GET destinations/{slug}/attractions` and `GET map/near` use PostGIS radius search.
 - M4 visited places: mark a place as visited with an optional year; listed on the bucket list and the map, included in "Download my data" and erased with the account.
@@ -12,6 +18,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
+- The privacy notice covers trips, private trip documents and reminder emails; its version is now 2026-12-22, so new sign-ups record consent to this text.
+- Validation errors on nested request bodies are keyed by the field's own name (`title`, not `body.title`).
 - The privacy notice describes saved, collected and visited places and map tiles; its version is now 2026-12-21.
 - Short distances read in metres ("450 m") and one decimal under 10 km.
 

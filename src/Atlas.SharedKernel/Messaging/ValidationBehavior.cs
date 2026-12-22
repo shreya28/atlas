@@ -24,8 +24,12 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         }
 
         var details = failures
-            .GroupBy(f => JsonNamingPolicy.CamelCase.ConvertName(f.PropertyName)) // keys match the JSON field names
+            .GroupBy(f => FieldName(f.PropertyName)) // keys match the JSON field names
             .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).Distinct().ToArray());
         return Error.Validation(details);
     }
+
+    /// <summary>Commands that carry the request body as <c>Body</c> report <c>Body.Title</c> as <c>title</c>, as the client sent it.</summary>
+    private static string FieldName(string propertyName) =>
+        JsonNamingPolicy.CamelCase.ConvertName(propertyName.StartsWith("Body.", StringComparison.Ordinal) ? propertyName[5..] : propertyName);
 }

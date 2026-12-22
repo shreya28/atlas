@@ -20,6 +20,8 @@ builder.Services.AddDbContext<IdentityModuleDbContext>(o => o.UseAtlasPostgres(c
 builder.EnrichNpgsqlDbContext<IdentityModuleDbContext>();
 builder.Services.AddDbContext<DestinationsDbContext>(o => o.UseDestinationsPostgres(connectionString));
 builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
+builder.Services.AddDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>(o => Atlas.Modules.Trips.TripsModule.UseTripsPostgres(o, connectionString));
+builder.EnrichNpgsqlDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>();
 builder.Services.AddScoped<CatalogueSeeder>();
 builder.Services.AddHostedService<MigrationWorker>();
 

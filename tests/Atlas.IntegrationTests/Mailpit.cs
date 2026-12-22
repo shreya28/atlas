@@ -31,6 +31,12 @@ public sealed partial class Mailpit(Uri baseAddress) : IDisposable
 
     public void Dispose() => _http.Dispose();
 
+    public async Task<int> CountAsync(string to, string subjectContains)
+    {
+        var search = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString($"to:\"{to}\"")}");
+        return search!.Messages.Count(m => m.Subject.Contains(subjectContains, StringComparison.OrdinalIgnoreCase));
+    }
+
     public async Task<int> CountAsync(string to)
     {
         var search = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString($"to:\"{to}\"")}");

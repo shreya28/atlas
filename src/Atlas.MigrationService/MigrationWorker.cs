@@ -23,6 +23,7 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
                 scope.ServiceProvider.GetRequiredService<PlatformDbContext>(),
                 scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>(),
                 scope.ServiceProvider.GetRequiredService<DestinationsDbContext>(),
+                scope.ServiceProvider.GetRequiredService<Atlas.Modules.Trips.Persistence.TripsDbContext>(),
             ];
             foreach (var context in contexts)
             {

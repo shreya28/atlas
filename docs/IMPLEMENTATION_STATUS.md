@@ -9,8 +9,72 @@ _Last updated: 2026-12-22_
 | M2 Auth & profiles | ✅ Complete | Test runs listed under "M2 verification log" |
 | M3 Destinations | ✅ Complete | Technical and feature audits under "M3 verification log" |
 | M4 Maps & places | ✅ Complete | Technical and feature audits under "M4 verification log" |
-| M5 My trips | ⏭ Next | – |
-| M6 – M14, AI-M1 – AI-M9 | ⏳ Not started | – |
+| M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
+| AI-M1 Gateway contracts, registry, policy | ⏭ Next | – |
+| M6 – M14, AI-M2 – AI-M9 | ⏳ Not started | – |
+
+## M5 verification log (2026-12-22, run on the development machine)
+
+### Technical audit
+
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build Atlas.slnx` (Debug and Release, warnings are errors) | 0 warnings, 0 errors |
+| Backend tests | `dotnet test --solution Atlas.slnx` | **200 / 200 passed** (unit, architecture, integration against real PostGIS, Azurite and Mailpit), run twice: before and after the last backend change; the trip tests ran again (17 / 17) after the cross-trip check was added |
+| Isolation | `TripTests` | 19 reads and writes on another account's trip all answer `404` (including document download and upload); that account's deletes answer `204` and change nothing (checked afterwards). Items addressed through another of your own trips answer `404 trips.item_not_found` |
+| Cascades | `TripTests` | Deleting a trip removes days, activities, stops, stays, journeys, packing, reminders, members and the stored files (blob container checked empty). Erasing an account removes its trips, their files and its reminders |
+| Concurrency | `TripTests` + E2E | Stale `version` on a trip or activity answers `409 trips.changed`; the UI says so and offers a reload (tested in two tabs) |
+| Reminders | `TripTests` | A due reminder is emailed exactly once (Mailpit count), only to a confirmed address; the claim uses `FOR UPDATE SKIP LOCKED` |
+| Query plans | `EXPLAIN` with `enable_seqscan=off` | The trips list uses `ix_trip_members_user_id` then `pk_trips`; the reminder sweep uses the filtered `ix_reminders_due` |
+| EF model drift | `has-pending-model-changes` for Platform, Identity, Destinations, Trips (also added to CI) | No pending changes |
+| Migrations | `Atlas.MigrationService` | Creates the `trips` schema (11 tables, the deferrable day constraint); a rerun applies nothing. EF's "failed" probe of the missing history table on first run is expected |
+| Frontend lint / types / unit / build | `npm run lint`, `tsc -b`, `vitest run`, `npm run build` | Clean, no build warnings; **50 / 50** Vitest; `npm audit --omit=dev`: 0 vulnerabilities |
+| End-to-end (API up) | `npx playwright test --workers=4`, 4 viewports | Full suite: **314 passed, 6 skipped by design, 4 failed** (two load-sensitive map checks, two real races fixed below). After the fixes: trips spec **96 / 96** (every test twice on 4 viewports); map spec alone **11 / 11** |
+| End-to-end (API down, as in CI) | same, API stopped | **166 passed, 158 skipped with a stated reason, 0 failed** |
+| API log | the API's log for the whole E2E run | No `ERR` or `WRN` lines |
+| Accessibility | axe WCAG 2.x A/AA on My trips (empty and with a trip), New trip with search results, the trip page with a plan, the add-plan dialog, and every tab; both themes, 4 viewports | No violations |
+
+Security review:
+- Every query is scoped through the trip's member rows for the session user (`TripAccess`); a trip that is not yours is indistinguishable from one that does not exist. Writes need Owner or Editor; deleting needs Owner. Reminders are listed and deleted only by their author.
+- Documents: the type is judged from the file's first bytes (PDF, JPEG, PNG, WebP), not its name or the browser's claim; at most 10 MB each, 50 per trip, 200 MB per account. Files sit in a private container under server-chosen names, never public URLs or SAS links; downloads go through the API as attachments with `Cache-Control: private, no-store`, `nosniff` and `Content-Security-Policy: sandbox`. File names are cleaned before storage and in `Content-Disposition`. An upload that fails after storing the file removes it.
+- Reminder emails are HTML-encoded, go only to confirmed addresses, and link only to the app's own trip page.
+- Limits on everything a user can add (200 trips, 30 places, 40 plans a day, 60 stays, 300 packing items, 50 reminders, 90-day trips, reminders under two years ahead). Dates outside 2000–2100 are refused.
+- No payment data: the forms ask for booking references only and say "never card details".
+- DPDP: trips (with document details) are in "Download my data" and erased with the account, files included (tested). The privacy notice now covers trips, private documents and reminder emails (below); its version moved to 2026-12-22, so new sign-ups record consent to this text. Uploaded documents never leave Atlas: no AI or other provider sees them.
+
+### Feature audit
+
+Checked by E2E on desktop 1440, laptop 1280, tablet 820 and mobile (Pixel 7), and by screenshots of a sample trip at desktop and mobile sizes in the dark theme:
+
+| Page | Loading | Empty | Error | Success |
+|---|---|---|---|---|
+| My trips | card skeletons (tested with a held response) | "No trips coming up" with "Plan a trip"; "No past trips yet" | alert with Try again (tested) | upcoming (ongoing first) and past tabs in the address; dates, places, "Starts in 18 days" / "Day 3 of 5", status, plan count |
+| New trip | "Loading the place…" when started from a place | – | field errors from the server; length checked as you type | name, dates with a day count, places in order, time zone, currency; "Plan a trip here" fills the place and name |
+| Trip, day by day | skeleton | "Nothing planned" per day | dialog keeps what was typed and shows the reason (tested); stale edit explained with a reload | plans with times, place, cost and reference; move earlier/later, move to another day, day names and notes; the day's journeys and nights; estimated total; route with catalogue and typed places |
+| Stays & travel | – | "No stays yet", "No journeys yet" | inline error | nights counted, local times, "outside the trip's dates" note |
+| Documents | skeleton | "No documents yet" | wrong type or size refused with the reason (tested) | list, download, delete with confirmation, storage used |
+| Packing | skeleton | "Nothing on the list yet" | inline error | groups, ticks, "1 of 2 packed", untick everything |
+| Reminders | skeleton | "No reminders set" | field error for a time in the past (tested) | scheduled or sent |
+| Not your trip | – | – | "We couldn't find that trip" (tested) | – |
+
+Found and fixed during the audit:
+- **Typing could be wiped** in the packing, reminder and "Or type a place" boxes: the box was cleared when the save finished, so anything typed meanwhile was lost (caught by E2E on laptop and mobile). The box now clears as soon as the item is sent and gets the text back if the save fails.
+- **A ticked packing item flicked back** for a moment before the save registered (E2E: "clicking the checkbox did not change its state"). Each item now holds its own tick state from the click.
+- The plan's side column squeezed the day cards between 1024 and 1280 px; the plan is one column (route first) until 1280 px.
+- Validation errors on nested bodies came back as `body.title`; they are now keyed `title`, as the forms expect (ValidationBehavior, all modules).
+- The two map failures in the full run (frame rate on desktop, map readiness on mobile) came with 4 workers plus a browser session on the same machine; the map spec passes alone (11 / 11). Same load sensitivity as noted in M4.
+
+### Decisions (made without a checkpoint, per the standing instruction)
+
+- **Hard delete**: deleting a trip removes it, its children and its files at once; the dialog says it cannot be undone and lists what goes with it.
+- **Membership from day one**: access goes through `trip_members` (Owner only for now), so M7 sharing adds rows, not a new access model.
+- **Places are slug snapshots**, not foreign keys into the catalogue schema: modules stay independent and a trip keeps its names.
+- **Days are rows**, one per date, created with the trip; the unique (trip, date) constraint is deferrable so a date shift moves every day in one transaction. Shortening is refused rather than silently deleting days that have plans or notes.
+- **"Today" is the trip's time zone** (IANA names only); transport times are local wall-clock times with no offset, because that is what tickets show.
+- **Stays and journeys may fall outside the trip's dates** (a flight the night before is normal); the UI notes it.
+- **Documents go through the API** (10 MB), not browser-to-storage SAS uploads: one place to check type, size and quota. Files are stored exactly as uploaded (no re-encoding of PDFs or scans).
+- **Reminders are at most once**: a reminder is marked sent when claimed, so a crash mid-send can lose one but never send two.
+- The currency defaults to the first place's country, else INR; it is only a label for estimates (no conversion until the budget milestone).
 
 ## M4 verification log (2026-12-21 to 2026-12-22, run on the development machine)
 

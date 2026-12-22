@@ -14,7 +14,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M2 | `auth/*`, `me/*`, `profiles/{handle}` (below) |
 | M3 | `destinations*`, `me/saved-places*`, `me/collections*` (below) |
 | M4 | `destinations/{slug}/attractions`, `map/*`, `me/visited-places*`, `me/collections/{id}/route` (below) |
-| M5+ | *added as implemented* |
+| M5 | `trips*` (below) |
+| M6+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -49,6 +50,40 @@ All under `/api/v1`. State-changing calls need `X-XSRF-TOKEN` as in M2. `Card` i
 | `DELETE me/collections/{id}/places/{slug}` | session | – | `204` |
 
 Every `me/collections/{id}*` route answers `404 collections.not_found` for a collection that belongs to someone else, exactly as for one that does not exist.
+
+## M5 endpoints
+
+All under `/api/v1/trips`, all need a session. A trip that is not yours (or does not exist) answers `404 trips.not_found` on every read and write below, so ids cannot be probed; an item addressed through the wrong trip answers `404 trips.item_not_found`. Deletes are idempotent: deleting something that is not there, or not yours, answers `204` and changes nothing. Writes need the Owner or Editor role (only Owners exist until M7); deleting a trip needs the Owner. Dates are `YYYY-MM-DD` calendar dates; transport times are local wall-clock times without an offset (`2027-01-09T06:15:00`).
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /?when=upcoming\|past\|all` | – | `TripSummary[]` (`id, title, startDate, endDate, status, phase, dayCount, places[], activityCount, role`); upcoming: ongoing first, then soonest; past: most recent first. "Today" is the trip's own time zone |
+| `POST /` | `{ title (≤120), startDate, endDate (≤90 days), timeZone? (IANA, default UTC), currency? (ISO 4217; default the first place's, else INR), notes?, places?: slug[] (≤30) }` | `201 { id }`; `400` field errors; `404 destinations.not_found`; `409 trips.limit` (200 per account) |
+| `GET /{id}` | – | `TripDetail`: the summary fields plus `timeZone, currency, notes, version, estimatedTotal, stops[], days[{ id, date, number, title, notes, activities[] }], stays[], transport[], counts{documents, packingItems, packed, reminders}` |
+| `PUT /{id}` | `{ title, startDate, endDate, timeZone, currency, status (Planning\|Booked\|Cancelled), notes?, version }` | `204`; `409 trips.changed` (stale version); `409 trips.days_in_use` naming the dates when shortening would drop days that have plans or notes. Same length, new dates: every day moves with its plans |
+| `DELETE /{id}` | – | `204`; deletes every child row and every stored document |
+| `POST /{id}/stops`, `PUT /{id}/stops/{stopId}` | `{ slug? \| name?, arriveOn?, departOn? }` (exactly one of slug and name) | `201 { id }` / `204`; `409 trips.limit` (30) |
+| `PUT /{id}/stops/order`, `PUT /{id}/days/{date}/order` | `{ ids: [...] }`, every id exactly once | `204`; `400 trips.reorder_mismatch` |
+| `DELETE /{id}/stops/{stopId}` | – | `204` |
+| `PUT /{id}/days/{date}` | `{ title?, notes? }` | `204`; `404` for a date outside the trip |
+| `POST /{id}/activities`, `PUT /{id}/activities/{activityId}` | `{ date, title, kind (sight\|food\|experience\|travel\|rest\|other), startTime?, endTime?, place?, estimatedCost? (≥0, trip currency), bookingReference?, notes?, version? (required on PUT) }` | `201 { id }` / `204`; changing `date` moves it to the end of that day; `409 trips.changed`; `409 trips.limit` (40 a day) |
+| `DELETE /{id}/activities/{activityId}` | – | `204` |
+| `POST /{id}/stays`, `PUT /{id}/stays/{stayId}` | `{ name, address?, checkIn, checkOut (after check-in), bookingReference?, notes? }` | `201 { id }` / `204` |
+| `POST /{id}/transport`, `PUT /{id}/transport/{legId}` | `{ mode (flight\|train\|bus\|car\|ferry\|other), fromPlace, toPlace, departLocal, arriveLocal? (within −1 to +7 days of departure), carrier?, bookingReference?, notes? }` | `201 { id }` / `204` |
+| `DELETE /{id}/stays/{stayId}`, `DELETE /{id}/transport/{legId}` | – | `204` |
+| `GET /{id}/documents` | – | `{ documents: [{ id, fileName, contentType, sizeBytes, kind, createdAt }], usedBytes, quotaBytes }` (usage across all your trips) |
+| `POST /{id}/documents` | `multipart/form-data`: `file` (PDF, JPEG, PNG or WebP, judged by its bytes, ≤10 MB), `kind` (ticket\|booking\|insurance\|visa\|identity\|other) | `201 { id }`; `400` for other file types; `409 trips.limit` (50 a trip, 200 MB an account) |
+| `GET /{id}/documents/{documentId}/file` | – | the file as an attachment, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox` |
+| `DELETE /{id}/documents/{documentId}` | – | `204` |
+| `GET /{id}/packing` | – | `[{ id, text, category, isPacked }]` by category, then order added |
+| `POST /{id}/packing`, `PUT /{id}/packing/{itemId}` | `{ text, category? (default "General"), isPacked? }` | `201 { id }` / `204`; `409 trips.limit` (300) |
+| `POST /{id}/packing/unpack-all` | – | `204` |
+| `DELETE /{id}/packing/{itemId}` | – | `204` |
+| `GET /{id}/reminders` | – | your own reminders on the trip: `[{ id, remindAt, text, sentAt }]` |
+| `POST /{id}/reminders` | `{ remindAt (with offset; more than a minute and under two years ahead), text (≤300) }` | `201 { id }`; `409 trips.limit` (50). Emailed once, to a confirmed address |
+| `DELETE /{id}/reminders/{reminderId}` | – | `204` |
+
+"Download my data" includes every trip you own (with document details, not the files) under `savedInOtherAreas.trips`; deleting your account deletes those trips, their files and your reminders.
 
 ## M4 endpoints
 

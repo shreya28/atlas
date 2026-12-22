@@ -61,7 +61,22 @@ Deviations from the original design below, and why, are listed in IMPLEMENTATION
 
 Indexes: GiST on every `location`; GIN on `tsvector(name, summary)` for search; B-tree on (country_code), (budget_level), GIN on `best_months`; a trigram index on `name` for typo-tolerant autocomplete.
 
-### `trips` (M5, M7)
+### `trips` (M5, as built)
+
+Migration `TripsInitial`, history table `trips.__ef_migrations_history`. Every child row cascades from its trip; there is no soft delete (a deleted trip and its files are gone, which is what "Delete" says).
+
+- `trips` (id, owner_id, title, start_date, end_date CHECK end ≥ start and ≤ 89 days after, time_zone (IANA), currency CHECK `^[A-Z]{3}$`, status CHECK Planning/Booked/Cancelled, notes, created/updated by and at, `xmin` as the concurrency token). Index (owner_id, start_date).
+- `trip_members` (trip_id, user_id, role CHECK Owner/Editor/Viewer, joined_at) PK (trip_id, user_id); filtered unique `ux_trip_members_one_owner` (one Owner per trip); index on user_id. Only Owner rows exist until M7 adds sharing.
+- `trip_stops` (id, trip_id, destination_slug null, name, country null, latitude/longitude null CHECK both or neither, arrive_on, depart_on, position). The catalogue place is a slug snapshot, not a cross-schema foreign key, so modules stay independent and a trip keeps its names if the catalogue changes.
+- `itinerary_days` (id, trip_id, date, title, notes); `ux_itinerary_days_trip_date` UNIQUE (trip_id, date) **DEFERRABLE INITIALLY DEFERRED** (added in the migration's SQL), so moving a trip's dates can shift every day in one transaction.
+- `activities` (id, trip_id, day_id, title, kind CHECK, start_time, end_time, place, estimated_cost CHECK ≥ 0, booking_reference, notes, position, `xmin`). FK to both the trip and the day.
+- `stays` (id, trip_id, name, address, check_in, check_out CHECK check_out > check_in, booking_reference, notes).
+- `transport_legs` (id, trip_id, mode CHECK, from_place, to_place, depart_local / arrive_local `timestamp without time zone` (local wall-clock times), carrier, booking_reference, notes). Booking references only: **no payment data** anywhere.
+- `trip_documents` (id, trip_id, uploaded_by, blob_name (unique) `{tripId}/{docId}` in the private `trip-documents` container, file_name, content_type, size_bytes CHECK 1–10 MB, kind CHECK, created_at). Index on uploaded_by for the 200 MB quota.
+- `packing_items` (id, trip_id, text, category, is_packed, position).
+- `reminders` (id, trip_id, user_id, remind_at timestamptz, text, sent_at null); filtered index `ix_reminders_due` on remind_at WHERE sent_at IS NULL. The worker claims due rows with `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING`, so two API instances never send the same reminder (at most once).
+
+#### Original M5–M7 design (kept for reference; M7 adds the rest)
 
 - `trips` (id, owner_id, title, cover_image, start_date, end_date CHECK end ≥ start, time_zone, status [Planning/Booked/InProgress/Completed/Cancelled], visibility, base_currency, deleted_at, xmin)
 - `trip_members` (trip_id, user_id, role [Owner/Editor/Viewer], joined_at) PK (trip_id, user_id); partial unique: exactly one Owner per trip

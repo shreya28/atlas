@@ -101,6 +101,7 @@ public static class IdentityModule
         services.AddScoped<AccountEmails>();
         services.AddScoped<AvatarStore>();
         services.AddScoped<MeReader>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.IUserContacts, UserContacts>();
         return services;
     }
 

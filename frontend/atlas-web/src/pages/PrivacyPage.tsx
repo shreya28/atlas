@@ -26,6 +26,10 @@ export function PrivacyPage() {
                 <li>Your email address and a one-way hash of your password, to run your account.</li>
                 <li>What you choose to add: name, profile address, bio, home city, photo and travel preferences.</li>
                 <li>Places you save, the collections you make, and places you mark as visited (with the year, if you give one).</li>
+                <li>
+                  Trips you plan: their dates, places, day plans, stays and journeys with any booking references, packing lists, reminders, and
+                  documents you upload such as tickets or visas.
+                </li>
                 <li>When you agreed to these terms and this notice, and which version.</li>
                 <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
               </ul>
@@ -33,8 +37,8 @@ export function PrivacyPage() {
             <section>
               <h2>How we use it</h2>
               <p>
-                Only to provide Atlas to you: signing you in, showing your profile the way you set it, and emailing you about your account. We
-                don’t sell your data or use it for advertising.
+                Only to provide Atlas to you: signing you in, showing your profile the way you set it, emailing you about your account, and
+                emailing the trip reminders you set, at the time you choose. We don’t sell your data or use it for advertising.
               </p>
             </section>
             <section>
@@ -53,6 +57,14 @@ export function PrivacyPage() {
               </p>
             </section>
             <section>
+              <h2>Trip documents</h2>
+              <p>
+                Documents you upload to a trip are stored privately and can be opened only from your account. We keep them exactly as you
+                uploaded them and never show them publicly. Don’t upload card or bank details; a booking reference is enough. Each file can be up
+                to 10 MB, with 200 MB in all.
+              </p>
+            </section>
+            <section>
               <h2>Photos</h2>
               <p>
                 We crop and re-save every profile photo, which removes hidden details such as the camera and the place it was taken.
@@ -62,7 +74,7 @@ export function PrivacyPage() {
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, trips with their documents and reminders, and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">

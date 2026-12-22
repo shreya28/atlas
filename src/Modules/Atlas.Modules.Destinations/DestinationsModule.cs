@@ -18,6 +18,7 @@ public static class DestinationsModule
         services.AddScoped<CatalogueSql>();
         services.AddScoped<CatalogueSeeder>();
         services.AddScoped<IPersonalDataContributor, DestinationsPersonalData>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.IPlaceDirectory, PlaceDirectory>();
         return services;
     }
 

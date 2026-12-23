@@ -186,7 +186,8 @@ test.describe('catalogue', () => {
     await expect(row.getByRole('article').first()).toBeVisible()
     await page.getByRole('link', { name: /^Asia/ }).click()
     await expect(page).toHaveURL(/continent=Asia/)
-    await expect(page.getByLabel('Continent')).toHaveValue('Asia')
+    // By role: while the pages change over, Discover's "By continent" section matches the label too.
+    await expect(page.getByRole('combobox', { name: 'Continent' })).toHaveValue('Asia')
   })
 })
 

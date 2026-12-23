@@ -75,6 +75,8 @@ _Last updated: 2026-12-23_
 | Group travel, trips and foundation, real PostgreSQL and storage | Local | **37 passed** |
 | Frontend types, lint, unit tests | Local | clean; **60 passed** |
 | Two browsers, one trip, no reloads, over a real WebSocket | Local, `group.spec.ts` | **16 passed** (4 tests on 4 screen sizes) |
+| Trip browser tests, desktop and mobile | Local | **24 passed** |
+| All other browser tests, desktop and mobile | Local | 147 passed, 3 skipped, 2 failed at first and passed when rerun: map panning reached 27 of the required 30 frames a second while other tests ran beside it, and a loose label in a Discover test, now exact |
 | Full suites, Release build, EF drift for seven contexts | CI | See the pull request |
 
 ### Found and fixed during the audit

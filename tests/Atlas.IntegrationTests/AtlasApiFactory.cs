@@ -100,6 +100,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await memories.Database.MigrateAsync();
         }
 
+        await using (var community = new Atlas.Modules.Community.Persistence.CommunityDbContext(Options<Atlas.Modules.Community.Persistence.CommunityDbContext>(o => Atlas.Modules.Community.CommunityModule.UseCommunityPostgres(o, ConnectionString))))
+        {
+            await community.Database.MigrateAsync();
+        }
+
         await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
         {
             await ai.Database.MigrateAsync();
@@ -140,6 +145,7 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Trips:ReminderIntervalSeconds", "0");
         builder.UseSetting("Expenses:RatesIntervalHours", "0");
         builder.UseSetting("RateLimiting:SearchPermitPerMinute", "10000");
+        builder.UseSetting("RateLimiting:CommunityPermitPerMinute", "10000");
         // Tests bring the search index up to date themselves (SearchIndexer).
         builder.UseSetting("Ai:Search:CheckHours", "0");
     }

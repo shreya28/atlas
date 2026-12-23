@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, CalendarDays, MapPin, Pencil, Trash2, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, MapPin, Pencil, Trash2, Users, Share2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { EmptyState, LoadError } from '@/components/destinations/States'
@@ -133,7 +133,14 @@ function TripView({ trip }: { trip: TripDetail }) {
           {trip.notes && <p className="mt-3 max-w-2xl whitespace-pre-line text-ink">{trip.notes}</p>}
         </div>
         {canEdit && (
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {trip.role === 'Owner' && (
+              <Button asChild variant="secondary">
+                <Link to={`/posts/new?kind=itinerary&trip=${trip.id}`}>
+                  <Share2 aria-hidden /> Share as itinerary
+                </Link>
+              </Button>
+            )}
             <EditTripDialog trip={trip} />
             {trip.role === 'Owner' && <DeleteTripDialog trip={trip} />}
           </div>

@@ -15,6 +15,7 @@ public sealed record ProfileResponse(
     string? Bio,
     string? HomeCity,
     string Visibility,
+    bool Discoverable,
     string? AvatarUrl);
 
 public sealed record PreferencesResponse(string? Currency, string DistanceUnit, IReadOnlyList<string> TravelStyles);

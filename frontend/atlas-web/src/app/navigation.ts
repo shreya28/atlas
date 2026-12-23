@@ -38,7 +38,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Discover', path: '/discover', icon: Compass, milestone: null, summary: 'Ideas for your next trip: what’s in season, what suits your style, and places by continent.' },
       { label: 'Destinations', path: '/destinations', icon: Landmark, milestone: null, summary: 'Search countries, cities and regions by budget, season and activity.' },
-      { label: 'Travel guides', path: '/guides', icon: BookOpen, milestone: 'M10', summary: 'Read guides written by travellers who have been there.' },
+      { label: 'Travel guides', path: '/guides', icon: BookOpen, milestone: null, summary: 'Read guides written by travellers who have been there.' },
       { label: 'Interactive map', path: '/map', icon: Map, milestone: null, summary: 'Explore places on a world map and find what is nearby.' },
     ],
   },
@@ -62,9 +62,9 @@ export const navigation: NavGroup[] = [
   {
     label: 'Community',
     items: [
-      { label: 'Travel feed', path: '/feed', icon: Newspaper, milestone: 'M10', summary: 'See where the travellers you follow have been.' },
-      { label: 'Collections', path: '/collections', icon: Library, milestone: 'M10', summary: 'Group places, guides and itineraries into lists you can share.' },
-      { label: 'Travellers', path: '/travellers', icon: UsersRound, milestone: 'M10', summary: 'Find people with similar travel interests.' },
+      { label: 'Travel feed', path: '/feed', icon: Newspaper, milestone: null, summary: 'See where the travellers you follow have been.' },
+      { label: 'Collections', path: '/collections', icon: Library, milestone: null, summary: 'Group places, guides and itineraries into lists you can share.' },
+      { label: 'Travellers', path: '/travellers', icon: UsersRound, milestone: null, summary: 'Find people with similar travel interests.' },
     ],
   },
   {
@@ -83,9 +83,9 @@ export const allNavItems = navigation.flatMap((g) => g.items)
 /** Groups whose pages hold a person's own data and so need an account. */
 const accountGroups = new Set(['Your world', 'Plan', 'Personal'])
 
-/** Paths that need a signed-in account. Settings stays open: appearance works for guests. */
+/** Paths that need a signed-in account. Settings stays open: appearance works for guests. The list of travellers is not for guests. */
 export const accountPaths = new Set(
-  navigation.filter((g) => accountGroups.has(g.label)).flatMap((g) => g.items.map((i) => i.path)).filter((p) => p !== '/settings'),
+  [...navigation.filter((g) => accountGroups.has(g.label)).flatMap((g) => g.items.map((i) => i.path)).filter((p) => p !== '/settings'), '/travellers'],
 )
 
 /** Shown in the mobile bottom bar: the five most-used destinations. */

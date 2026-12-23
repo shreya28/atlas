@@ -1,5 +1,6 @@
 import { ArrowLeft, ExternalLink, Luggage, Sparkles } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { GuidesHere } from '@/components/community/GuidesHere'
 import { CollectionPicker } from '@/components/destinations/CollectionPicker'
 import { PlaceCard, PlaceGrid } from '@/components/destinations/PlaceCard'
 import { SaveButton } from '@/components/destinations/SaveButton'
@@ -128,6 +129,7 @@ export function DestinationPage() {
         </div>
 
         <SightsNearby place={place} unit={unit} />
+        <GuidesHere place={{ slug: place.slug, name: place.name }} />
 
         {nearby.length > 0 && (
           <section aria-labelledby="nearby" className="mt-12 border-t border-line pt-10">

@@ -7,6 +7,7 @@
     <Project Path="src/Modules/Atlas.Modules.Destinations/Atlas.Modules.Destinations.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Expenses/Atlas.Modules.Expenses.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Memories/Atlas.Modules.Memories.csproj" />
+    <Project Path="src/Modules/Atlas.Modules.Community/Atlas.Modules.Community.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Notifications/Atlas.Modules.Notifications.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Planner/Atlas.Modules.Planner.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Trips/Atlas.Modules.Trips.csproj" />

@@ -33,6 +33,7 @@ export function PrivacyPage() {
                 <li>Expenses you add to a trip: what was bought, when, for how much, who paid, who shares it, notes, payments between you, and the trip’s budget. We never ask for card or bank details, and Atlas moves no money.</li>
                 <li>Journals, photos, videos and albums you add, with their dates, captions and the places you name.</li>
                 <li>If you travel with others: the ideas, votes and messages you add to a shared trip, notifications about it, and the email addresses you send invitations to. We delete an invitation 30 days after it was sent.</li>
+                <li>What you do in the community: posts, guides, itineraries, comments, likes, what you save, collections, whom you follow or block, and what you report.</li>
                 <li>Plans you make in the trip planner: what you asked for, the plan and its changes, your chat about it, and when AI was used.</li>
                 <li>When you agreed to these terms and this notice, and to the use of AI, and which version.</li>
                 <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
@@ -49,8 +50,12 @@ export function PrivacyPage() {
             <section>
               <h2>Who can see it</h2>
               <p>
-                Your profile is private unless you make it public. A public profile shows only your name, profile address, photo, bio and
-                home city. Your email address is never shown to other travellers.
+                Your profile is private unless you make it public. A public profile shows your name, profile address, photo, bio, home city,
+                how many people you follow and are followed by, and what you share in the community. Your email address is never shown to other travellers.
+              </p>
+              <p>
+                You are listed under Travellers only if you ask for it. Then people with an account can find you by name, address and city, and see your
+                travel styles.
               </p>
               <p>
                 A trip is yours alone until you invite someone. Everyone on a shared trip can see its plan, stays and journeys with their
@@ -61,6 +66,28 @@ export function PrivacyPage() {
               <p>
                 Shared expenses you are part of stay too, so that everyone’s balance remains right. If you delete your account, your name and
                 account are taken out of them and the others see “Former member”. Text someone typed about an expense stays as it is.
+              </p>
+            </section>
+            <section>
+              <h2>The community</h2>
+              <p>
+                For each post, guide, itinerary and collection you choose who sees it: everyone, with or without an account; the people who
+                follow you; or only you. Anyone can follow a public profile, so followers are a smaller circle and not a secret one. If you
+                make your profile private again, everything you shared is hidden at once. Others may have made copies before that.
+              </p>
+              <p>
+                An itinerary made from a trip leaves out its dates, times, costs, notes, stays, bookings and people, and you read it through
+                before it is posted. Photos in a post are copies without the place they were taken. Deleting a photo from your memories doesn’t
+                delete the copy in a post; deleting the post does.
+              </p>
+              <p>
+                Others can see your comments and how many people liked a post, but not who liked or saved it, or whom you follow. People you
+                follow can see that you do. Someone you block isn’t told.
+              </p>
+              <p>
+                If something is reported, a moderator can see it, also if it was shared with followers only, and can remove it or pause a
+                person’s part in the community. We tell the person what was decided, but not who reported it. We don’t send what you write in
+                the community to AI companies.
               </p>
             </section>
             <section>
@@ -114,14 +141,16 @@ export function PrivacyPage() {
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, journals, photos, videos, albums, trips with their documents and reminders, what you added to other people’s trips, and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, journals, photos, videos, albums, trips with their documents and reminders, everything you did in the community, what you added to other people’s trips, and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">
               <h2>Terms of use</h2>
               <ul>
                 <li>Keep your password to yourself and tell us if you think someone else has used your account.</li>
-                <li>Only upload photos and text you have the right to share, and nothing unlawful or abusive.</li>
+                <li>Only upload photos and text you have the right to share, and nothing unlawful or abusive. Ask people before you share a photo of them.</li>
+                <li>No spam, harassment, hate, sexual content, threats, other people’s private details or dangerous falsehoods in the community. Moderators remove them.</li>
+                <li>Guides and itineraries are the opinion of the person who wrote them.</li>
                 <li>Travel information in Atlas is guidance. Check opening times, prices and entry rules before you rely on them.</li>
               </ul>
             </section>

@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, LoaderCircle, Pencil, Route, Trash2, X } from 'lucide-react'
+import { ArrowLeft, LoaderCircle, Pencil, Route, Share2, Trash2, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ListDialog } from '@/components/community/Dialogs'
 import { PlaceCard, PlaceCardSkeleton, PlaceGrid } from '@/components/destinations/PlaceCard'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { FormMessage, TextArea, TextField } from '@/components/forms/fields'
@@ -52,6 +53,8 @@ export function CollectionPage() {
 
 function CollectionView({ collection }: { collection: CollectionDetail }) {
   const remove = useBucketMutation(setInCollection)
+  const navigate = useNavigate()
+  const [sharing, setSharing] = useState(false)
   return (
     <>
       <header className="flex flex-col gap-5 border-b border-line pb-8 sm:flex-row sm:items-start sm:justify-between">
@@ -67,7 +70,13 @@ function CollectionView({ collection }: { collection: CollectionDetail }) {
             </Link>
           )}
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {collection.places.length > 0 && (
+            <Button variant="secondary" onClick={() => setSharing(true)}>
+              <Share2 aria-hidden /> Share a copy
+            </Button>
+          )}
+          <ListDialog open={sharing} onOpenChange={setSharing} name={collection.name} places={collection.places.map((p) => p.slug)} onSaved={(id) => navigate(`/collections/${id}`)} />
           <EditDialog collection={collection} />
           <DeleteDialog collection={collection} />
         </div>

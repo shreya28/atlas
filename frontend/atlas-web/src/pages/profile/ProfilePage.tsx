@@ -27,6 +27,7 @@ const profileSchema = z
     bio: z.string().trim().max(280, 'Use 280 characters or fewer.'),
     homeCity: z.string().trim().max(100, 'Use 100 characters or fewer.'),
     visibility: z.enum(['private', 'public']),
+    discoverable: z.boolean(),
   })
   .refine((v) => v.visibility === 'private' || v.handle !== '', {
     path: ['handle'],
@@ -151,8 +152,8 @@ function PhotoSection({ me }: { me: Me }) {
 }
 
 const visibilityOptions: { value: Visibility; label: string; hint: string; icon: typeof Lock }[] = [
-  { value: 'private', label: 'Private', hint: 'Only you can see your profile.', icon: Lock },
-  { value: 'public', label: 'Public', hint: 'Anyone with your profile address sees your name, photo, bio and home city.', icon: Globe },
+  { value: 'private', label: 'Private', hint: 'Only you can see your profile and what you shared.', icon: Lock },
+  { value: 'public', label: 'Public', hint: 'Anyone can see your name, photo, bio, home city, follower counts and what you share. You need this to post.', icon: Globe },
 ]
 
 function DetailsSection({ me }: { me: Me }) {
@@ -166,6 +167,7 @@ function DetailsSection({ me }: { me: Me }) {
       bio: profile.bio ?? '',
       homeCity: profile.homeCity ?? '',
       visibility: profile.visibility,
+      discoverable: profile.discoverable,
     },
   })
   const save = useMutation({
@@ -176,6 +178,7 @@ function DetailsSection({ me }: { me: Me }) {
         bio: v.bio || null,
         homeCity: v.homeCity || null,
         visibility: v.visibility,
+        discoverable: v.visibility === 'public' && v.discoverable,
       }),
     onSuccess: (updated) => {
       setSession(updated)
@@ -248,6 +251,15 @@ function DetailsSection({ me }: { me: Me }) {
               </label>
             ))}
           </div>
+          {visibility === 'public' && (
+            <label className="mt-4 flex cursor-pointer items-start gap-3">
+              <input type="checkbox" className="mt-1 size-4 accent-forest" {...form.register('discoverable')} />
+              <span>
+                <span className="block text-sm font-medium text-ink">List me under Travellers</span>
+                <span className="block text-sm text-ink-muted">People with an account can find you there by name, city and the travel styles in your settings.</span>
+              </span>
+            </label>
+          )}
         </fieldset>
 
         {unexplained && <FormMessage tone="error">{describeError(save.error)}</FormMessage>}

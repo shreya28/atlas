@@ -37,6 +37,9 @@ public sealed class UserProfile
 
     public ProfileVisibility Visibility { get; set; } = ProfileVisibility.Private;
 
+    /// <summary>Whether a public profile is also listed under Travellers, with its travel styles. Only when asked for.</summary>
+    public bool Discoverable { get; set; }
+
     public string? AvatarBlobName { get; set; }
 
     public DateTimeOffset? AvatarUpdatedAt { get; set; }

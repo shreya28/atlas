@@ -138,12 +138,19 @@ Changed from the design: no soft delete (a deleted expense is gone), one ledger 
 
 Changed from the design: albums belong to a person, not to a journal; a photo is in at most one entry but in any number of albums; no pending or rejected uploads, because a file is checked before its row exists; no soft delete; coordinates are two plain numbers, since nothing searches by distance yet. The files are in the private `memories` container under `{owner}/{media}/`.
 
-### `community` (M10)
+### `community` (M10, as built)
 
-- `posts` (id, author_id, kind [Post/Guide/Itinerary], body, trip_snapshot jsonb null [**a sanitised copy, never a live join to private trips**], visibility, like_count, comment_count, created_at, deleted_at)
-- `post_media` · `comments` (id, post_id, author_id, parent_id null, body, deleted_at) · `likes` (post_id, user_id) PK · `bookmarks` (user_id, post_id) PK · `follows` (follower_id, followee_id) PK + CHECK follower ≠ followee
-- `reports` (id, reporter_id, subject_type, subject_id, reason, status, resolved_by, resolved_at)
-- Feed: keyset pagination on (created_at, id) with an index `posts(author_id, created_at DESC, id DESC) WHERE deleted_at IS NULL AND visibility='Public'`. Fan-out-on-read at launch scale; fan-out-on-write only if measured to be needed.
+- `posts` (id, author_id, kind [Post/Guide/Itinerary], title null, body, audience [Private/Followers/Public], place_slug and place_name null, itinerary jsonb null, like_count, comment_count, revision, created_at, published_at, edited_at null, removed_at null). The itinerary is **the text its author reviewed**: it has no link to a trip.
+- `post_photos` (id, post_id → cascade, position, width, height, description). Copies; the files are in the private `community` container under `{author}/{photo}/`.
+- `comments` (id, post_id → cascade, author_id, parent_id null → cascade, body, created_at, removed_at null). One level of replies.
+- `likes` (post_id, user_id) PK · `saved_posts` (user_id, post_id) PK · `follows` (follower_id, followee_id) PK · `blocks` (blocker_id, blocked_id) PK
+- `collections` (id, owner_id, title, description, audience, removed_at null, xmin) · `collection_items` (id, collection_id, place or post_id). A place or post is in a collection once.
+- `reports` (id, reporter_id, subject_type, subject_id, subject_owner_id, reason, details, status, resolved_by, resolved_at). One open report per person and subject.
+- `suspensions` (user_id PK, moderator_id, created_at)
+
+**Feeds** are read by keyset on (published_at, id), each along its own partial index: public posts, public guides, by author, and by place. The feed of people you follow takes the newest page of each of them through a lateral join. Nothing is fanned out on writing.
+
+Changed from the design: edits check `revision` and not `xmin`, because every like changes the row; the order is by `published_at`, so a draft appears when it is shared; no soft delete by the author (`removed_at` is a moderator's decision); blocks and suspensions are new. Whether a profile is public is asked from Identity at each read and not stored here, so a change counts at once.
 
 ### `notifications` (M7, as built)
 

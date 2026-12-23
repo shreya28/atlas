@@ -36,6 +36,7 @@ internal sealed class MeReader(IdentityModuleDbContext db)
             user.Profile.Bio,
             user.Profile.HomeCity,
             user.Profile.Visibility.ToString().ToLowerInvariant(),
+            user.Profile.Discoverable,
             AvatarUrl("/api/v1/me/avatar", user.Profile)),
         new PreferencesResponse(
             user.Preferences.Currency,

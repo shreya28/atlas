@@ -20,7 +20,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M8 | `expenses`, `exchange-rates`, `trips/{id}/expenses*`, `trips/{id}/settlements*`, `trips/{id}/budget` (below) |
 | M9 | `journals*`, `media*`, `albums*` (below) |
 | AI-M7 | `memories/search`, `destinations/suggestions` (below) |
-| M10+ | *added as implemented* |
+| M10 | `community/*`, `moderation/*` (below) |
+| M11+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -33,6 +34,50 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M10 endpoints
+
+Under `/api/v1/community`. What you may not see answers `404 community.not_found`, whether it exists or not. `audience` is `private`, `followers` or `public`. Lists give 20 at a time with `nextCursor`, newest first.
+
+**Open to everyone** (a signed-in reader also gets `liked`, `saved` and `isMine`, and doesn't see people they blocked or who blocked them):
+
+| Method and path | Response |
+|---|---|
+| `GET /feed?cursor&place` | Public posts, guides and itineraries |
+| `GET /guides?cursor&place` | Public guides and itineraries |
+| `GET /posts/{id}` | One post in full. Lists cut long texts (`isExcerpt`) and give an itinerary as its number of days |
+| `GET /posts/{id}/comments?cursor` | Comments, oldest first, with their replies |
+| `GET /photos/{id}`, `/photos/{id}/thumbnail` | WebP, with the post's access checked each time |
+| `GET /profiles/{handle}` | `{ person, isPublic, followsYou, blocked, posts, followers, following }` |
+| `GET /people/{id}/posts`, `/people/{id}/collections` | What that person shares with you |
+| `GET /collections`, `/collections/{id}` | Collections. Posts in one that you can't see are only counted (`unavailable`) |
+
+**Signed in:**
+
+| Method and path | Request | Response |
+|---|---|---|
+| `GET /feed/following`, `/feed/saved` | | As `/feed` |
+| `GET /people?text&style&after` | | People who asked to be listed |
+| `GET /following`, `/followers`, `/blocks` | | Your own lists, up to 500 |
+| `GET /trips/{id}/outline` | | `{ title, place, itinerary }` of a trip you own. Shares nothing |
+| `POST /posts` | `{ kind, title, body, audience, placeSlug, itinerary, photos: [{ mediaId, description }] }` | `201 { id }`; `409 community.profile_needed`, `community.too_many` (50 a day); `403 community.suspended` |
+| `PUT /posts/{id}` | The same with `revision`; photos that stay are sent as `{ id, description }` | `204`; `409 community.changed` |
+| `DELETE /posts/{id}` | | `204` |
+| `PUT`, `DELETE /posts/{id}/like`, `/posts/{id}/save` | | `204`, however often |
+| `POST /posts/{id}/trip` | `{ title, startDate, currency }` | `201 { id }`: a private trip of your own |
+| `POST /posts/{id}/comments` | `{ body, parentId? }` | `201 { id }`; `409 community.profile_needed` |
+| `DELETE /comments/{id}` | | `204`. Your own, or any on your post |
+| `PUT`, `DELETE /people/{id}/follow`, `/people/{id}/block`; `DELETE /followers/{id}` | | `204` |
+| `POST /collections`, `PUT /collections/{id}` | `{ title, description, audience, places?, version }` | `201 { id }`, `204` |
+| `DELETE /collections/{id}` | | `204` |
+| `POST /collections/{id}/items`, `DELETE /collections/{id}/items/{itemId}` | `{ placeSlug }` or `{ postId }` | `204` |
+| `POST /reports` | `{ subject: post, comment, collection or profile, id, reason, details }` | `204` |
+
+**Moderators only** (`403` for others): `GET /api/v1/moderation/reports?decided=` and `POST /api/v1/moderation/decisions` with `{ subject, id, decision: dismiss, remove, restore, suspend or reinstate }`.
+
+Posting, commenting, following, collections and reporting share a limit of 20 requests a minute per person, within the general one.
+
+`PUT /api/v1/me/profile` also takes `discoverable`, which lists you under Travellers. It counts only with a public profile and is `false` when left out.
 
 ## AI-M7 endpoints
 

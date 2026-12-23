@@ -21,7 +21,77 @@ _Last updated: 2026-12-23_
 | M8 Budget and expenses | ✅ Complete | "M8 verification log" |
 | M9 Travel journal and memories | ✅ Complete | "M9 verification log" |
 | AI-M7 Search by words and meaning | ✅ Complete | "AI-M7 verification log" |
-| M10 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+| M10 Community | ✅ Complete | "M10 verification log" |
+| M11 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+
+## M10 verification log (2026-12-23)
+
+**Status: complete.** People can share posts, guides and itineraries, follow each other, comment, like and save, and keep collections. What breaks the rules can be reported, and moderators decide.
+
+### What was built
+
+- **Travel feed:** everyone's, the people you follow, and what you saved. Newest first; nothing is ranked or promoted.
+- **Guides and itineraries**, by place, also linked from each destination. An itinerary can start from a trip or from nothing, and anyone signed in can make it a private trip of their own.
+- **Comments** with one level of replies. Whoever wrote the post can delete any comment on it.
+- **Profiles** with follow, block and report. **Travellers** lists people who asked to be listed.
+- **Collections** of places and posts. A bucket-list collection stays private; "Share a copy" makes a separate one.
+- **Moderation:** a queue of reports, with dismiss, remove, restore, pause and reinstate, all in the audit log.
+
+### Who can see what
+
+| | Its author | Follower | Anyone, also without an account |
+|---|---|---|---|
+| Shared with everyone | ✅ | ✅ | ✅ |
+| Shared with followers | ✅ | ✅ | 404 |
+| Only you | ✅ | 404 | 404 |
+| Author's profile private or author paused | ✅ | 404 | 404 |
+| Either has blocked the other | ✅ | 404 | 404 while signed in |
+| Removed by a moderator | ✅, with a note | 404 | 404 |
+
+Asked anew at every read, for photos too, so a change counts at once. A moderator also sees what was reported, and nothing else.
+
+### Decisions (taken here, recorded for review)
+
+1. **Posts hold their own copies.** An itinerary is the text its author reviewed, with no link to the trip. Dates, times, costs, notes, stays, bookings and people are never offered. Photos are copied, so deleting one from the memories leaves the post as it is; the pages say so.
+2. **Taking part needs a public profile.** Reading doesn't, and doesn't need an account.
+3. **"Followers" is a smaller circle, not a secret one:** anyone can follow a public profile. The form says so.
+4. **Being listed under Travellers is a separate choice,** off by default, and only people with an account see the list.
+5. **Likes send no notices,** and nobody sees who liked or saved something or whom somebody follows.
+6. **Reporters are never revealed,** neither to the person reported nor to moderators.
+7. **Only an operator makes a moderator** ([how](ENVIRONMENT_AND_DEPENDENCIES.md)). Moderators can't decide about themselves.
+8. **Plain text only.** Links aren't clickable, which makes spam less useful.
+9. **Nothing here goes to an AI company,** and nothing is checked automatically: moderation is by people.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **420 and 48 passed** |
+| Community, profiles, trips, planner and memories, real PostgreSQL | Local | **71 passed** |
+| No private trip leaks into an itinerary | Integration and browser tests | Passed |
+| Audiences, blocks, paused and private authors, photos | Integration tests | Passed |
+| Reading a feed page with 100,000 posts | Integration test | 4 to 8 blocks for a page of everyone's posts or of guides, first or deep; about 7,200 blocks and 11 to 16 ms when following 300 people |
+| Export and deletion | Integration test | Everything exported; nothing left after deletion |
+| Frontend types, lint, unit tests | Local | clean; **91 passed** |
+| Community browser tests, axe in both themes | Local, 4 screen sizes | **28 passed** |
+| All browser tests | Local, 4 screen sizes | Running; recorded with the next change |
+| Screens | Local, looked at | Desktop and phone |
+
+### Found and fixed during the audit
+
+- The feed read 4,033 blocks instead of a handful: two indexes on the same columns had been merged into one, silently. Each has its own name now.
+- An itinerary without a place couldn't be made into a trip, though the place is optional.
+- After deleting a post, its page asked for it once more and got an error.
+- Empty entries in a list of photos or days would have caused a server error. They are refused now.
+
+### Known limits
+
+- Following very many people makes that feed slower: the work grows with the number of people followed (at most 2,000).
+- Up to 1,000 replies are read for a page of 30 comments. More than that would not be shown.
+- Moderators have no way to be told about new reports; they look at the page.
+- There is no appeal in the app. It belongs with the grievance officer (below).
+- The older `GET /api/v1/profiles/{handle}` still gives a public profile to a blocked person, as it does to any guest.
 
 ## AI-M7 verification log (2026-12-23)
 
@@ -81,6 +151,7 @@ The limits were set with these same questions, so real use may do somewhat worse
 | Frontend types, lint, unit tests | Local | clean; **86 passed** |
 | All browser tests, axe in both themes | Local, 4 screen sizes | 387 passed, 6 skipped, **3 failed** (below) |
 | Screens | Local, looked at | Desktop and phone |
+| Full suites, Release build, EF drift | CI, on the pull request and on main (`56cfd2e`) | Passed; backend 651 tests, 0 failed, 10 skipped; browser tests 166 passed, 230 skipped (most need a running API); golden set 2/2 with the real model |
 
 The three failures:
 
@@ -941,3 +1012,4 @@ What the tests prove (selected):
 4. Editorial review of the seed data before launch: M3 place text (`[CONFIRM: editorial review]`) and the M4 sights from Wikidata.
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.
 6. Legal review of the AI notice in the planner (M6): whether to name the AI companies, and the 18+ rule.
+7. For the community (M10), before the public launch: legal review of its rules and privacy text, a grievance officer with contact details and answer times [CONFIRM: name and contact], the minimum age [CONFIRM: age], and who will moderate.

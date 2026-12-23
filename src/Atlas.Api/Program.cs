@@ -12,8 +12,10 @@ using Atlas.Modules.Destinations.Persistence;
 using Atlas.Infrastructure.Live;
 using Atlas.Modules.Expenses;
 using Atlas.Modules.Memories;
+using Atlas.Modules.Community;
 using Atlas.Modules.Expenses.Persistence;
 using Atlas.Modules.Memories.Persistence;
+using Atlas.Modules.Community.Persistence;
 using Atlas.Modules.Notifications;
 using Atlas.Modules.Notifications.Persistence;
 using Atlas.Modules.Planner;
@@ -62,8 +64,10 @@ builder.Services.AddNotificationsModule(connectionString);
 builder.EnrichNpgsqlDbContext<NotificationsDbContext>();
 builder.Services.AddExpensesModule(connectionString);
 builder.Services.AddMemoriesModule(connectionString);
+builder.Services.AddCommunityModule(connectionString);
 builder.EnrichNpgsqlDbContext<ExpensesDbContext>();
 builder.EnrichNpgsqlDbContext<MemoriesDbContext>();
+builder.EnrichNpgsqlDbContext<CommunityDbContext>();
 
 // ---- AI Gateway: after the modules, so that the planner's consent reader is the one it uses ----
 builder.Configuration.AddAtlasAiSettings();
@@ -71,7 +75,7 @@ builder.Services.AddAiGateway(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly, typeof(MemoriesModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly, typeof(MemoriesModule).Assembly, typeof(CommunityModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -104,7 +108,7 @@ builder.Services.AddRateLimiter(o =>
         }
 
         var address = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        var isMedia = HttpMethods.IsGet(ctx.Request.Method) && ctx.Request.Path.StartsWithSegments("/api/v1/media", out var rest) && rest.HasValue;
+        var isMedia = HttpMethods.IsGet(ctx.Request.Method) && ((ctx.Request.Path.StartsWithSegments("/api/v1/media", out var rest) && rest.HasValue) || ctx.Request.Path.StartsWithSegments("/api/v1/community/photos"));
         return RateLimitPartition.GetFixedWindowLimiter(
             isMedia ? $"media {address}" : address,
             _ => new FixedWindowRateLimiterOptions { PermitLimit = isMedia ? mediaPerMinute : perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
@@ -114,6 +118,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy(SearchRateLimit.Policy, ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.User.GetUserIdOrNull()?.ToString() ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = searchesPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    var communityPerMinute = builder.Configuration.GetValue("RateLimiting:CommunityPermitPerMinute", 20);
+    o.AddPolicy(CommunityRules.RateLimitPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.GetUserIdOrNull()?.ToString() ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = communityPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.OnRejected = async (context, ct) =>
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
@@ -168,6 +176,7 @@ v1.MapPlannerEndpoints();
 v1.MapNotificationsEndpoints();
 v1.MapExpensesEndpoints();
 v1.MapMemoriesEndpoints();
+v1.MapCommunityEndpoints();
 app.MapLiveUpdates();
 
 app.MapDefaultEndpoints();

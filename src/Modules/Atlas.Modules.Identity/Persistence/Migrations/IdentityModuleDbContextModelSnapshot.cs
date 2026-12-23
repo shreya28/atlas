@@ -202,6 +202,10 @@ namespace Atlas.Modules.Identity.Persistence.Migrations
                         .HasColumnType("character varying(280)")
                         .HasColumnName("bio");
 
+                    b.Property<bool>("Discoverable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("discoverable");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(60)

@@ -54,7 +54,8 @@ As built in M5 (documents) and M9 (memories):
 - **Videos** (MP4, MOV, up to 100 MB): not re-encoded. The place, device details and every track that is not picture or sound are overwritten in the file. A file that can't be read this way is refused.
 - **HEIC** is refused on the server. The file picker accepts only JPEG, PNG and WebP, for which iPhones normally convert.
 - **Reading:** always through the API, which checks access on every request, answers byte ranges so that videos can be skipped through, and lets the browser reuse its copy only after asking (`private, no-cache` with an ETag).
-- **Containers:** `avatars`, `trip-documents` and `memories`, all private.
+- **Community photos** (M10) are copies of the saved memory, not links to it. They carry no place or date, and are read only through the API, which checks the post's audience each time.
+- **Containers:** `avatars`, `trip-documents`, `memories` and `community`, all private.
 
 ## 6. Caching
 

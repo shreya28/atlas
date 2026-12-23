@@ -21,6 +21,7 @@ public static class TripsModule
             .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
         services.AddScoped<DocumentStore>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripDrafts, TripDrafts>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.ITripOutlines, TripOutlines>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripAudience, TripAudience>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripDirectory, TripDirectory>();
         services.AddScoped<MemberRemoval>();

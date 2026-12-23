@@ -13,7 +13,7 @@ public sealed record ResetPasswordRequest(Guid UserId, string Token, string NewP
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
-public sealed record UpdateProfileRequest(string DisplayName, string? Handle, string? Bio, string? HomeCity, string Visibility);
+public sealed record UpdateProfileRequest(string DisplayName, string? Handle, string? Bio, string? HomeCity, string Visibility, bool Discoverable = false);
 
 public sealed record UpdatePreferencesRequest(string? Currency, string DistanceUnit, IReadOnlyList<string> TravelStyles);
 

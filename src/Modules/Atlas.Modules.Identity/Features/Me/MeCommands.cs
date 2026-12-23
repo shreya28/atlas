@@ -45,7 +45,7 @@ internal sealed class GetMeHandler(MeReader reader) : IRequestHandler<GetMeQuery
 
 // ---------- Profile ----------
 
-internal sealed record UpdateProfileCommand(Guid UserId, string DisplayName, string? Handle, string? Bio, string? HomeCity, string Visibility) : IRequest<MeResponse>;
+internal sealed record UpdateProfileCommand(Guid UserId, string DisplayName, string? Handle, string? Bio, string? HomeCity, string Visibility, bool Discoverable = false) : IRequest<MeResponse>;
 
 internal sealed class UpdateProfileValidator : AbstractValidator<UpdateProfileCommand>
 {
@@ -87,6 +87,7 @@ internal sealed class UpdateProfileHandler(IdentityModuleDbContext db, IClock cl
         profile.Bio = Text.Clean(request.Bio);
         profile.HomeCity = Text.Clean(request.HomeCity);
         profile.Visibility = request.Visibility == "public" ? ProfileVisibility.Public : ProfileVisibility.Private;
+        profile.Discoverable = request.Discoverable && profile.Visibility == ProfileVisibility.Public;
         profile.UpdatedAt = clock.UtcNow;
 
         try
@@ -237,7 +238,7 @@ internal sealed class ExportMyDataHandler(IdentityModuleDbContext db, IClock clo
         return new DataExport(
             clock.UtcNow,
             new { user.Id, user.Email, user.EmailConfirmed, MemberSince = user.CreatedAt, TwoFactorEnabled = user.TwoFactorEnabled },
-            new { user.Profile.DisplayName, user.Profile.Handle, user.Profile.Bio, user.Profile.HomeCity, Visibility = user.Profile.Visibility.ToString(), HasPhoto = user.Profile.AvatarBlobName is not null },
+            new { user.Profile.DisplayName, user.Profile.Handle, user.Profile.Bio, user.Profile.HomeCity, Visibility = user.Profile.Visibility.ToString(), user.Profile.Discoverable, HasPhoto = user.Profile.AvatarBlobName is not null },
             new { user.Preferences.Currency, DistanceUnit = user.Preferences.DistanceUnit.ToString(), user.Preferences.TravelStyles },
             user.Consents.OrderBy(c => c.GrantedAt).Select(c => (object)new { c.ConsentType, c.Version, c.GrantedAt, c.RevokedAt }).ToList(),
             roles,

@@ -3,7 +3,7 @@ using Atlas.SharedKernel.Results;
 namespace Atlas.SharedKernel.Contracts;
 
 /// <summary>A finished plan to turn into a trip. Days follow each other from <see cref="StartDate"/>.</summary>
-public sealed record TripDraft(string Title, DateOnly StartDate, string Currency, string PlaceSlug, string? TimeZone, IReadOnlyList<TripDraftDay> Days);
+public sealed record TripDraft(string Title, DateOnly StartDate, string Currency, string? PlaceSlug, string? TimeZone, IReadOnlyList<TripDraftDay> Days);
 
 public sealed record TripDraftDay(string? Title, IReadOnlyList<TripDraftActivity> Activities);
 

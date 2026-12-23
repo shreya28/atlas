@@ -93,7 +93,7 @@ internal static class IdentityEndpoints
             (await sender.Send(new GetMeQuery(user.GetUserId()), ct).ConfigureAwait(false)).ToHttpResult());
 
         me.MapPut("/profile", async (UpdateProfileRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
-            (await sender.Send(new UpdateProfileCommand(user.GetUserId(), body.DisplayName, body.Handle, body.Bio, body.HomeCity, body.Visibility), ct).ConfigureAwait(false)).ToHttpResult());
+            (await sender.Send(new UpdateProfileCommand(user.GetUserId(), body.DisplayName, body.Handle, body.Bio, body.HomeCity, body.Visibility, body.Discoverable), ct).ConfigureAwait(false)).ToHttpResult());
 
         me.MapPut("/preferences", async (UpdatePreferencesRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new UpdatePreferencesCommand(user.GetUserId(), body.Currency, body.DistanceUnit, body.TravelStyles ?? []), ct).ConfigureAwait(false)).ToHttpResult());

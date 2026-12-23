@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Atlas.Infrastructure.Http;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Modules.Identity.Avatars;
 using Atlas.Modules.Identity.Domain;
@@ -75,7 +76,7 @@ public static class IdentityModule
         // How quickly "sign out everywhere", a password change or a deleted account ends other sessions.
         services.Configure<SecurityStampValidatorOptions>(o =>
             o.ValidationInterval = configuration.GetValue("Auth:SessionRevalidationInterval", TimeSpan.FromMinutes(1)));
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder().AddPolicy(CommunityRules.ModeratorsPolicy, p => p.RequireRole(AtlasRoles.Moderator, AtlasRoles.Admin));
 
         services.AddAntiforgery(o =>
         {
@@ -103,6 +104,7 @@ public static class IdentityModule
         services.AddScoped<MeReader>();
         services.AddScoped<Atlas.SharedKernel.Contracts.IUserContacts, UserContacts>();
         services.AddScoped<Atlas.SharedKernel.Contracts.IPeople, People>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.IPublicProfiles, Features.Profiles.PublicProfiles>();
         return services;
     }
 

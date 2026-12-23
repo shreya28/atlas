@@ -10,6 +10,8 @@ export type Profile = {
   bio: string | null
   homeCity: string | null
   visibility: Visibility
+  /** Listed under Travellers, with travel styles. Only with a public profile. */
+  discoverable: boolean
   avatarUrl: string | null
 }
 

@@ -22,7 +22,7 @@ internal sealed class TripDrafts(TripsDbContext db, ISender sender) : ITripDraft
             db.ChangeTracker.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             var created = await sender.Send(
-                new CreateTripCommand(userId, new CreateTripRequest(draft.Title, draft.StartDate, draft.StartDate.AddDays(draft.Days.Count - 1), draft.TimeZone, draft.Currency, null, [draft.PlaceSlug])),
+                new CreateTripCommand(userId, new CreateTripRequest(draft.Title, draft.StartDate, draft.StartDate.AddDays(draft.Days.Count - 1), draft.TimeZone, draft.Currency, null, draft.PlaceSlug is { } place ? [place] : [])),
                 cancellationToken).ConfigureAwait(false);
             if (!created.IsSuccess) return created.Error;
 

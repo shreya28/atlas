@@ -37,12 +37,21 @@ export const router = createBrowserRouter([
       { path: 'map', lazy: async () => ({ Component: (await import('@/pages/map/MapPage')).MapPage }) },
       { path: 'destinations/:slug', lazy: async () => ({ Component: (await import('@/pages/destinations/DestinationPage')).DestinationPage }) },
       { path: 'u/:handle', lazy: async () => ({ Component: (await import('@/pages/profile/PublicProfilePage')).PublicProfilePage }) },
+      { path: 'feed', lazy: async () => ({ Component: (await import('@/pages/community/FeedPage')).FeedPage }) },
+      { path: 'guides', lazy: async () => ({ Component: (await import('@/pages/community/GuidesPage')).GuidesPage }) },
+      { path: 'posts/new', lazy: async () => ({ Component: (await import('@/pages/community/ComposePage')).ComposePage }) },
+      { path: 'posts/:id', lazy: async () => ({ Component: (await import('@/pages/community/PostPage')).PostPage }) },
+      { path: 'collections', lazy: async () => ({ Component: (await import('@/pages/community/CollectionsPage')).CollectionsPage }) },
+      { path: 'collections/:id', lazy: async () => ({ Component: (await import('@/pages/community/SharedListPage')).SharedListPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }) },
       {
         // Pages holding a person's own data: guests are asked to sign in first.
         lazy: async () => ({ Component: (await import('@/components/account/RequireAccount')).RequireAccount }),
         children: [
           ...comingSoon.filter((item) => accountPaths.has(item.path)).map(modulePage),
+          { path: 'posts/:id/edit', lazy: async () => ({ Component: (await import('@/pages/community/ComposePage')).EditPostPage }) },
+          { path: 'travellers', lazy: async () => ({ Component: (await import('@/pages/community/TravellersPage')).TravellersPage }) },
+          { path: 'moderation', lazy: async () => ({ Component: (await import('@/pages/community/ModerationPage')).ModerationPage }) },
           { path: 'bucket-list', lazy: async () => ({ Component: (await import('@/pages/bucket-list/BucketListPage')).BucketListPage }) },
           { path: 'bucket-list/:id', lazy: async () => ({ Component: (await import('@/pages/bucket-list/CollectionPage')).CollectionPage }) },
           { path: 'trips', lazy: async () => ({ Component: (await import('@/pages/trips/TripsPage')).TripsPage }) },

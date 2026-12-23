@@ -21,6 +21,7 @@ public static class MemoriesModule
             .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
         services.AddScoped<MemoryAccess>();
         services.AddScoped<ShareNotices>();
+        services.AddScoped<IPhotoLibrary, PhotoLibrary>();
         services.AddScoped<ISearchSource, EntrySearchSource>();
         services.AddScoped<ISearchSource, MediaSearchSource>();
         services.AddSingleton<PhotoTurn>();

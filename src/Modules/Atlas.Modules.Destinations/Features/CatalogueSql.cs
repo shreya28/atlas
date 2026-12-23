@@ -167,6 +167,38 @@ internal sealed partial class CatalogueSql(DestinationsDbContext db)
         return result;
     }
 
+    public async Task<Dictionary<Guid, DestinationCard>> CardsAsync(Guid[] ids, Guid? viewer, CancellationToken ct)
+    {
+        var result = new Dictionary<Guid, DestinationCard>();
+        if (ids.Length == 0)
+        {
+            return result;
+        }
+
+        var parameters = new List<NpgsqlParameter> { new("ids", ids) };
+        var saved = viewer is null ? "false" : "EXISTS (SELECT 1 FROM destinations.saved_places s WHERE s.user_id = @viewer AND s.destination_id = d.id)";
+        if (viewer is not null)
+        {
+            parameters.Add(new NpgsqlParameter("viewer", viewer.Value));
+        }
+
+        var sql = $"""
+            SELECT d.id, {CardColumns}, {saved} AS is_saved
+            FROM destinations.destinations d
+            JOIN destinations.countries c ON c.code = d.country_code
+            WHERE d.id = ANY(@ids)
+            """;
+        var connection = await OpenAsync(ct).ConfigureAwait(false);
+        await using var command = Command(connection, sql, parameters);
+        await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        while (await reader.ReadAsync(ct).ConfigureAwait(false))
+        {
+            result[reader.GetGuid(0)] = ReadCard(reader);
+        }
+
+        return result;
+    }
+
     internal static string BuildWhere(CatalogueFilter filter, List<NpgsqlParameter> parameters)
     {
         var clauses = new List<string> { "true" };

@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- AI-M7 search your memories: describe a moment in your own words and find the journal entry, photo or video. It reads journal texts, captions and places, only your own, with a model on Atlas's own computers.
+- AI-M7 places that may fit: when no destination has the words you typed, the page suggests up to six whose descriptions come closest.
+- AI-M7 search index: words and meaning combined in PostgreSQL with pgvector. What is deleted leaves the index at once, and the model can be replaced without a gap.
+- AI-M7 tests: isolation between people, deletion while the index is being written, a change of model, and 32 questions with known answers against the real model.
 - M9 travel journal: write entries with a date, a place and photos. A journal is private, or shared for reading with the people on its trip.
 - M9 memories: photos and videos on a timeline by month and trip, with captions, places, albums and a viewer that works from the keyboard. 1 GB each.
 - M9 privacy: photos are saved again without their hidden details, and the place is kept only on request and shown only to you. Location and device details are wiped from videos.

@@ -20,7 +20,80 @@ _Last updated: 2026-12-23_
 | M7 Group travel and real-time | ✅ Complete | "M7 verification log" |
 | M8 Budget and expenses | ✅ Complete | "M8 verification log" |
 | M9 Travel journal and memories | ✅ Complete | "M9 verification log" |
-| M10 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+| AI-M7 Search by words and meaning | ✅ Complete | "AI-M7 verification log" |
+| M10 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+
+## AI-M7 verification log (2026-12-23)
+
+**Status: complete.** People can find their own memories by describing them, and get suggestions when no destination has the words they typed.
+
+### What was built
+
+- **Search your memories:** journal entries, photos and videos, found by words and by meaning. "The day we got engaged" finds the entry that never uses the word. Photos are found by caption and place; the pictures themselves are not looked at.
+- **Places that may fit:** up to six suggestions on the Destinations page when a search finds nothing and no filter is on.
+- **The index behind both:** text and vectors in PostgreSQL. How it works is in [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md), section 7.
+
+### Privacy
+
+- Only the local model reads this text. Nothing is sent to an AI company, and the privacy page says so.
+- A search looks only at one's own things, narrowed in SQL before anything is ranked, and checked again when the results are read.
+- What people search for is not stored and never appears in an address or a log.
+- Deleting an entry, a photo or an account removes its copy from the index at once.
+
+### Decisions (taken here, recorded for review)
+
+1. **Memories shared by others are not searched.** Who may see them can change at any moment.
+2. **No approximate vector index**, no VectorData abstraction: see the amendment to [ADR-0006](adr/0006-dotnet-rag-pipeline.md).
+3. **Suggestions are looser than memories** and are labelled "may fit".
+4. **Reranking and source attribution wait for AI-M8,** which will be the first to need them.
+5. **The database image is our own now:** the PostGIS image plus pgvector. The package isn't pinned, because its repository removes old versions.
+
+### Measured quality
+
+32 invented memories, 32 questions, the real model:
+
+| | recall@5 | MRR |
+|---|---|---|
+| Words alone | 0.56 | 0.56 |
+| Words and meaning | **0.95** | **0.92** |
+
+The limits were set with these same questions, so real use may do somewhat worse. Places have no such measurement: five descriptions were looked at by hand, and most suggestions fit.
+
+### Known limits
+
+- The model is mainly for English. Text in Tamil, Hindi and other languages is found by its exact words.
+- Unrelated questions sometimes return something: "cricket world cup final score" found 3 of the 32 memories.
+- Without Ollama, search compares words only, and the page says so.
+- Azure's PostgreSQL needs the `vector` extension allowed before M13.
+- CI has no running API, so the browser tests for search run only locally.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **420 and 43 passed** |
+| Search, memories and profile, real PostgreSQL and the real model | Local | **38 passed** |
+| Isolation | Integration tests | One's own only; a published search returns no private thing |
+| Deletion | Integration tests | Nothing left, also while the index was being written |
+| Change of model | Integration test | The old vectors serve until every passage has its new one |
+| Without the model | Integration test | Words still work, and the answer says so |
+| Frontend types, lint, unit tests | Local | clean; **86 passed** |
+| All browser tests, axe in both themes | Local, 4 screen sizes | 387 passed, 6 skipped, **3 failed** (below) |
+| Screens | Local, looked at | Desktop and phone |
+
+The three failures:
+
+- Two are the map's frame-rate test, as in M9. The map wasn't changed, and the test still has to be repeated on a quieter computer.
+- One check of colour contrast measured while the theme was still fading. The colours are fine once settled. The check now waits for the theme and passed six times in a row; it also failed twice in three repeats before the fix.
+
+### Found and fixed during the audit
+
+- Every write to the index failed at first, because the app's automatic retry of dropped connections doesn't allow plain transactions. The tests ran against the app's real setup and caught it.
+- Place descriptions used bare labels such as "wellness", which the model makes little of. They are now written out.
+- Long lists of sights drowned what a place is like. They have a passage of their own.
+- Excerpts began in the middle of a sentence without showing it.
+- Removing text from the index could be cut short when the browser disconnected. It now finishes.
 
 ## M9 verification log (2026-12-23)
 
@@ -81,6 +154,7 @@ Sharing holds only while both people are on the trip.
 | Memories journeys, two browsers, a real video, axe in both themes | Local, `memories.spec.ts` | **8 passed** (2 tests on 4 screen sizes) |
 | All other browser tests | Local, 4 screen sizes | 370 passed, 6 skipped, **4 failed at first** (below) |
 | Screens | Local, looked at | Desktop and phone |
+| Full suites, Release build, EF drift for nine contexts | CI, on the pull request and on main (`a8ec0b5`) | Passed; backend 616 passed, 9 skipped; browser tests 166 passed, 222 skipped (most need a running API) |
 
 The four failures:
 

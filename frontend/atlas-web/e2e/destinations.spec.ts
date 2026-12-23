@@ -5,7 +5,7 @@ import {
   servicesUp,
   signInThroughUi,
 } from './accounts'
-import { expect as baseExpect, test } from './fixtures'
+import { expect as baseExpect, settleTheme, test } from './fixtures'
 
 const expect = baseExpect.configure({ timeout: 15_000 })
 const cards = (page: import('@playwright/test').Page) =>
@@ -126,6 +126,28 @@ test.describe('catalogue', () => {
       .click()
     await expect(page.getByText('67 places', { exact: true })).toBeVisible()
     await expect(page).toHaveURL(/\/destinations$/)
+  })
+
+  test('a description that no place has word for word gets suggestions', async ({
+    page,
+  }) => {
+    await page.goto('/destinations?q=sandy+beaches+and+nightlife+please')
+    await expect(page.getByText('No places match')).toBeVisible()
+    const suggestions = page.getByRole('region', { name: 'Places that may fit' })
+    await expect(suggestions.getByRole('article').first()).toBeVisible()
+    expect(await suggestions.getByRole('article').count()).toBeLessThanOrEqual(6)
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await settleTheme(page, colorScheme)
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .disableRules('label-content-name-mismatch')
+        .analyze()
+      expect(violations.map((v) => v.id)).toEqual([])
+    }
+    // With a filter on, "try fewer filters" is the better advice.
+    await page.goto('/destinations?q=sandy+beaches+and+nightlife+please&continent=Asia')
+    await expect(page.getByText('No places match')).toBeVisible()
+    await expect(suggestions).toHaveCount(0)
   })
 
   test('the catalogue pages with “Show more places”', async ({ page }) => {

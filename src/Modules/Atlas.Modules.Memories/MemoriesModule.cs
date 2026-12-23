@@ -1,3 +1,4 @@
+using Atlas.AI.Contracts;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Modules.Memories.Features;
 using Atlas.Modules.Memories.Media;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Atlas.Modules.Memories;
 
-/// <summary>Travel journals, photos, videos and albums (M9). Private unless shared with a trip; never sent to an AI service.</summary>
+/// <summary>Travel journals, photos, videos and albums (M9). Private unless shared with a trip; never sent to an outside AI service (search uses a local model).</summary>
 public static class MemoriesModule
 {
     public static IServiceCollection AddMemoriesModule(this IServiceCollection services, string connectionString)
@@ -20,6 +21,8 @@ public static class MemoriesModule
             .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
         services.AddScoped<MemoryAccess>();
         services.AddScoped<ShareNotices>();
+        services.AddScoped<ISearchSource, EntrySearchSource>();
+        services.AddScoped<ISearchSource, MediaSearchSource>();
         services.AddSingleton<PhotoTurn>();
         services.AddSingleton<MediaStore>();
         services.AddScoped<IPersonalDataContributor, MemoriesPersonalData>();

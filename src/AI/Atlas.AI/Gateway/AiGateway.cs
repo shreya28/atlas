@@ -49,7 +49,7 @@ internal sealed partial class AiGateway(
         var inputs = request.Inputs!;
         var dimension = AiTaskCatalog.All[request.Task].EmbeddingDimension;
         return await RunSharedAsync<IReadOnlyList<ReadOnlyMemory<float>>>(
-            request.Task, request.DataClass, request.Caller, new { inputs, request.Purpose },
+            request.Task, request.DataClass, request.Caller, new { inputs, request.Purpose, request.Model },
             candidate => ProviderOptions(candidate)?.EmbeddingTimeoutSeconds ?? options.CurrentValue.Timeouts.EmbeddingSeconds,
             async (candidate, ct) =>
             {
@@ -65,7 +65,8 @@ internal sealed partial class AiGateway(
                 IReadOnlyList<ReadOnlyMemory<float>> vectors = [.. embeddings.Select(e => e.Vector)];
                 return (vectors, embeddings.Usage?.InputTokenCount, null);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken,
+            request.Model).ConfigureAwait(false);
     }
 
     private async Task<AiResult<T>> RunChatAsync<T>(AiChatRequest request, Type? structuredFor, Func<string, T> parse, CancellationToken cancellationToken)
@@ -122,13 +123,14 @@ internal sealed partial class AiGateway(
         object content,
         Func<RouteCandidate, int> timeoutSeconds,
         Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? onlyModel = null)
     {
         if (dataClass != DataClass.Public && caller.UserId is null)
-            return RunAsync(task, dataClass, caller, timeoutSeconds, call, cancellationToken);
+            return RunAsync(task, dataClass, caller, timeoutSeconds, call, onlyModel, cancellationToken);
         var owner = dataClass == DataClass.Public ? null : caller.UserId;
         var key = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { task, dataClass, owner, caller.Feature, content }, Json)));
-        return inFlight.RunAsync(key, ct => RunAsync(task, dataClass, caller, timeoutSeconds, call, ct), cancellationToken);
+        return inFlight.RunAsync(key, ct => RunAsync(task, dataClass, caller, timeoutSeconds, call, onlyModel, ct), cancellationToken);
     }
 
     private async Task<AiResult<T>> RunAsync<T>(
@@ -137,12 +139,17 @@ internal sealed partial class AiGateway(
         AiCaller caller,
         Func<RouteCandidate, int> timeoutSeconds,
         Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
+        string? onlyModel,
         CancellationToken cancellationToken)
     {
         var personConsent = dataClass == DataClass.Public || caller.UserId is not { } userId
             ? AiConsent.None
             : await consent.GetAsync(userId, caller.Feature, cancellationToken).ConfigureAwait(false);
         var plan = await router.PlanAsync(task, dataClass, personConsent, cancellationToken).ConfigureAwait(false);
+        if (onlyModel is not null)
+        {
+            plan = plan with { Candidates = [.. plan.Candidates.Where(c => c.Key == onlyModel)] };
+        }
 
         if (plan.Candidates.Count == 0)
         {

@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Asp.Versioning;
 using Atlas.Api.Features.Meta;
 using Atlas.Api.Infrastructure;
+using Atlas.Infrastructure.Http;
 using Atlas.Infrastructure;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
@@ -108,6 +109,11 @@ builder.Services.AddRateLimiter(o =>
             isMedia ? $"media {address}" : address,
             _ => new FixedWindowRateLimiterOptions { PermitLimit = isMedia ? mediaPerMinute : perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
     });
+    // Each search asks the local model once, so it is limited apart, by person or, signed out, by address.
+    var searchesPerMinute = builder.Configuration.GetValue("RateLimiting:SearchPermitPerMinute", 60);
+    o.AddPolicy(SearchRateLimit.Policy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.GetUserIdOrNull()?.ToString() ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = searchesPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.OnRejected = async (context, ct) =>
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))

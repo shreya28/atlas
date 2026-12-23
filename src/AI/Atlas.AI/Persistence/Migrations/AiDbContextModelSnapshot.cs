@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
@@ -21,6 +23,7 @@ namespace Atlas.AI.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Atlas.AI.Registry.ModelRecord", b =>
@@ -122,6 +125,110 @@ namespace Atlas.AI.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Atlas.AI.Retrieval.ChunkVector", b =>
+                {
+                    b.Property<Guid>("ChunkId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("chunk_id");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(241)
+                        .HasColumnType("character varying(241)")
+                        .HasColumnName("model");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(768)")
+                        .HasColumnName("embedding");
+
+                    b.HasKey("ChunkId", "Model")
+                        .HasName("pk_chunk_vectors");
+
+                    b.ToTable("chunk_vectors", "ai");
+                });
+
+            modelBuilder.Entity("Atlas.AI.Retrieval.IndexedChunk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<string>("Heading")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("heading");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordinal");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<NpgsqlTsVector>("Words")
+                        .IsRequired()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("words");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chunks");
+
+                    b.HasIndex("DocumentId", "Ordinal")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chunks_document_id_ordinal");
+
+                    b.ToTable("chunks", "ai");
+                });
+
+            modelBuilder.Entity("Atlas.AI.Retrieval.IndexedDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("IndexedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("indexed_at");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Stamp")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("stamp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_documents");
+
+                    b.HasIndex("OwnerId", "Source")
+                        .HasDatabaseName("ix_documents_owner_id_source");
+
+                    b.HasIndex("Source", "ItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_documents_source_item_id");
+
+                    b.ToTable("documents", "ai");
+                });
+
             modelBuilder.Entity("Atlas.AI.Spending.ProviderSpend", b =>
                 {
                     b.Property<string>("Provider")
@@ -149,6 +256,26 @@ namespace Atlas.AI.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_provider_spend_amount", "spent_usd >= 0");
                         });
+                });
+
+            modelBuilder.Entity("Atlas.AI.Retrieval.ChunkVector", b =>
+                {
+                    b.HasOne("Atlas.AI.Retrieval.IndexedChunk", null)
+                        .WithMany()
+                        .HasForeignKey("ChunkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_chunk_vectors_chunks_chunk_id");
+                });
+
+            modelBuilder.Entity("Atlas.AI.Retrieval.IndexedChunk", b =>
+                {
+                    b.HasOne("Atlas.AI.Retrieval.IndexedDocument", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_chunks_documents_document_id");
                 });
 #pragma warning restore 612, 618
         }

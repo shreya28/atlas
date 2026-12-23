@@ -1,3 +1,4 @@
+using Atlas.AI.Contracts;
 using Atlas.Modules.Memories.Domain;
 using Atlas.Modules.Memories.Persistence;
 using Atlas.SharedKernel.Contracts;
@@ -76,7 +77,7 @@ internal sealed class SaveJournalValidator : AbstractValidator<SaveJournalComman
     }
 }
 
-internal sealed class SaveJournalHandler(MemoriesDbContext db, MemoryAccess access, ShareNotices notices) : IRequestHandler<SaveJournalCommand, SavedResponse>
+internal sealed class SaveJournalHandler(MemoriesDbContext db, MemoryAccess access, ShareNotices notices, ISearchIndex index) : IRequestHandler<SaveJournalCommand, SavedResponse>
 {
     public async Task<Result<SavedResponse>> Handle(SaveJournalCommand request, CancellationToken cancellationToken)
     {
@@ -124,6 +125,11 @@ internal sealed class SaveJournalHandler(MemoriesDbContext db, MemoryAccess acce
             return MemoryErrors.Changed;
         }
 
+        if (request.JournalId is not null)
+        {
+            index.Changed(EntrySearchSource.SourceName, await db.Entries.Where(e => e.JournalId == journal.Id).Select(e => e.Id).ToListAsync(cancellationToken).ConfigureAwait(false));
+        }
+
         if (newlyShared)
         {
             await notices.SendAsync(request.UserId, journal.TripId!.Value, "a journal", $"/journal/{journal.Id}", cancellationToken).ConfigureAwait(false);
@@ -136,11 +142,16 @@ internal sealed class SaveJournalHandler(MemoriesDbContext db, MemoryAccess acce
 /// <summary>Deletes the journal and what was written in it. Its photos stay under Travel memories.</summary>
 internal sealed record DeleteJournalCommand(Guid UserId, Guid JournalId) : IRequest<Unit>;
 
-internal sealed class DeleteJournalHandler(MemoriesDbContext db) : IRequestHandler<DeleteJournalCommand, Unit>
+internal sealed class DeleteJournalHandler(MemoriesDbContext db, ISearchIndex index) : IRequestHandler<DeleteJournalCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteJournalCommand request, CancellationToken cancellationToken)
     {
-        await db.Journals.Where(j => j.Id == request.JournalId && j.OwnerId == request.UserId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        var entries = await db.Entries.Where(e => e.JournalId == request.JournalId).Select(e => e.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (await db.Journals.Where(j => j.Id == request.JournalId && j.OwnerId == request.UserId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0)
+        {
+            await index.RemoveAsync(EntrySearchSource.SourceName, entries, CancellationToken.None).ConfigureAwait(false);
+        }
+
         return Unit.Value; // Someone else's, or already gone: nothing happens, and nothing is said about it.
     }
 }
@@ -161,7 +172,7 @@ internal sealed class SaveEntryValidator : AbstractValidator<SaveEntryCommand>
     }
 }
 
-internal sealed class SaveEntryHandler(MemoriesDbContext db) : IRequestHandler<SaveEntryCommand, SavedResponse>
+internal sealed class SaveEntryHandler(MemoriesDbContext db, ISearchIndex index) : IRequestHandler<SaveEntryCommand, SavedResponse>
 {
     public async Task<Result<SavedResponse>> Handle(SaveEntryCommand request, CancellationToken cancellationToken)
     {
@@ -230,18 +241,24 @@ internal sealed class SaveEntryHandler(MemoriesDbContext db) : IRequestHandler<S
             return MemoryErrors.Changed;
         }
 
+        index.Changed(EntrySearchSource.SourceName, [entry.Id]);
         return new SavedResponse(entry.Id);
     }
 }
 
 internal sealed record DeleteEntryCommand(Guid UserId, Guid JournalId, Guid EntryId) : IRequest<Unit>;
 
-internal sealed class DeleteEntryHandler(MemoriesDbContext db) : IRequestHandler<DeleteEntryCommand, Unit>
+internal sealed class DeleteEntryHandler(MemoriesDbContext db, ISearchIndex index) : IRequestHandler<DeleteEntryCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteEntryCommand request, CancellationToken cancellationToken)
     {
-        await db.Entries.Where(e => e.Id == request.EntryId && e.JournalId == request.JournalId && db.Journals.Any(j => j.Id == e.JournalId && j.OwnerId == request.UserId))
+        var deleted = await db.Entries.Where(e => e.Id == request.EntryId && e.JournalId == request.JournalId && db.Journals.Any(j => j.Id == e.JournalId && j.OwnerId == request.UserId))
             .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        if (deleted > 0)
+        {
+            await index.RemoveAsync(EntrySearchSource.SourceName, [request.EntryId], CancellationToken.None).ConfigureAwait(false);
+        }
+
         return Unit.Value;
     }
 }

@@ -145,21 +145,7 @@ public sealed class CatalogueSeeder(DestinationsDbContext db, IClock clock)
     }
 
     /// <summary>Lower-case, accents removed: "Reykjavík" → "reykjavik", "Hội An" → "hoi an".</summary>
-    public static string Fold(string value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        var decomposed = value.Normalize(NormalizationForm.FormD);
-        var builder = new StringBuilder(decomposed.Length);
-        foreach (var c in decomposed)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                builder.Append(c switch { 'đ' or 'Đ' => 'd', 'ø' or 'Ø' => 'o', 'ł' or 'Ł' => 'l', _ => c });
-            }
-        }
-
-        return builder.ToString().Normalize(NormalizationForm.FormC).ToLowerInvariant().Trim();
-    }
+    public static string Fold(string value) => Atlas.SharedKernel.Text.TextFolding.Fold(value);
 
     /// <summary>The same slug gets the same id in every environment, so links and test fixtures stay stable.</summary>
     internal static Guid StableId(string slug)

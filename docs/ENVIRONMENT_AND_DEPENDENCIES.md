@@ -31,7 +31,7 @@ Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so t
 | .NET runtime / SDK | **10.0.16 / 10.0.405** | LTS, supported until **2028-11-14**. .NET 11 (released Nov 2026) is STS, so the brief's choice of 10 LTS stands |
 | EF Core | 10.0.16 | Stay on the 10.x line. EF Core 11.x is for .NET 11 |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Supports NetTopologySuite (PostGIS) through `Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite` |
-| Pgvector.EntityFrameworkCore | 0.3.0 | Added only at AI-M7 |
+| Pgvector.EntityFrameworkCore | 0.3.0 | Added in AI-M7. The database image is built from `infrastructure/docker/postgres` (PostGIS image plus pgvector, 1.0.0 when built on 2026-12-23) |
 | Microsoft.AspNetCore.OpenApi | 10.0.16 | Built-in OpenAPI document generation; UI through Scalar or Swagger UI |
 | Aspire (AppHost / hosting packages) | 17.0.x | Version numbers are no longer tied to .NET. Compatibility with net10 is confirmed at M1 install. The default Postgres image is 18; **pin our own PostGIS image** |
 | Microsoft.Extensions.AI | 11.1.0 | Provider-neutral `IChatClient` / `IEmbeddingGenerator` (works on net10) |

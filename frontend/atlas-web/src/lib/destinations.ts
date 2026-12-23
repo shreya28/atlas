@@ -86,6 +86,16 @@ export function useDestinationSearch(params: SearchParams) {
   })
 }
 
+/** Places that fit a description, for when nothing has the words that were typed. */
+export function usePlaceSuggestions(text: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...catalogueKey, 'suggestions', text],
+    queryFn: ({ signal }) => apiGet<{ items: DestinationCard[]; byMeaning: boolean }>(`/api/v1/destinations/suggestions?${new URLSearchParams({ q: text })}`, { signal }),
+    staleTime: 60_000,
+    enabled,
+  })
+}
+
 export function useDestinationRow(params: SearchParams, enabled = true) {
   return useQuery({
     queryKey: [...catalogueKey, 'row', params],

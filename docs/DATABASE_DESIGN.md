@@ -114,7 +114,10 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 - `provider_spend` (AI-M5, as built): provider varchar(40), month date (first day, UTC), spent_usd numeric(19,10) ≥ 0, updated_at; PK (provider, month). Holds settled costs plus the worst case of calls not settled yet
 - `usage_records` (id, at, task, agent, provider, model, outcome, latency_ms, tokens_in, tokens_out, est_cost_usd numeric, was_fallback, user_hash), **partitioned by month**
 - `provider_quota_state`: **not built.** AI-M6 keeps limits in memory (see "AI-M6 verification log"); revisit in M13
-- `documents` / `chunks` (id, document_id, owner_id null, visibility, text, tsv tsvector, embedding vector(768), embedding_model, embedding_version, metadata jsonb). HNSW index on embedding, GIN on tsv
+- Search index (AI-M7, as built, migration `AiSearchIndex`, extension `vector`). All of it can be rebuilt from the modules' own tables:
+  - `documents`: id PK; source varchar(40), item_id, **unique (source, item_id)**; owner_id null (null means published); stamp varchar(100) (changes when the text does); indexed_at. Index (owner_id, source)
+  - `chunks`: id PK; document_id → `documents` (cascade), ordinal, unique together; heading, text; words tsvector (title A, context B, text)
+  - `chunk_vectors`: PK (chunk_id → `chunks` (cascade), model varchar(241)); embedding vector(768)
 
 ### `expenses` (M8, as built)
 

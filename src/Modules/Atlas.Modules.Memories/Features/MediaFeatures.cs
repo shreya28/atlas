@@ -1,4 +1,5 @@
 using System.Globalization;
+using Atlas.AI.Contracts;
 using Atlas.Modules.Memories.Domain;
 using Atlas.Modules.Memories.Media;
 using Atlas.Modules.Memories.Persistence;
@@ -211,7 +212,7 @@ internal sealed class EditMediaValidator : AbstractValidator<EditMediaCommand>
     }
 }
 
-internal sealed class EditMediaHandler(MemoriesDbContext db, MemoryAccess access) : IRequestHandler<EditMediaCommand, MediaResponse>
+internal sealed class EditMediaHandler(MemoriesDbContext db, MemoryAccess access, ISearchIndex index) : IRequestHandler<EditMediaCommand, MediaResponse>
 {
     public async Task<Result<MediaResponse>> Handle(EditMediaCommand request, CancellationToken cancellationToken)
     {
@@ -236,13 +237,14 @@ internal sealed class EditMediaHandler(MemoriesDbContext db, MemoryAccess access
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        index.Changed(MediaSearchSource.SourceName, [media.Id]);
         return MemoryAccess.ToResponse(media, request.UserId);
     }
 }
 
 internal sealed record DeleteMediaCommand(Guid UserId, Guid MediaId) : IRequest<Unit>;
 
-internal sealed class DeleteMediaHandler(MemoriesDbContext db, MediaStore store) : IRequestHandler<DeleteMediaCommand, Unit>
+internal sealed class DeleteMediaHandler(MemoriesDbContext db, MediaStore store, ISearchIndex index) : IRequestHandler<DeleteMediaCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteMediaCommand request, CancellationToken cancellationToken)
     {
@@ -251,6 +253,7 @@ internal sealed class DeleteMediaHandler(MemoriesDbContext db, MediaStore store)
             // Files first: if that fails, the photo is still listed and can be deleted again.
             await store.DeleteAsync(request.UserId, request.MediaId, cancellationToken).ConfigureAwait(false);
             await db.Media.Where(m => m.Id == request.MediaId && m.OwnerId == request.UserId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await index.RemoveAsync(MediaSearchSource.SourceName, [request.MediaId], CancellationToken.None).ConfigureAwait(false);
         }
 
         return Unit.Value;

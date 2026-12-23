@@ -57,7 +57,8 @@ public enum EmbedPurpose
     Query,
 }
 
-public sealed record AiEmbedRequest(string Task, DataClass DataClass, AiCaller Caller, IReadOnlyList<string> Inputs, EmbedPurpose Purpose);
+/// <param name="Model">"Provider/model" when only that one will do, because the vectors are compared with others it made. Null lets the gateway choose.</param>
+public sealed record AiEmbedRequest(string Task, DataClass DataClass, AiCaller Caller, IReadOnlyList<string> Inputs, EmbedPurpose Purpose, string? Model = null);
 
 /// <summary>A person's AI choices for one feature, as recorded by the product (M6 records them; until then nobody has consented).</summary>
 public sealed record AiConsent(bool ProcessingNoticeAcknowledged, bool CloudForPrivateData)

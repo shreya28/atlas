@@ -8,6 +8,9 @@ on:
     paths: &ai-paths
       - 'src/AI/**'
       - 'tests/Atlas.AiProviderTests/**'
+      - 'tests/Atlas.IntegrationTests/SearchTests.cs'
+      - 'tests/Atlas.IntegrationTests/GoldenMemories.cs'
+      - 'infrastructure/docker/postgres/**'
       - '.github/workflows/ollama.yml'
   pull_request:
     paths: *ai-paths
@@ -39,3 +42,24 @@ jobs:
         env:
           ATLAS_OLLAMA: container
         run: dotnet test --project tests/Atlas.AiProviderTests --no-build -c Release -- --filter-class "*OllamaServerTests" --output Detailed --show-live-output on
+
+  search:
+    name: Search quality (golden set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Start Ollama with the embedding model
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.40.25
+          timeout 60 sh -c 'until curl -sf http://127.0.0.1:11434/api/version; do sleep 1; done'
+          docker exec ollama ollama pull nomic-embed-text:v1.5
+      - name: Build
+        run: dotnet build tests/Atlas.IntegrationTests -c Release
+      - name: Test
+        env:
+          ATLAS_OLLAMA_URL: http://127.0.0.1:11434
+        run: dotnet test --project tests/Atlas.IntegrationTests --no-build -c Release -- --filter-method "*SearchTests.Golden_set*" --output Detailed --show-live-output on

@@ -19,6 +19,7 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M7 | `trips/invitations*`, `trips/{id}/members*`, `ideas*`, `messages*`, `documents/{id}/sharing`, `notifications*`, `/hubs/live` (below) |
 | M8 | `expenses`, `exchange-rates`, `trips/{id}/expenses*`, `trips/{id}/settlements*`, `trips/{id}/budget` (below) |
 | M9 | `journals*`, `media*`, `albums*` (below) |
+| AI-M7 | `memories/search`, `destinations/suggestions` (below) |
 | M10+ | *added as implemented* |
 
 ## M1 endpoints
@@ -32,6 +33,15 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## AI-M7 endpoints
+
+| Method and path | Auth | Request | Response |
+|---|---|---|---|
+| `POST /api/v1/memories/search` | signed in | `{ text }`, up to 200 characters | `{ items: [{ date, media, entry }], byMeaning }`, best match first, at most 30. Only one's own |
+| `GET /api/v1/destinations/suggestions?q=` | none | up to 100 characters | `{ items: DestinationCard[], byMeaning }`, at most 6 |
+
+`byMeaning` is `false` when only words could be compared, because the local model did not answer. The memories search is a POST so that its text never appears in an address or a log. Both allow 60 requests a minute per person or address, within the general 600.
 
 ## M9 endpoints
 

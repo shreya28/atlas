@@ -6,6 +6,7 @@ using Atlas.Modules.Destinations.Seed;
 using Atlas.Modules.Identity.Persistence;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Images;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,14 @@ namespace Atlas.IntegrationTests;
 /// </summary>
 public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgis/postgis:18-3.6")
+    // The same image as local development, built from the repository; after the first time Docker has it ready.
+    private readonly IFutureDockerImage _database = new ImageFromDockerfileBuilder()
+        .WithDockerfileDirectory(CommonDirectoryPath.GetGitDirectory(), "infrastructure/docker/postgres")
+        .WithName("atlas-postgres:18")
+        .WithCleanUp(false)
+        .Build();
+
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("atlas-postgres:18")
         .WithDatabase("atlas")
         .WithUsername("atlas")
         .WithPassword("integration-tests-only")
@@ -46,6 +54,7 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
     public async ValueTask InitializeAsync()
     {
+        await _database.CreateAsync();
         await Task.WhenAll(_postgres.StartAsync(), _azurite.StartAsync(), _mailpit.StartAsync());
         Mail = new Mailpit(new Uri($"http://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(8025)}"));
 
@@ -130,6 +139,9 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // Tests send due reminders themselves (ReminderDispatcher), so the timer stays off.
         builder.UseSetting("Trips:ReminderIntervalSeconds", "0");
         builder.UseSetting("Expenses:RatesIntervalHours", "0");
+        builder.UseSetting("RateLimiting:SearchPermitPerMinute", "10000");
+        // Tests bring the search index up to date themselves (SearchIndexer).
+        builder.UseSetting("Ai:Search:CheckHours", "0");
     }
 
     public override async ValueTask DisposeAsync()

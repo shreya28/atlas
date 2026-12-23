@@ -5,6 +5,7 @@ import { EmptyState, LoadError } from '@/components/destinations/States'
 import { SelectField } from '@/components/forms/fields'
 import { CollectionDialog } from '@/components/memories/CollectionDialog'
 import { Cover, MediaGrid } from '@/components/memories/MediaGrid'
+import { MemoryResults, MemorySearchBox } from '@/components/memories/MemorySearch'
 import { MediaViewer } from '@/components/memories/MediaViewer'
 import { UploadPanel } from '@/components/memories/UploadPanel'
 import { Button } from '@/components/ui/button'
@@ -16,11 +17,33 @@ import { cn } from '@/lib/utils'
 export function MemoriesPage() {
   const [params] = useSearchParams()
   const albums = params.get('view') === 'albums'
+  const [term, setTerm] = useState('')
+  const [round, setRound] = useState(0) // A new box, emptied, after "Clear search".
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
       <h1 className="font-display text-display-md text-ink">Travel memories</h1>
       <p className="mt-2 max-w-xl text-lg text-ink-muted">Your photos and videos, by day and by trip. Only you can see them, unless you put one in a journal or album that you share.</p>
-      <nav aria-label="Memories" className="mt-6 flex gap-6 border-b border-line">
+      <MemorySearchBox key={round} term={term} onSearch={setTerm} />
+      {term ? (
+        <MemoryResults
+          key={term}
+          term={term}
+          onClear={() => {
+            setTerm('')
+            setRound(round + 1)
+          }}
+        />
+      ) : (
+        <Browse albums={albums} />
+      )}
+    </div>
+  )
+}
+
+function Browse({ albums }: { albums: boolean }) {
+  return (
+    <>
+      <nav aria-label="Memories" className="mt-8 flex gap-6 border-b border-line">
         {[
           { label: 'Timeline', to: '/memories', current: !albums },
           { label: 'Albums', to: '/memories?view=albums', current: albums },
@@ -36,7 +59,7 @@ export function MemoriesPage() {
         ))}
       </nav>
       <div className="mt-8">{albums ? <Albums /> : <Timeline />}</div>
-    </div>
+    </>
   )
 }
 

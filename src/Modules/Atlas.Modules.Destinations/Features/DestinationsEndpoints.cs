@@ -35,6 +35,11 @@ internal static class DestinationsEndpoints
                 (await sender.Send(new GetDestinationFiltersQuery(), ct).ConfigureAwait(false)).ToHttpResult())
             .WithSummary("The countries, continents, trip styles and kinds that the catalogue contains, for building filters.");
 
+        destinations.MapGet("/suggestions", async ([FromQuery(Name = "q")] string? text, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new SuggestPlacesQuery(text, user.GetUserIdOrNull()), ct).ConfigureAwait(false)).ToHttpResult())
+            .RequireRateLimiting(SearchRateLimit.Policy)
+            .WithSummary("Up to six places that fit a description, by meaning and by words. byMeaning is false when only words could be compared.");
+
         destinations.MapGet("/{slug}", async (string slug, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new GetDestinationQuery(slug, user.GetUserIdOrNull()), ct).ConfigureAwait(false)).ToHttpResult())
             .WithSummary("One place with its sources, the closest places in the catalogue and, when signed in, whether you saved or visited it.");

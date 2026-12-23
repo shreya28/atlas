@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Browser, Page } from '@playwright/test'
 import { createVerifiedUser, servicesUp, signInThroughUi } from './accounts'
-import { expect as baseExpect, test } from './fixtures'
+import { expect as baseExpect, settleTheme, test } from './fixtures'
 
 const expect = baseExpect.configure({ timeout: 15_000 })
 
@@ -50,8 +50,7 @@ const noSideScroll = async (page: Page) =>
 /** Both themes, by the same rules as the other specs (group.spec.ts says why one is off). */
 const accessible = async (page: Page) => {
   for (const colorScheme of ['dark', 'light'] as const) {
-    await page.emulateMedia({ colorScheme })
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
+    await settleTheme(page, colorScheme)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).disableRules('label-content-name-mismatch').analyze()
     expect(violations.map((v) => `${colorScheme} ${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
   }
@@ -211,5 +210,61 @@ test.describe('journal and memories', () => {
     await expect(page.getByRole('list', { name: 'Albums' })).toContainText('Best of Goa')
     await accessible(page)
     await noSideScroll(page)
+  })
+
+  test('memories are found by what they are about', async ({ page, request }) => {
+    test.setTimeout(180_000)
+    const asha = await createVerifiedUser(request, 'Asha Rao')
+    await signInThroughUi(page, asha.email)
+    const journal = ((await (await send(page, 'post', '/api/v1/journals', { title: 'Rajasthan with Meera', visibility: 'private' })).json()) as { id: string }).id
+    const write = async (title: string, place: string, body: string) =>
+      send(page, 'post', `/api/v1/journals/${journal}/entries`, { title, place, body, date: fromToday(-20) })
+    await write('Up before the crowds', 'Jaipur', `We climbed to Amber Fort at six.${'\n\nThe light came over the ridge.'.repeat(40)}`)
+    await write('Night in the dunes', 'Jaisalmer', 'Rode out on a grumpy camel. We lay on blankets and counted shooting stars.')
+    await page.goto('/memories')
+    await page.getByLabel('Add photos and videos', { exact: true }).and(page.locator('input')).setInputFiles([await photo(page, 'one.jpg', 20)])
+    await expect(page.getByText('1 added.')).toBeVisible()
+    const id = ((await (await page.request.get('/api/v1/media?mediaOnly=true')).json()) as { items: { media: { id: string } }[] }).items[0]!.media.id
+    await send(page, 'put', `/api/v1/media/${id}`, { caption: 'Camel at the well', place: 'Jaisalmer', date: fromToday(-20), tripId: null, keepLocation: false })
+
+    const search = page.getByRole('search').getByRole('searchbox', { name: 'Search your memories' })
+    const found = page.getByRole('list', { name: 'Memories found' }).getByRole('listitem')
+    // The index follows within moments; ask again until it has.
+    await expect(async () => {
+      await search.fill('camel')
+      await search.press('Enter')
+      await expect(found).toHaveCount(2, { timeout: 2000 })
+    }).toPass({ timeout: 60_000 })
+    await expect(page).toHaveURL(/\/memories$/)
+    await noSideScroll(page)
+    await accessible(page)
+
+    await found.getByRole('button', { name: 'Camel at the well' }).click()
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Camel at the well' })).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await search.fill('zzyzx')
+    await search.press('Enter')
+    await expect(page.getByText('Nothing found')).toBeVisible()
+    await accessible(page)
+    await page.getByRole('button', { name: 'Clear search' }).click()
+    await expect(search).toHaveValue('')
+    await expect(page.getByRole('navigation', { name: 'Memories' })).toBeVisible()
+
+    // A result leads to the entry itself, also far down a journal.
+    await search.fill('shooting stars')
+    await search.press('Enter')
+    await found.getByRole('link', { name: 'Night in the dunes' }).click()
+    await expect(page.getByRole('article', { name: 'Night in the dunes' })).toBeInViewport()
+
+    // Deleted, and no longer found.
+    await page.getByRole('button', { name: 'Delete Night in the dunes' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete entry' }).click()
+    await expect(page.getByRole('article', { name: 'Night in the dunes' })).toHaveCount(0)
+    await page.goto('/memories')
+    await search.fill('shooting stars')
+    await search.press('Enter')
+    await expect(page.getByText('Nothing found').or(found.first())).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Night in the dunes' })).toHaveCount(0)
   })
 })

@@ -1,3 +1,4 @@
+using Atlas.AI.Contracts;
 using Atlas.Modules.Memories.Domain;
 using Atlas.Modules.Memories.Media;
 using Atlas.Modules.Memories.Persistence;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Atlas.Modules.Memories.Features;
 
 /// <summary>"Download my data" holds everything written, and an address for each photo and video. Deleting the account deletes all of it.</summary>
-internal sealed class MemoriesPersonalData(MemoriesDbContext db, MediaStore store) : IPersonalDataContributor
+internal sealed class MemoriesPersonalData(MemoriesDbContext db, MediaStore store, ISearchIndex index) : IPersonalDataContributor
 {
     public string Section => "memories";
 
@@ -42,6 +43,9 @@ internal sealed class MemoriesPersonalData(MemoriesDbContext db, MediaStore stor
         await db.Albums.Where(a => a.OwnerId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Media.Where(m => m.OwnerId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Journals.Where(j => j.OwnerId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        // The search index holds copies of the same words. After the originals, so that they can't be copied again.
+        await index.RemoveOwnerAsync(EntrySearchSource.SourceName, userId, CancellationToken.None).ConfigureAwait(false);
+        await index.RemoveOwnerAsync(MediaSearchSource.SourceName, userId, CancellationToken.None).ConfigureAwait(false);
     }
 }
 

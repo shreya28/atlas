@@ -134,13 +134,20 @@ The reason: free tiers (Gemini free in particular) may use prompts to improve pr
 
 ## 7. Retrieval (RAG), independent of the LLM (AI-M7, ADR-0006)
 
-Pipeline: ingest (destination guides, curated notes, the user's own journal for "search my memories") → text extraction → chunking (≈ 500 tokens, 15 % overlap, heading-aware) → metadata (source, owner, visibility, language, location) → embeddings (Ollama `nomic-embed-text`, 768-d) → `pgvector` column with an HNSW index plus a Postgres `tsvector` → **hybrid search** (BM25-like FTS + vector, merged by reciprocal-rank fusion) → optional rerank (a small local cross-encoder or an LLM rerank, behind a flag) → context assembly with **source attribution** IDs → the LLM.
+As built. It serves two features: "Search your memories" (one's own journal entries, captions and places) and "Places that may fit" on the Destinations page.
 
-- The same retrieved context can be passed to any provider, so a provider failure never invalidates retrieval.
-- An embedding failure falls back to keyword-only search (labelled as such).
-- `embedding_model` and `embedding_version` are stored per chunk. A model change starts a background re-embed. Old vectors stay queryable until the switch-over.
-- Owner and visibility filters are applied **in SQL before ranking**, so no other user's private chunk can ever reach the prompt.
-- Retrieval evaluation: a golden set of queries → expected chunk IDs; recall@k and MRR tracked in CI.
+**Indexing.** A module implements `ISearchSource` for its own things and reports changes through `ISearchIndex.Changed`. `SearchWorker` applies them at once, and compares everything at start-up and every `Ai:Search:CheckHours` (6), so a missed change heals itself. Texts are split into passages of about 500 tokens with 15% overlap, at headings, paragraphs and sentences, and stored with a word index and a vector.
+
+**Searching.** One SQL statement first narrows everything to the owner and the source, then ranks it twice, by words (PostgreSQL full text) and by meaning (cosine distance), and merges both lists by reciprocal-rank fusion (k = 60, 50 per list). The module then reads the results again from its own tables, with its own owner check: the index decides the order, never what may be seen.
+
+- **Private text stays here.** All embedding is `UserContentPrivate`, so only the local model (`nomic-embed-text:v1.5`, 768 dimensions) can do it. Without it, search works by words alone and says so.
+- **Deleting.** Deleting an item or an account removes it from the index in the same request. Database locks stop a worker that is busy with the same item from writing it back.
+- **Changing the model.** Vectors belong to a model and those of different models are never compared. New ones are made beside the old, the search uses whichever covers more, and the old go when none are missing.
+- **Limits of distance.** A memory counts as related up to a cosine distance of 0.45 and within 0.08 of the best one. Suggestions of places go to 0.53, and the page says that they *may* fit. Both numbers were measured, not guessed; they belong to this model and must be measured again with another.
+- **No vector index (HNSW), on purpose.** The owner filter leaves at most a few thousand passages, and an exact comparison of those can't miss one. Add an index if published texts become very many.
+- **Languages.** The model is mainly for English, and so is the word index's handling of endings. Text in other languages is found by its exact words.
+- **Quality.** `SearchTests.Golden_set*`: 32 invented memories and 32 questions. `ollama.yml` runs it with the real model whenever AI code changes, and it fails below recall@5 0.90 or MRR 0.85.
+- **Left for AI-M8,** which will be the first to use them: reranking, and assembling context with source IDs for a language model.
 
 ## 8. Agents (AI-M8)
 

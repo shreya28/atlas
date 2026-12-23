@@ -7,6 +7,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Atlas.SharedKernel\Atlas.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\AI\Atlas.AI.Contracts\Atlas.AI.Contracts.csproj" />
     <ProjectReference Include="..\..\Atlas.Infrastructure\Atlas.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>

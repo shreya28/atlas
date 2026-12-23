@@ -20,6 +20,8 @@ docker compose -f infrastructure/docker/compose.yaml --env-file .env up -d
 cd frontend/atlas-web; npm install; npm run dev   # http://localhost:5173 (proxies /api to :5080)
 ```
 
+Search by meaning needs [Ollama](https://ollama.com) with `ollama pull nomic-embed-text:v1.5`; without it, search compares words only. If your database container is older than AI-M7, add `--build` to the compose command once: the image now includes pgvector, and your data stays.
+
 Tests: `dotnet test --solution Atlas.slnx` (needs Docker), `npm test`, `npx playwright test` (in `frontend/atlas-web`).
 
 ## Documentation

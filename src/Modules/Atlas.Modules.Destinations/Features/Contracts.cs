@@ -19,6 +19,9 @@ public sealed record DestinationCard(
 /// <summary>One page of results. Pass <see cref="NextCursor"/> back as <c>cursor</c> for the next page; null means the end.</summary>
 public sealed record DestinationPage(IReadOnlyList<DestinationCard> Items, int Total, string? NextCursor);
 
+/// <param name="ByMeaning">False when only words could be compared.</param>
+public sealed record PlaceSuggestions(IReadOnlyList<DestinationCard> Items, bool ByMeaning);
+
 public sealed record NearbyPlace(DestinationCard Place, double DistanceKm);
 
 public sealed record SourceNote(string Covers, string Source, string? Url, string? Licence);

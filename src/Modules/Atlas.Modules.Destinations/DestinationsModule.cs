@@ -17,6 +17,7 @@ public static class DestinationsModule
         services.AddDbContext<DestinationsDbContext>(o => o.UseDestinationsPostgres(connectionString));
         services.AddScoped<CatalogueSql>();
         services.AddScoped<CatalogueSeeder>();
+        services.AddScoped<Atlas.AI.Contracts.ISearchSource, PlaceSearchSource>();
         services.AddScoped<IPersonalDataContributor, DestinationsPersonalData>();
         services.AddScoped<Atlas.SharedKernel.Contracts.IPlaceDirectory, PlaceDirectory>();
         return services;

@@ -2,9 +2,9 @@
 // and opens the Aspire dashboard (logs, traces, metrics).
 var builder = DistributedApplication.CreateBuilder(args);
 
-// PostGIS-enabled PostgreSQL 18, pinned. pgvector is added with AI-M7 (custom image, see docs).
+// PostgreSQL 18 with PostGIS and pgvector, the same image as compose and the tests.
 var postgres = builder.AddPostgres("postgres")
-    .WithImage("postgis/postgis", "18-3.6")
+    .WithDockerfile("../../infrastructure/docker/postgres")
     .WithDataVolume("atlas-postgres-data")
     .WithLifetime(ContainerLifetime.Persistent);
 var atlasDb = postgres.AddDatabase("atlas");

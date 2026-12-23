@@ -5,7 +5,7 @@
 | Unit | xUnit v3 + AwesomeAssertions | Domain invariants (money, splits, itinerary rules), handlers with in-memory fakes, AI router/policy logic | every build |
 | Property-based | FsCheck (xUnit integration) | Settlement balancing, rounding, date-range logic | every build |
 | Architecture | ArchUnitNET or NetArchTest | Module boundaries, layer rules, no entities in endpoints | every build |
-| Integration | `WebApplicationFactory` + Testcontainers (PostGIS image, Redis, Azurite) | Real HTTP + real DB: auth flows, isolation, migrations, spatial queries, concurrency | every PR (needs Docker) |
+| Integration | `WebApplicationFactory` + Testcontainers (our PostGIS + pgvector image, Redis, Azurite) | Real HTTP + real DB: auth flows, isolation, migrations, spatial queries, concurrency | every PR (needs Docker) |
 | AI contract | Recorded provider responses (HTTP fixtures) + fault injection | Error taxonomy, fallback, circuit breaker, schema validation | every PR |
 | AI live smoke / eval | Real providers when keys exist | Scenario scoring, quota behaviour | nightly / manual; never blocks a PR on provider outages |
 | Frontend unit | Vitest + Testing Library | Hooks, forms, Zod schemas, components | every PR |

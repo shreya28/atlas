@@ -4,7 +4,8 @@ name: atlas
 
 services:
   postgres:
-    image: postgis/postgis:18-3.6
+    image: atlas-postgres:18
+    build: ./postgres
     # Run a real init (tini) as PID 1. Without it Postgres is PID 1 and adopts the healthcheck's orphaned
     # pg_isready when Docker kills a timed-out check; Postgres 18 treats that child's non-zero exit as a
     # crashed backend and restarts every connection (seen under E2E load, M2).

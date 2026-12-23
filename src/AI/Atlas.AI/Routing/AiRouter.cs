@@ -39,7 +39,11 @@ public enum ExclusionReason
 }
 
 /// <summary><paramref name="AfterSkipped"/>: a model that should have come first was left out because it is unwell or used up.</summary>
-public sealed record RouteCandidate(string Provider, string Model, IAiProvider Adapter, ModelRecord Record, bool AfterSkipped = false);
+public sealed record RouteCandidate(string Provider, string Model, IAiProvider Adapter, ModelRecord Record, bool AfterSkipped = false)
+{
+    /// <summary>"Provider/model", as in <see cref="AiEmbedRequest.Model"/>.</summary>
+    public string Key => $"{Provider}/{Model}";
+}
 
 public sealed record RouteExclusion(string Provider, ExclusionReason Reason, string Detail);
 

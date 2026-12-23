@@ -1,6 +1,6 @@
 import { ArrowLeft, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { CollectionDialog } from '@/components/memories/CollectionDialog'
 import { EntryDialog } from '@/components/memories/EntryDialog'
@@ -36,6 +36,11 @@ function JournalView({ journal }: { journal: Journal }) {
   const [dialog, setDialog] = useState<'edit' | 'delete' | 'entry' | null>(null)
   const [photo, setPhoto] = useState<string | null>(null)
   const media = journal.entries.flatMap((e) => e.media)
+  // From a search result: straight to that entry, once the journal is here.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
   return (
     <>
       <header className="mt-5 border-b border-line pb-6">
@@ -94,7 +99,7 @@ function Entry({ journal, entry: e, onPhoto }: { journal: Journal; entry: Journa
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const name = e.title ?? formatLongDate(e.date)
   return (
-    <article id={`entry-${e.id}`} aria-labelledby={`title-${e.id}`} className="py-8">
+    <article id={`entry-${e.id}`} aria-labelledby={`title-${e.id}`} className="scroll-mt-20 py-8">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={`title-${e.id}`} className="font-display text-display-sm text-ink [overflow-wrap:anywhere]">

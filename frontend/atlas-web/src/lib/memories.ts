@@ -33,6 +33,9 @@ export type EntryNote = { id: string; journalId: string; journalTitle: string; t
 export type TimelineItem = { date: string; media: MediaItem | null; entry: EntryNote | null }
 export type TimelinePage = { items: TimelineItem[]; nextCursor: string | null; storage: { usedBytes: number; limitBytes: number } }
 
+/** Best match first. Without `byMeaning` only the same words were looked for. */
+export type MemorySearch = { items: TimelineItem[]; byMeaning: boolean }
+
 // ---- Queries ----
 
 export const memoriesKey = ['memories'] as const
@@ -53,6 +56,10 @@ export function useTimeline(tripId: string, mediaOnly = false) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
 }
+
+/** Sent in the body, never in an address: what people look for in their journal is as private as the journal. */
+export const useMemorySearch = (text: string) =>
+  useQuery({ queryKey: [...memoriesKey, 'search', text], queryFn: () => apiSend<MemorySearch>('POST', '/api/v1/memories/search', { text }), gcTime: 0 })
 
 /** Every trip one is on, for choosing one: the next first, then the latest past ones. */
 export function useTripChoices(): TripTag[] {

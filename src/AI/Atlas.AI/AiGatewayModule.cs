@@ -4,6 +4,7 @@ using Atlas.AI.Gateway;
 using Atlas.AI.Persistence;
 using Atlas.AI.Registry;
 using Atlas.AI.Resilience;
+using Atlas.AI.Retrieval;
 using Atlas.AI.Routing;
 using Atlas.AI.Spending;
 using Atlas.Infrastructure.Persistence;
@@ -30,6 +31,11 @@ public static class AiGatewayModule
         services.AddSingleton<ISpendLedger, DatabaseSpendLedger>();
         services.AddAiGatewayCore();
         services.AddAiProviders();
+        services.AddSingleton<ChangeQueue>();
+        services.AddSingleton<EmbeddingSpace>();
+        services.AddScoped<SearchIndexer>();
+        services.AddScoped<ISearchIndex, SearchIndex>();
+        services.AddHostedService<SearchWorker>();
         return services;
     }
 
@@ -95,5 +101,5 @@ public static class AiGatewayModule
     }
 
     public static DbContextOptionsBuilder UseAiPostgres(this DbContextOptionsBuilder builder, string connectionString) =>
-        builder.UseAtlasPostgres(connectionString, AiDbContext.Schema, typeof(AiDbContext).Assembly);
+        builder.UseAtlasPostgres(connectionString, AiDbContext.Schema, typeof(AiDbContext).Assembly, npgsql => npgsql.UseVector());
 }

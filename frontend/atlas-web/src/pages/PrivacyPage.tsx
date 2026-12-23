@@ -104,6 +104,11 @@ export function PrivacyPage() {
                 Your journals, photos, videos and albums are yours alone. If you share a journal or album with a trip, the people on that trip
                 can see it, with the photos in it, for as long as you are both on the trip. We don’t send any of them to AI companies.
               </p>
+              <p>
+                So that you can search your memories by meaning, a program on our own computers reads your journal entries, captions and place
+                names and keeps a search index of them. It doesn’t look at the photos and videos themselves. Only your own searches use the
+                index, we don’t keep what you search for, and what you delete is deleted from the index too.
+              </p>
             </section>
             <section>
               <h2>Your choices</h2>

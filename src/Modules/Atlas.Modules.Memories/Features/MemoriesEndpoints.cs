@@ -34,6 +34,12 @@ internal static class MemoriesEndpoints
         journals.MapDelete("/{id:guid}/entries/{entryId:guid}", async (Guid id, Guid entryId, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteEntryCommand(user.GetUserId(), id, entryId), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()));
 
+        // A POST, so that what somebody looks for in their own journal is not written to logs or browser history with the address.
+        api.MapPost("/memories/search", async (SearchMemoriesRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new SearchMemoriesQuery(user.GetUserId(), body.Text ?? ""), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithTags("Memories").RequireAuthorization().RequireRateLimiting(SearchRateLimit.Policy)
+            .WithSummary("Searches your own journal entries, captions and places, by meaning and by words. Uses a local model only.");
+
         var media = api.MapGroup("/media").WithTags("Memories").RequireAuthorization();
         media.MapGet("", async (string? cursor, Guid? tripId, bool? mediaOnly, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new TimelineQuery(user.GetUserId(), cursor, tripId, mediaOnly ?? false), ct).ConfigureAwait(false)).ToHttpResult())

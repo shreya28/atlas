@@ -5,7 +5,7 @@ import { EmptyState, LoadError } from '@/components/destinations/States'
 import { PlaceCard, PlaceCardSkeleton, PlaceGrid } from '@/components/destinations/PlaceCard'
 import { SelectField } from '@/components/forms/fields'
 import { Button } from '@/components/ui/button'
-import { budgetTiers, monthNames, styleLabel, useDestinationFilters, useDestinationSearch, type SearchParams } from '@/lib/destinations'
+import { budgetTiers, monthNames, styleLabel, useDestinationFilters, useDestinationSearch, usePlaceSuggestions, type SearchParams } from '@/lib/destinations'
 import { cn } from '@/lib/utils'
 
 /** Reads the search from the address bar, so results can be bookmarked, shared and restored with Back. */
@@ -128,6 +128,7 @@ export function DestinationsPage() {
         ) : results.isError && items.length === 0 ? (
           <LoadError title="We couldn’t load destinations" error={results.error} onRetry={() => results.refetch()} />
         ) : items.length === 0 ? (
+          <>
           <EmptyState
             title="No places match"
             action={
@@ -138,6 +139,8 @@ export function DestinationsPage() {
           >
             {params.q ? `Nothing matches “${params.q}”${activeFilters ? ' with these filters' : ''}. Check the spelling or try a country or a style, such as “beaches”.` : 'Try fewer filters: each one has to match.'}
           </EmptyState>
+          {params.q && !activeFilters && <Suggestions text={params.q} />}
+          </>
         ) : (
           <>
             <PlaceGrid>
@@ -162,6 +165,28 @@ export function DestinationsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+/** For descriptions such as “quiet beaches”, which no place has word for word. Stays away when it has nothing to add. */
+function Suggestions({ text }: { text: string }) {
+  const suggestions = usePlaceSuggestions(text, true)
+  const items = suggestions.data?.items ?? []
+  if (items.length === 0) return null
+  return (
+    <section aria-labelledby="suggestions" className="mt-10">
+      <h2 id="suggestions" className="font-display text-display-sm text-ink">
+        Places that may fit
+      </h2>
+      <p className="mt-1 text-ink-muted">Chosen because their descriptions come closest to what you typed.</p>
+      <div className="mt-5">
+        <PlaceGrid>
+          {items.map((place) => (
+            <PlaceCard key={place.slug} place={place} />
+          ))}
+        </PlaceGrid>
+      </div>
+    </section>
   )
 }
 

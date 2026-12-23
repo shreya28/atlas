@@ -31,6 +31,11 @@ public sealed record AlbumSummary(Guid Id, string Title, TripTag? Trip, string V
 
 public sealed record AlbumResponse(Guid Id, string Title, TripTag? Trip, string Visibility, bool IsMine, string Author, uint Version, IReadOnlyList<MediaResponse> Items);
 
+public sealed record SearchMemoriesRequest(string? Text);
+
+/// <summary>Best first. <paramref name="ByMeaning"/> is false when only words could be compared.</summary>
+public sealed record MemorySearchResponse(IReadOnlyList<TimelineItem> Items, bool ByMeaning);
+
 public sealed record StorageUse(long UsedBytes, long LimitBytes);
 
 public sealed record EntryNote(Guid Id, Guid JournalId, string JournalTitle, string? Title, string Excerpt, string? Place);

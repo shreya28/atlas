@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 
 let apiUp: boolean | undefined
 
@@ -43,5 +43,15 @@ export const test = base.extend<{ consoleErrors: string[]; expectApiErrors: bool
 })
 
 export { expect }
+
+/**
+ * Switches the theme and waits until every colour has arrived. The page notices the switch a moment later and then
+ * fades, and a colour measured on the way there is neither theme's.
+ */
+export async function settleTheme(page: Page, colorScheme: 'dark' | 'light') {
+  await page.emulateMedia({ colorScheme })
+  await page.waitForFunction((dark) => document.documentElement.classList.contains('dark') === dark, colorScheme === 'dark')
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
+}
 
 export const isMobile = (width: number | undefined) => (width ?? 1440) < 1024

@@ -17,7 +17,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M5 | `trips*` (below) |
 | M6 | `planner/*` (below) |
 | M7 | `trips/invitations*`, `trips/{id}/members*`, `ideas*`, `messages*`, `documents/{id}/sharing`, `notifications*`, `/hubs/live` (below) |
-| M8+ | *added as implemented* |
+| M8 | `expenses`, `exchange-rates`, `trips/{id}/expenses*`, `trips/{id}/settlements*`, `trips/{id}/budget` (below) |
+| M9+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -30,6 +31,25 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M8 endpoints
+
+Under `/api/v1`. A trip you are not on answers `404 trips.not_found`. Amounts are JSON numbers with at most the currency's own decimals. Categories: `stay, transport, food, activities, shopping, fees, other`.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /expenses` | – | your trips: `[{ tripId, title, startDate, endDate, currency, spent, budget, yourBalance, expenses }]` |
+| `GET /exchange-rates?from&to&on` | – | `{ from, to, rate, date, source }`: the rate of that day or the last one up to 10 days before; `rate` and `date` are null when there is none |
+| `GET /trips/{id}/expenses` | – | the whole ledger: `currency, digits, canAdd, isOwner, budget, spent, byCategory, byDay, people, balances, toSettle, expenses, settlements` |
+| `POST /trips/{id}/expenses` (owner, editor) | `{ description, category, date, amount, currency, rate?, paidBy, method (equal\|exact\|percent\|shares), shares: [{ userId, weight? }], notes? }`, header `Idempotency-Key` (UUID) | `201 { id }`; `400` field errors; `403 expenses.view_only`; `409 expenses.full` (1000) |
+| `PUT /trips/{id}/expenses/{expenseId}` | the same with `version` | `204`; only who added or paid it, or the owner (`403 expenses.not_yours`); `409 expenses.changed` |
+| `DELETE /trips/{id}/expenses/{expenseId}` | – | `204`, also when it is already gone |
+| `GET /trips/{id}/expenses/export.csv` | – | UTF-8 CSV with expenses and payments |
+| `POST /trips/{id}/settlements` | `{ from, to, amount, date }`, header `Idempotency-Key` | `201 { id }`; payments you made or received, or any for the owner (`403 expenses.not_your_payment`) |
+| `DELETE /trips/{id}/settlements/{settlementId}` | – | `204`; the same people |
+| `PUT /trips/{id}/budget` (owner, editor) | `{ total?, limits?, version }` | `204`; `409 expenses.changed` |
+
+Changes send `tripChanged` with area `expenses` over the live connection.
 
 ## M7 endpoints
 

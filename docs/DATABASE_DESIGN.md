@@ -116,13 +116,15 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 - `provider_quota_state`: **not built.** AI-M6 keeps limits in memory (see "AI-M6 verification log"); revisit in M13
 - `documents` / `chunks` (id, document_id, owner_id null, visibility, text, tsv tsvector, embedding vector(768), embedding_model, embedding_version, metadata jsonb). HNSW index on embedding, GIN on tsv
 
-### `expenses` (M8)
+### `expenses` (M8, as built)
 
-- `budgets` (id, trip_id unique, currency, total numeric(19,4), category_limits jsonb)
-- `expenses` (id, trip_id, paid_by, amount numeric(19,4), currency, amount_in_base numeric(19,4), fx_rate numeric(19,10), fx_rate_date, category, description, spent_at, split_method [Equal/Exact/Percent/Shares], deleted_at, xmin)
-- `expense_splits` (expense_id, user_id, share_amount_in_base numeric(19,4)) PK both. **Invariant: Σ splits = amount_in_base**, enforced in the domain and checked with a deferred constraint trigger; rounding remainders go to the payer deterministically
-- `settlements` (id, trip_id, from_user, to_user, amount, currency, settled_at)
-- `currency_rates` (base, quote, rate_date, rate, source) PK (base, quote, rate_date)
+- `trip_ledgers` (trip_id PK, currency, budget_total numeric null, category limits jsonb, budget version, last alert level). One row per trip that has a budget, expense or payment. It is locked while a trip's money changes, so changes to one trip happen one after another.
+- `expenses` (id, trip_id → ledger cascade, description, category, spent_on date, amount and currency as paid, rate, rate_source [SameCurrency/Ecb/Manual], rate_date, amount_in_base, paid_by, added_by, method, notes, request_key, xmin). Unique `(trip_id, added_by, request_key)`.
+- `expense_shares` (expense_id, user_id) PK, weight as typed, amount_in_base. **Σ shares = amount_in_base**: computed in the domain and checked at commit by deferred constraint triggers.
+- `settlements` (id, trip_id → ledger cascade, from_user, to_user, amount, paid_on, recorded_by, request_key) with `from_user <> to_user`.
+- `currency_rates` (currency, rate_date) PK, per_euro. ECB reference rates; any pair is worked out from two rates of the same day.
+
+Changed from the design: no soft delete (a deleted expense is gone), one ledger row instead of a budget table, and settlements are always in the trip's currency. Trip and user ids are plain values without foreign keys, because they belong to other modules.
 
 ### `memories` (M9)
 

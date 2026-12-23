@@ -80,7 +80,7 @@ One project per module (with folders) rather than four projects per module: this
 | Destinations | Country, Region, City, Destination, Attraction, Category, Review, Favourite, Collection | M3–M4 |
 | Trips | Trip (+ members, destinations, days, activities, documents, packing, invitations, ideas, messages) | M5, M7 |
 | AI Planner | AIConversation, GeneratedItinerary, AIUsageRecord | M6 + AI-M1…M9 |
-| Expenses | Budget, Expense (+ splits), Settlement, CurrencyRate cache | M8 |
+| Expenses | TripLedger (currency, budget), Expense (+ shares), Settlement, CurrencyRate. Reads trips through `ITripDirectory`; is told about deleted trips through `ITripDataOwner` | M8 |
 | Memories | TravelJournal, JournalEntry, Album, MediaAsset | M9 |
 | Community | Post, Comment, Like, Bookmark, Follow, Report, public Collection | M10 |
 | TravelIntelligence | provider adapters + cache (weather, FX, routes, advisories) | M11 |

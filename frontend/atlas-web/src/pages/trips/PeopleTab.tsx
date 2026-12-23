@@ -20,7 +20,7 @@ export default function PeopleTab({ trip }: { trip: TripDetail }) {
     <div className="max-w-3xl">
       <h2 className="font-display text-display-sm text-ink">People</h2>
       <p className="mt-2 max-w-2xl text-ink-muted">
-        Everyone here sees the plan, bookings, packing list, ideas and chat. Reminders, and files you haven’t shared, stay your own.
+        Everyone here sees the plan, bookings, packing list, expenses, ideas and chat. Reminders, and files you haven’t shared, stay your own.
       </p>
       {isOwner && <InviteForm tripId={trip.id} />}
       <div className="mt-8">
@@ -180,8 +180,8 @@ function RemoveDialog({ trip, member }: { trip: TripDetail; member: Member }) {
       title={member.isYou ? `Leave “${trip.title}”?` : `Remove ${member.name}?`}
       description={
         member.isYou
-          ? 'You lose access straight away. The files you added to this trip and your reminders are deleted. Your messages and ideas stay.'
-          : 'They lose access straight away. The files they added to this trip, shared ones too, are deleted. Their messages and ideas stay.'
+          ? 'You lose access straight away. The files you added to this trip and your reminders are deleted. Your messages and ideas stay, and so do shared expenses, with what you owe or get back.'
+          : 'They lose access straight away. The files they added to this trip, shared ones too, are deleted. Their messages and ideas stay, and so do shared expenses, with what they owe or get back.'
       }
     >
       <form

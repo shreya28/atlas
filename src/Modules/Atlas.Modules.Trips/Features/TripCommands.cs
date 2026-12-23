@@ -363,7 +363,7 @@ internal sealed class UpdateTripHandler(TripsDbContext db) : IRequestHandler<Upd
 
 internal sealed record DeleteTripCommand(Guid UserId, Guid TripId) : IRequest<Unit>;
 
-internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documents, IPeople people, INotifier notifier) : IRequestHandler<DeleteTripCommand, Unit>
+internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documents, IEnumerable<ITripDataOwner> dataOwners, IPeople people, INotifier notifier) : IRequestHandler<DeleteTripCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteTripCommand request, CancellationToken cancellationToken)
     {
@@ -378,6 +378,11 @@ internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documen
 
         // Files first: if this fails, the trip is still there to delete again, and no private file is left behind unseen.
         await documents.DeleteTripAsync(request.TripId, cancellationToken).ConfigureAwait(false);
+        foreach (var owner in dataOwners)
+        {
+            await owner.DeleteForTripsAsync([request.TripId], cancellationToken).ConfigureAwait(false);
+        }
+
         await db.Trips.Where(t => t.Id == request.TripId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         if (trip.Others.Count > 0)
         {

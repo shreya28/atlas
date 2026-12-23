@@ -18,7 +18,77 @@ _Last updated: 2026-12-23_
 | M6 AI trip planner | ✅ Complete | "M6 verification log" |
 | AI-M5 Grok adapter | ✅ Complete; switched off, never called live | "AI-M5 verification log" |
 | M7 Group travel and real-time | ✅ Complete | "M7 verification log" |
-| M8 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+| M8 Budget and expenses | ✅ Complete | "M8 verification log" |
+| M9 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## M8 verification log (2026-12-23)
+
+**Status: complete.** A trip has a budget, shared expenses in any currency, exact balances and a plan for settling up.
+
+### What was built
+
+- **Expenses:** what, when, category, amount in any currency, who paid, who shares it and how: equally, by exact amounts, by percentage or by shares.
+- **Balances:** what everyone paid, their share and where they stand, and the payments that settle everything. Up to 14 people with open balances get the smallest possible number of payments; larger groups get a good answer, not always the smallest.
+- **Payments:** "Mark as paid" notes money that changed hands outside Atlas. Atlas moves no money.
+- **Budget:** one for the trip and optional limits by category. Everyone is notified at 80% and at 100%.
+- **Overview, charts and exports:** all trips on one page, spending by category and by day, a CSV file, and a report page the browser prints or saves as PDF.
+- **Exchange rates:** the ECB's daily reference rates, fetched in the background. Nothing about people or trips is sent, and no key is needed.
+
+### Who can do what
+
+| | Owner | Can edit | Can view | Not on the trip |
+|---|---|---|---|---|
+| See everything, export | ✅ | ✅ | ✅ | 404 |
+| Add an expense, set the budget | ✅ | ✅ | 403 | 404 |
+| Change or delete an expense | any | added or paid by them | 403 | 404 |
+| Record or delete a payment | any | their own | their own | 404 |
+
+### Decisions (taken here, recorded for review)
+
+1. **One currency per trip's books.** It follows the trip's currency until the first expense, payment or budget, then stays.
+2. **Shares are exact to the smallest unit.** Odd units go to the largest remainders, and on a tie to the payer. The database checks the sum as well.
+3. **A rate is fixed when an expense is saved.** A typed rate wins. A reference rate may be up to 10 days older than the expense; otherwise one has to be typed.
+4. **Debts stay when someone leaves**, and the dialog says so. A deleted account becomes "Former member" under a new random id, a different one on each trip.
+5. **Every member sees every expense.** There are no private expenses on a shared trip.
+6. **Notifications name the trip and the person, never an amount.**
+7. **PDF through the browser's print**, not a PDF library: it shapes Tamil, Hindi and other scripts correctly and adds no dependency.
+8. **Deleting is final**, after a question. The design's soft delete was dropped.
+
+### Known limits
+
+- Up to 1000 expenses and 1000 payments per trip, all loaded at once.
+- A category over its limit is shown, not notified.
+- The ECB publishes about 30 currencies. Others, such as LKR, NPR, AED and VND, need a typed rate.
+- Rates start 90 days before the server first runs. Older expenses need a typed rate.
+- Text that somebody typed into an expense about another person is not changed when that person deletes their account.
+- Receipts can't be attached to an expense yet; they can be added under Documents.
+- CI has no running API, so the browser tests for expenses run only locally.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **394 and 38 passed** |
+| Shares and balances always add up | Property-based tests on random splits and trips | Passed; the number of payments was compared with a brute-force minimum |
+| Expenses, group travel, trips, profile and foundation, real PostgreSQL and storage | Local | **62 passed** |
+| Repeated and simultaneous requests | Integration test | Nothing doubled, nothing lost |
+| The database refuses shares that don't add up | Integration test that bypasses the application | Passed |
+| Frontend types, lint, unit tests | Local | clean; **79 passed** |
+| Expense journeys, two browsers live, axe in both themes | Local, `expenses.spec.ts` | **12 passed** (3 tests on 4 screen sizes) |
+| All other browser tests, desktop and mobile | Local | 181 passed, 3 skipped |
+| Live ECB feed | Local | 1856 rates stored, newest 2026-12-22 |
+| Report as PDF | Local, looked at | One A4 page, light colours, no controls printed |
+| Spreadsheet safety | Unit tests | Typed text that starts like a formula is neutralised |
+| Rate file safety | Unit tests and review | Size and time limits; a file with a DTD or entities is refused |
+| Full suites, Release build, EF drift for eight contexts | CI | See the pull request |
+
+### Found and fixed during the audit
+
+- On a phone the balance table made the whole page scroll sideways.
+- Owners saw no buttons at first, because the page read a differently named field from the API.
+- Asking for a rate the ECB doesn't publish was an error in the browser's log. It is now a normal answer without a rate.
+- Two browser tests ran out of time once, straight after the API started, when one request took 16 seconds. They passed in both later runs.
 
 ## M7 verification log (2026-12-23)
 

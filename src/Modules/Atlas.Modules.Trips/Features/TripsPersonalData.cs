@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Atlas.Modules.Trips.Features;
 
 /// <summary>Trips in "download my data", and removed (with their private files) when the account is deleted.</summary>
-internal sealed class TripsPersonalData(TripsDbContext db, DocumentStore store, IUserContacts contacts) : IPersonalDataContributor
+internal sealed class TripsPersonalData(TripsDbContext db, DocumentStore store, IUserContacts contacts, IEnumerable<ITripDataOwner> dataOwners) : IPersonalDataContributor
 {
     public string Section => "trips";
 
@@ -79,6 +79,11 @@ internal sealed class TripsPersonalData(TripsDbContext db, DocumentStore store, 
         foreach (var tripId in owned)
         {
             await store.DeleteTripAsync(tripId, cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var owner in dataOwners)
+        {
+            await owner.DeleteForTripsAsync(owned, cancellationToken).ConfigureAwait(false);
         }
 
         await db.Trips.Where(t => owned.Contains(t.Id)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

@@ -81,6 +81,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await notifications.Database.MigrateAsync();
         }
 
+        await using (var expenses = new Atlas.Modules.Expenses.Persistence.ExpensesDbContext(Options<Atlas.Modules.Expenses.Persistence.ExpensesDbContext>(o => Atlas.Modules.Expenses.ExpensesModule.UseExpensesPostgres(o, ConnectionString))))
+        {
+            await expenses.Database.MigrateAsync();
+        }
+
         await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
         {
             await ai.Database.MigrateAsync();
@@ -119,6 +124,7 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Auth:SessionRevalidationInterval", "00:00:00");
         // Tests send due reminders themselves (ReminderDispatcher), so the timer stays off.
         builder.UseSetting("Trips:ReminderIntervalSeconds", "0");
+        builder.UseSetting("Expenses:RatesIntervalHours", "0");
     }
 
     public override async ValueTask DisposeAsync()

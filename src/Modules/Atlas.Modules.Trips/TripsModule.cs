@@ -22,6 +22,7 @@ public static class TripsModule
         services.AddScoped<DocumentStore>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripDrafts, TripDrafts>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripAudience, TripAudience>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.ITripDirectory, TripDirectory>();
         services.AddScoped<MemberRemoval>();
         services.AddScoped<InvitationEmails>();
         services.AddScoped<InvitationRetention>();

@@ -24,6 +24,11 @@ export const router = createBrowserRouter([
   { path: '/reset-password', lazy: async () => ({ Component: (await auth()).ResetPasswordPage }) },
   { path: '/privacy', lazy: async () => ({ Component: (await import('@/pages/PrivacyPage')).PrivacyPage }) },
   {
+    // Outside the app's frame, so that it prints as a clean page.
+    lazy: async () => ({ Component: (await import('@/components/account/RequireAccount')).RequireAccount }),
+    children: [{ path: '/trips/:id/report', lazy: async () => ({ Component: (await import('@/pages/budget/ReportPage')).ReportPage }) }],
+  },
+  {
     lazy: async () => ({ Component: (await import('@/components/shell/AppShell')).AppShell }),
     children: [
       ...comingSoon.filter((item) => !accountPaths.has(item.path)).map(modulePage),
@@ -44,6 +49,7 @@ export const router = createBrowserRouter([
           { path: 'trips/new', lazy: async () => ({ Component: (await import('@/pages/trips/NewTripPage')).NewTripPage }) },
           { path: 'trips/:id', lazy: async () => ({ Component: (await import('@/pages/trips/TripPage')).TripPage }) },
           { path: 'group', lazy: async () => ({ Component: (await import('@/pages/group/GroupPage')).GroupPage }) },
+          { path: 'budget', lazy: async () => ({ Component: (await import('@/pages/budget/BudgetPage')).BudgetPage }) },
           { path: 'invitations/:id', lazy: async () => ({ Component: (await import('@/pages/group/InvitationPage')).InvitationPage }) },
           { path: 'planner', lazy: async () => ({ Component: (await import('@/pages/planner/PlannerPage')).PlannerPage }) },
           { path: 'planner/:id', lazy: async () => ({ Component: (await import('@/pages/planner/PlanPage')).PlanPage }) },

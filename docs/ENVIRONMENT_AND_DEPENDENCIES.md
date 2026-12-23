@@ -39,6 +39,7 @@ Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so t
 | FluentValidation | 12.2.0 | |
 | Serilog.AspNetCore | 10.0.0 | Use the 10.x line that matches the runtime |
 | xunit.v3 | 4.0.4 | |
+| FsCheck | 3.6.0 | Property-based tests (BSD-3-Clause); tests only |
 | Testcontainers.PostgreSql | 4.17.0 | |
 
 ### Frontend (npm, latest stable)

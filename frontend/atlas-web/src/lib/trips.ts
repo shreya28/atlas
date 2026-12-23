@@ -129,6 +129,7 @@ export function useReminders(id: string) {
 export async function forgetTrip(queryClient: QueryClient, tripId: string) {
   await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === tripsKey[0] && q.queryKey[2] === tripId, refetchType: 'none' })
   await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'list'] })
+  await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'ledgers'] })
 }
 
 /** A change to a trip: afterwards every view of trips is refreshed, so counts and versions stay true. */

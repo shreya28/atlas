@@ -24,6 +24,25 @@ internal sealed class TripAudience(TripsDbContext db) : ITripAudience
         await db.Members.AsNoTracking().Where(m => m.TripId == tripId).Select(m => m.UserId).ToListAsync(cancellationToken).ConfigureAwait(false);
 }
 
+internal sealed class TripDirectory(TripsDbContext db) : ITripDirectory
+{
+    public async Task<TripFacts?> FindAsync(Guid tripId, Guid userId, CancellationToken cancellationToken) =>
+        (await ReadAsync(db.VisibleTo(userId).Where(t => t.Id == tripId), userId, cancellationToken).ConfigureAwait(false)).SingleOrDefault();
+
+    public Task<IReadOnlyList<TripFacts>> ListAsync(Guid userId, CancellationToken cancellationToken) => ReadAsync(db.VisibleTo(userId), userId, cancellationToken);
+
+    private static async Task<IReadOnlyList<TripFacts>> ReadAsync(IQueryable<Trip> trips, Guid userId, CancellationToken ct)
+    {
+        var rows = await trips.AsNoTracking().Select(t => new { t.Id, t.Title, t.Currency, t.StartDate, t.EndDate, Members = t.Members.Select(m => new { m.UserId, m.Role }).ToList() })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return [.. rows.Select(t =>
+        {
+            var role = t.Members.Single(m => m.UserId == userId).Role;
+            return new TripFacts(t.Id, t.Title, t.Currency, t.StartDate, t.EndDate, role == TripRole.Owner, role != TripRole.Viewer, [.. t.Members.Select(m => m.UserId)]);
+        })];
+    }
+}
+
 /// <summary>What part of a trip changed. The web app refreshes only that part.</summary>
 internal static class TripAreas
 {

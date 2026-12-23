@@ -35,6 +35,8 @@ public sealed class ApiClient(HttpClient http, CookieContainer? cookies = null)
 
     public Task<HttpResponseMessage> PutAsync(string url, object body) => Http.PutAsJsonAsync(url, body, Ct);
 
+    public Task<HttpResponseMessage> DeleteAsync(string url) => Http.DeleteAsync(url, Ct);
+
     public Task<HttpResponseMessage> GetAsync(string url) => Http.GetAsync(url, Ct);
 
     /// <summary>PUT or DELETE without a body, such as saving a place.</summary>

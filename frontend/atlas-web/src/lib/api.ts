@@ -73,10 +73,10 @@ export function resetCsrf() {
 export type SendMethod = 'POST' | 'PUT' | 'DELETE'
 
 /** Sends a state-changing request. JSON bodies are serialised; FormData is sent as multipart. */
-export async function apiSend<T = void>(method: SendMethod, path: string, body?: unknown, retried = false): Promise<T> {
+export async function apiSend<T = void>(method: SendMethod, path: string, body?: unknown, extra?: Record<string, string>, retried = false): Promise<T> {
   const token = await csrf()
   const isForm = body instanceof FormData
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-XSRF-TOKEN': token }
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-XSRF-TOKEN': token, ...extra }
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   let response: Response
@@ -95,7 +95,7 @@ export async function apiSend<T = void>(method: SendMethod, path: string, body?:
     const problem = await readProblem(response)
     if (!retried && problem?.errorCode === 'auth.antiforgery') {
       resetCsrf()
-      return apiSend<T>(method, path, body, true)
+      return apiSend<T>(method, path, body, extra, true)
     }
     throw new ApiError(response.status, problem, `The server answered with status ${response.status}.`)
   }

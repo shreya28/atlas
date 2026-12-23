@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M8 expenses: add what a trip costs in any currency, split it equally, by exact amounts, percentages or shares, and see who owes whom with the fewest payments. Record payments made outside Atlas; it moves no money.
+- M8 budgets: a budget for the trip and limits by category, with a notification at 80% and 100%. Spending by category and by day, an overview of all trips, a spreadsheet download and a report to print or save as PDF.
+- M8 currencies: the European Central Bank's daily reference rates, fetched in the background without a key, or the rate you type. An expense keeps its rate.
+- M8 tests: property-based tests that shares and balances always add up exactly, API tests on real PostgreSQL, and browser journeys with axe in both themes on four viewports.
 - M7 group travel: invite people to a trip by email, let them edit or only view, suggest and chat, and change or end that at any time. Vote on ideas and put them on a day.
 - M7 live updates: everyone with a trip open sees changes, votes and messages without reloading, and who else is there. The bell shows invitations and news.
 - M7 shared documents: files stay private to the person who added them, even from the trip's owner, until they share them with the trip.
@@ -35,6 +39,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
+- Deleting a trip or an account also deletes the expenses of the trips that go. In other people's trips a deleted account becomes an unnamed "Former member", so that their balances stay right.
 - Days, stays and journeys refuse an edit based on an old version, as trips and activities already did.
 - "Download my data" lists trips under `savedInOtherAreas.trips.trips`, next to your ideas, messages and invitations.
 - The privacy notice covers shared trips, plans and AI; its version is now 2026-12-23.

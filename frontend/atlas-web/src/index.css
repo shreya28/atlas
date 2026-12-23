@@ -60,6 +60,33 @@
   color-scheme: dark;
 }
 
+/* Paper is always light, whatever the screen shows. */
+@media print {
+  .dark {
+    --paper: #f6f2e8;
+    --surface: #ede5d4;
+    --surface-raised: #fdfbf6;
+    --ink: #22261f;
+    --ink-muted: #5c5448;
+    --ink-faint: #6b6255;
+    --line: #ddd2bf;
+    --line-strong: #c9bba3;
+    --forest: #1e4a38;
+    --forest-hover: #173a2c;
+    --on-forest: #f6f2e8;
+    --terracotta: #a4532f;
+    --olive: #66663a;
+    --sage: #9fb19a;
+    --sage-wash: #e3e8dc;
+    --danger: #9b2f24;
+    --focus: #1e4a38;
+    --scrim: rgb(34 38 31 / 0.45);
+    --shadow-1: 0 1px 2px rgb(60 48 30 / 0.06), 0 1px 1px rgb(60 48 30 / 0.04);
+    --shadow-2: 0 12px 32px -12px rgb(60 48 30 / 0.22), 0 2px 6px rgb(60 48 30 / 0.06);
+    color-scheme: light;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);

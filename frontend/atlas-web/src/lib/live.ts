@@ -10,17 +10,19 @@ import { tripsKey } from './trips'
  * through the normal API, which checks access again. Without the connection everything still works, just not live.
  */
 
-export type TripArea = 'trip' | 'documents' | 'packing' | 'reminders' | 'ideas' | 'messages' | 'members' | 'all'
+export type TripArea = 'trip' | 'documents' | 'packing' | 'reminders' | 'ideas' | 'messages' | 'members' | 'expenses' | 'all'
 
 const parts: Record<Exclude<TripArea, 'all'>, string[]> = {
-  trip: ['detail'],
+  // The currency of unused books, and the name in the overview, follow the trip.
+  trip: ['detail', 'expenses'],
   documents: ['documents', 'detail'],
   packing: ['packing', 'detail'],
   reminders: ['reminders', 'detail'],
   ideas: ['ideas'],
   messages: ['messages'],
   // Someone who leaves takes their files along.
-  members: ['people', 'detail', 'documents'],
+  members: ['people', 'detail', 'documents', 'expenses'],
+  expenses: ['expenses'],
 }
 
 /** Which cached data a change makes stale. An area this version does not know refreshes the whole trip. */
@@ -28,6 +30,7 @@ export function staleKeys(tripId: string, area: string): QueryKey[] {
   const known = area in parts ? parts[area as keyof typeof parts] : [...new Set(Object.values(parts).flat())]
   const keys: QueryKey[] = known.map((part) => [...tripsKey, part, tripId])
   if (known.includes('detail')) keys.push([...tripsKey, 'list'])
+  if (known.includes('expenses')) keys.push([...tripsKey, 'ledgers'])
   return keys
 }
 
@@ -106,6 +109,7 @@ export function useLiveUpdates() {
         void queryClient.invalidateQueries({ queryKey: notificationsKey })
         // Being removed from a trip, or a trip being deleted, changes the list as well.
         void queryClient.invalidateQueries({ queryKey: [...tripsKey, 'list'] })
+        void queryClient.invalidateQueries({ queryKey: [...tripsKey, 'ledgers'] })
       })
       hub.on('presence', (e: Presence) => {
         if (e.tripId === watching) setPresence(e)

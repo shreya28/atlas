@@ -22,7 +22,7 @@ Kestrel → ForwardedHeaders → ExceptionHandler (ProblemDetails) → HSTS/HTTP
 - **API versioning:** URL segment `/api/v1/...` (Asp.Versioning). OpenAPI document per version.
 - **Errors:** RFC 9457 ProblemDetails with `traceId` and stable `errorCode` strings. Validation errors list per-field messages. Stack traces and internal details never reach the client.
 - **Pagination:** keyset (cursor) pagination for feeds and large lists (`?cursor=…&limit=…`), offset pagination only for small admin tables. The response envelope is `{ items, nextCursor }`.
-- **Idempotency:** `Idempotency-Key` header supported on create-expense, create-settlement and media-upload commands. Keys are stored for 24 h.
+- **Idempotency:** `Idempotency-Key` header (a UUID) on adding an expense or a payment, and planned for media uploads. As built in M8 the key is stored on the row itself with a unique index per trip and person, so it works for as long as the row exists and needs no clean-up. A repeat answers with the first result.
 
 ## 3. Authentication & authorization
 

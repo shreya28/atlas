@@ -30,6 +30,7 @@ export function PrivacyPage() {
                   Trips you plan: their dates, places, day plans, stays and journeys with any booking references, packing lists, reminders, and
                   documents you upload such as tickets or visas.
                 </li>
+                <li>Expenses you add to a trip: what was bought, when, for how much, who paid, who shares it, notes, payments between you, and the trip’s budget. We never ask for card or bank details, and Atlas moves no money.</li>
                 <li>If you travel with others: the ideas, votes and messages you add to a shared trip, notifications about it, and the email addresses you send invitations to. We delete an invitation 30 days after it was sent.</li>
                 <li>Plans you make in the trip planner: what you asked for, the plan and its changes, your chat about it, and when AI was used.</li>
                 <li>When you agreed to these terms and this notice, and to the use of AI, and which version.</li>
@@ -52,9 +53,13 @@ export function PrivacyPage() {
               </p>
               <p>
                 A trip is yours alone until you invite someone. Everyone on a shared trip can see its plan, stays and journeys with their
-                booking references, packing list, ideas, votes and messages, the names of the people on it, and who has it open right now.
+                booking references, packing list, expenses, budget and balances, ideas, votes and messages, the names of the people on it, and who has it open right now.
                 Reminders stay your own. If you leave, or are removed, the files you added and your reminders are deleted; your messages and
                 ideas stay on the trip unless you delete them or your account.
+              </p>
+              <p>
+                Shared expenses you are part of stay too, so that everyone’s balance remains right. If you delete your account, your name and
+                account are taken out of them and the others see “Former member”. Text someone typed about an expense stays as it is.
               </p>
             </section>
             <section>

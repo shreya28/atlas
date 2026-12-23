@@ -5,12 +5,13 @@ import { retryDelay, staleKeys } from './live'
 describe('live updates', () => {
   it('refreshes only the part that changed, and its counts', () => {
     expect(staleKeys('t1', 'messages')).toEqual([['trips', 'messages', 't1']])
+    expect(staleKeys('t1', 'expenses')).toEqual([['trips', 'expenses', 't1'], ['trips', 'ledgers']])
     expect(staleKeys('t1', 'packing')).toEqual([['trips', 'packing', 't1'], ['trips', 'detail', 't1'], ['trips', 'list']])
   })
 
   it('refreshes the whole trip for "all" and for an area it does not know', () => {
     const all = staleKeys('t1', 'all')
-    for (const part of ['detail', 'documents', 'packing', 'reminders', 'ideas', 'messages', 'people']) expect(all).toContainEqual(['trips', part, 't1'])
+    for (const part of ['detail', 'documents', 'packing', 'reminders', 'ideas', 'messages', 'people', 'expenses']) expect(all).toContainEqual(['trips', part, 't1'])
     expect(staleKeys('t1', 'something-new')).toEqual(all)
   })
 

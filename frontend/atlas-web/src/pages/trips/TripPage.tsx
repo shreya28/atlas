@@ -23,6 +23,7 @@ import {
   type TripDetail,
   type TripStatus,
 } from '@/lib/trips'
+import { useLedger } from '@/lib/expenses'
 import { otherNames, usePeople } from '@/lib/group'
 import { useWatchTrip } from '@/lib/live'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,7 @@ const PackingTab = lazy(() => import('./PackingTab'))
 const IdeasTab = lazy(() => import('./IdeasTab'))
 const ChatTab = lazy(() => import('./ChatTab'))
 const PeopleTab = lazy(() => import('./PeopleTab'))
+const ExpensesTab = lazy(() => import('./ExpensesTab'))
 const RemindersTab = lazy(() => import('./RemindersTab'))
 
 const tabs = [
@@ -43,6 +45,7 @@ const tabs = [
   { key: 'documents', label: 'Documents' },
   { key: 'packing', label: 'Packing' },
   { key: 'reminders', label: 'Reminders' },
+  { key: 'expenses', label: 'Expenses' },
   { key: 'ideas', label: 'Ideas' },
   { key: 'chat', label: 'Chat' },
   { key: 'people', label: 'People' },
@@ -167,6 +170,7 @@ function TripView({ trip }: { trip: TripDetail }) {
           {tab === 'bookings' && <BookingsTab trip={trip} canEdit={canEdit} />}
           {tab === 'documents' && <DocumentsTab trip={trip} canEdit={canEdit} />}
           {tab === 'packing' && <PackingTab trip={trip} canEdit={canEdit} />}
+          {tab === 'expenses' && <ExpensesTab trip={trip} />}
           {tab === 'ideas' && <IdeasTab trip={trip} canEdit={canEdit} />}
           {tab === 'chat' && <ChatTab trip={trip} />}
           {tab === 'people' && <PeopleTab trip={trip} />}
@@ -286,6 +290,7 @@ function DeleteTripDialog({ trip }: { trip: TripDetail }) {
       await forgetTrip(queryClient, trip.id)
     },
   })
+  const ledger = useLedger(trip.id, open)
   const plans = trip.days.reduce((n, d) => n + d.activities.length, 0)
   const parts = [
     plans && `${plans} ${plans === 1 ? 'plan' : 'plans'}`,
@@ -293,6 +298,7 @@ function DeleteTripDialog({ trip }: { trip: TripDetail }) {
     trip.counts.documents && `${trip.counts.documents} ${trip.counts.documents === 1 ? 'document' : 'documents'}`,
     trip.counts.packingItems && 'the packing list',
     trip.counts.reminders && 'its reminders',
+    ledger.data && (ledger.data.expenses.length || ledger.data.settlements.length) && 'its expenses and who owes what',
   ].filter(Boolean)
 
   return (
@@ -308,7 +314,7 @@ function DeleteTripDialog({ trip }: { trip: TripDetail }) {
         </Button>
       }
       title={`Delete “${trip.title}”?`}
-      description={`This can’t be undone. ${parts.length ? `It also deletes ${parts.join(', ')}.` : 'The trip has nothing else on it yet.'}${trip.people > 1 ? ' Everyone else loses the trip too, with the files they added.' : ''}`}
+      description={`This can’t be undone. ${parts.length ? `It also deletes ${parts.join(', ')}.` : ledger.data ? 'The trip has nothing else on it yet.' : 'It also deletes everything on the trip.'}${trip.people > 1 ? ' Everyone else loses the trip too, with the files they added.' : ''}`}
     >
       <form
         className="mt-6"

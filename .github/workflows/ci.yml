@@ -55,6 +55,9 @@ jobs:
             --project src/Modules/Atlas.Modules.Notifications --startup-project src/Modules/Atlas.Modules.Notifications \
             --context NotificationsDbContext --no-build --configuration Release
           dotnet ef migrations has-pending-model-changes \
+            --project src/Modules/Atlas.Modules.Expenses --startup-project src/Modules/Atlas.Modules.Expenses \
+            --context ExpensesDbContext --no-build --configuration Release
+          dotnet ef migrations has-pending-model-changes \
             --project src/AI/Atlas.AI --startup-project src/AI/Atlas.AI \
             --context AiDbContext --no-build --configuration Release
 

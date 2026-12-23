@@ -5,6 +5,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- AI-M4 Ollama adapter: private summaries, report sorting and search embeddings run on a local model (`granite4.1:3b` and `nomic-embed-text:v1.5`), with no key. Ollama's cloud models are refused, so local-only data stays on the machine.
+- AI-M4: embedding requests must say whether a text is a document or a search query; providers can have their own timeouts; AI adapters no longer follow redirects.
 - AI-M3 OpenRouter adapter: free (`:free`) models only (`nvidia/nemotron-3.5-super-vl:free`, `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`). A paid model is refused at start-up and before sending, and every request is capped at a price of zero and skips providers that keep prompts. Rate limits, outages and used-up daily allowances fall through to the next provider.
 - AI-M2 Gemini adapter: the gateway can use Google's Gemini models on the free tier: `gemini-3.5-flash-lite` first, then `gemini-3.8-flash`, which is marked Degraded because it was unavailable in live checks. Failures are sorted so that a rate limit or outage moves to the next provider, while a refused key switches Gemini off. Confirmed against the live service on 2026-12-22.
 - AI-M2 tests: 34 adapter tests against canned Google responses, and an opt-in live test (`ATLAS_LIVE_AI=1`) that never runs in CI.

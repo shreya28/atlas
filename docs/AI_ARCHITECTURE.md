@@ -57,7 +57,7 @@ Configuration lives in `src/AI/Atlas.AI/ai.json`, which is copied next to the AP
   "Providers": {
     "Gemini":     { "Enabled": true,  "FreeModelsOnly": true },
     "OpenRouter": { "Enabled": true,  "FreeModelsOnly": true },
-    "Ollama":     { "Enabled": true,  "IsLocal": true, "Endpoint": "http://localhost:11434" },
+    "Ollama":     { "Enabled": true,  "IsLocal": true, "Endpoint": "http://127.0.0.1:11434", "ChatTimeoutSeconds": 120, "EmbeddingTimeoutSeconds": 30 },
     "Grok":       { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
   },
   "Routing": {
@@ -79,6 +79,8 @@ Keys are never written in any file in the repository. Locally, the person who ow
 **Gemini (AI-M2, as built):** REST `generateContent` on `v1beta`, with the key in the `x-goog-api-key` header. Its own HTTP client, without the app-wide retry handler. Structured output uses `responseJsonSchema`. No embeddings. The full error mapping and the reasons for these choices are in docs/IMPLEMENTATION_STATUS.md, "AI-M2 verification log".
 
 **OpenRouter (AI-M3, as built):** `api/v1/chat/completions` with a Bearer key and no referer, using free (`:free`) models only. A model without `:free` is refused at start-up and again before sending. Every request carries a zero `max_price` and `data_collection: "deny"`. No embeddings. Details are in docs/IMPLEMENTATION_STATUS.md, "AI-M3 verification log".
+
+**Ollama (AI-M4, as built):** native `/api/chat` and `/api/embed`, no key. Ollama's cloud models are refused at start-up and before every request, because they would send local-only data off the machine. Redirects and proxies are off. Over-long text is refused, never cut. Details are in docs/IMPLEMENTATION_STATUS.md, "AI-M4 verification log".
 
 ## 3. Model capability registry (AI-M1)
 

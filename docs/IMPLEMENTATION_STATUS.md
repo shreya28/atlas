@@ -13,8 +13,63 @@ _Last updated: 2026-12-22_
 | AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
 | AI-M2 Gemini adapter | ✅ Complete (live check passed) | Technical audit and live check under "AI-M2 verification log" |
 | AI-M3 OpenRouter adapter | 🟡 Merged; the live check is still pending (needs an OpenRouter key) | "AI-M3 verification log" |
-| AI-M4 Ollama adapter and local embeddings | ⏭ In progress | – |
+| AI-M4 Ollama adapter and local embeddings | ✅ Complete | "AI-M4 verification log" |
 | M6 – M14, AI-M5 – AI-M9 | ⏳ Not started | – |
+
+## AI-M4 verification log (2026-12-23)
+
+**Status: complete.**
+
+### What was built
+
+- `Providers/Ollama`: chat over `/api/chat` and embeddings over `/api/embed`, registered as the `Ollama` provider. It needs no key.
+- Two models in `ai.json`, both Apache 2.0. Install them once with `ollama pull nomic-embed-text:v1.5` (274 MB) and `ollama pull granite4.1:3b` (2.1 GB).
+  - `nomic-embed-text:v1.5` serves `embed`: 768 dimensions, texts up to 2,048 tokens.
+  - `granite4.1:3b` serves `summarise.private` and `classify.report`.
+- `AiEmbedRequest` now requires a purpose, `Document` or `Query`. The nomic model is trained with a different prefix for each, and the adapter adds it.
+- Per-provider timeouts (`ChatTimeoutSeconds`, `EmbeddingTimeoutSeconds`). Ollama gets 120 s and 30 s, because a local model first loads from disk and may run on a CPU.
+- `tests/Atlas.AiProviderTests`: the opt-in tests against real providers, moved out of the integration tests so that they start no database. The `Ollama` workflow runs the shipped models in a real container whenever AI code changes.
+
+### Local means local (the security part)
+
+Ollama is the only provider that may see private data without consent. It can also serve **cloud** models through the same local address, which would send that data off the machine. So:
+
+1. **Start-up check:** a model named `:cloud` or `-cloud` stops the app.
+2. **Before every request:** the name is checked again, and the server is asked where the model runs (`/api/show`). A cloud model copied to an ordinary name is refused before any text is sent.
+3. **Network:** no redirects and no system proxy. Redirects are now off for Gemini and OpenRouter too, so a redirect cannot carry a prompt or a key to another host.
+
+The `remote_host` / `remote_model` fields used in point 2 are not described in the Ollama pages read for this milestone, and no real cloud model was available to test against. Setting `OLLAMA_NO_CLOUD=1` on the server as well is recommended, and the production deployment (M13) must do it.
+
+### Decisions (taken here, recorded for review)
+
+1. **Local models do not write itineraries.** Those tasks need a 32,000-token window. Atlas runs `granite4.1:3b` with 8,192 of its 131,072 to save memory, so the router reports `NoSuitableModel` for Ollama there. If every cloud provider is down, itinerary requests therefore fail for now. The non-AI fallback arrives in M6. To change this, raise `ContextWindow` on a machine with enough memory.
+2. **Too long is an error, never a silent cut.** The context window is always sent, and truncation is off for chat and embeddings.
+3. **`127.0.0.1`, not `localhost`.** On the development machine, `localhost` added about 2 seconds to every call, because IPv6 was tried first.
+4. **Own REST client**, as with the other adapters.
+
+| Ollama's answer | Category |
+|---|---|
+| 400 (including text that is too long), 413 | `InvalidRequest` |
+| 401, 402, 403 (cloud only); any redirect; a cloud model | `Auth` |
+| 404 not installed; 408; 5xx; not running; an error inside a 200 | `Transient` |
+| 429 | `RateLimited` |
+| Incomplete or non-JSON answer; malformed vectors | `MalformedOutput` |
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **241 and 23 passed** |
+| Integration tests, Release build, EF drift | CI on PR #3 | Run 51229006055: **379 passed, 9 skipped** (the opt-in provider tests), no drift; frontend job passed |
+| Embeddings on a real server | Local, Ollama 0.40.25 | **3 passed:** a question finds the right private text among three; over-long text is refused; a missing model is `Transient` |
+| Shipped models in a real container | `Ollama` workflow on PR #3 | Run 51229006091: **5 passed, 0 skipped.** Adds to the three above: a private summary and a structured answer from `granite4.1:3b`, and an over-long chat refused rather than cut |
+| Gemini after the redirect change | Local, live | Passed |
+| Tests can fail | Mutation check | Removing the cloud guards failed 5 tests; restored |
+| Packages | `dotnet list package --vulnerable` on Atlas.AI | None vulnerable |
+| Secrets | Grep of the change for key patterns | Clean |
+
+Not checked on the development machine: the chat model and the full integration suite, because under 1 GB of memory was free. CI covers both.
 
 ## AI-M3 verification log (2026-12-22, run on the development machine)
 

@@ -8,6 +8,7 @@ import { allNavItems, mobilePrimary } from '@/app/navigation'
 import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 import { pageVariants } from '@/design/motion'
+import { useLiveUpdates } from '@/lib/live'
 import { cn } from '@/lib/utils'
 import { CommandPalette } from './CommandPalette'
 import { NotificationsButton, ProfileMenu } from './HeaderControls'
@@ -18,6 +19,7 @@ export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
+  useLiveUpdates()
 
   return (
     <div className="flex min-h-dvh">

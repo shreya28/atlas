@@ -28,6 +28,14 @@ public sealed class TripsDbContext(DbContextOptions<TripsDbContext> options) : D
 
     public DbSet<Reminder> Reminders => Set<Reminder>();
 
+    public DbSet<TripInvitation> Invitations => Set<TripInvitation>();
+
+    public DbSet<TripIdea> Ideas => Set<TripIdea>();
+
+    public DbSet<IdeaVote> Votes => Set<IdeaVote>();
+
+    public DbSet<TripMessage> Messages => Set<TripMessage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -90,6 +98,8 @@ public sealed class TripsDbContext(DbContextOptions<TripsDbContext> options) : D
             e.HasKey(d => d.Id);
             e.Property(d => d.Title).HasMaxLength(ItineraryDay.MaxTitle);
             e.Property(d => d.Notes).HasMaxLength(2000);
+            e.Property(d => d.Version).IsRowVersion();
+
             // One row per date. The unique constraint itself is added in the migration as DEFERRABLE, because moving a
             // trip by a few days rewrites dates that collide part-way through; Postgres would reject that row by row.
             e.HasMany(d => d.Activities).WithOne(a => a.Day).HasForeignKey(a => a.DayId).OnDelete(DeleteBehavior.Cascade);
@@ -125,6 +135,7 @@ public sealed class TripsDbContext(DbContextOptions<TripsDbContext> options) : D
             e.Property(s => s.Address).HasMaxLength(300);
             e.Property(s => s.BookingReference).HasMaxLength(100);
             e.Property(s => s.Notes).HasMaxLength(2000);
+            e.Property(s => s.Version).IsRowVersion();
             e.HasIndex(s => new { s.TripId, s.CheckIn });
         });
 
@@ -140,6 +151,7 @@ public sealed class TripsDbContext(DbContextOptions<TripsDbContext> options) : D
             e.Property(l => l.Carrier).HasMaxLength(100);
             e.Property(l => l.BookingReference).HasMaxLength(100);
             e.Property(l => l.Notes).HasMaxLength(2000);
+            e.Property(l => l.Version).IsRowVersion();
             e.HasIndex(l => new { l.TripId, l.DepartLocal });
         });
 
@@ -179,6 +191,56 @@ public sealed class TripsDbContext(DbContextOptions<TripsDbContext> options) : D
 
             // The sender only ever looks for reminders that are due and not yet sent.
             e.HasIndex(r => r.RemindAt).HasFilter("sent_at IS NULL").HasDatabaseName("ix_reminders_due");
+        });
+
+        modelBuilder.Entity<TripInvitation>(e =>
+        {
+            e.ToTable("trip_invitations", t =>
+            {
+                t.HasCheckConstraint("ck_trip_invitations_role", "role IN ('Editor','Viewer')");
+                t.HasCheckConstraint("ck_trip_invitations_status", "status IN ('Pending','Accepted','Declined','Revoked')");
+            });
+            e.HasKey(i => i.Id);
+            e.Property(i => i.Email).HasMaxLength(254);
+            e.Property(i => i.Role).HasConversion<string>().HasMaxLength(10);
+            e.Property(i => i.Status).HasConversion<string>().HasMaxLength(10);
+            e.HasIndex(i => new { i.TripId, i.Email }).IsUnique().HasFilter("status = 'Pending'").HasDatabaseName("ux_trip_invitations_open");
+            e.HasIndex(i => i.Email);
+            e.HasIndex(i => new { i.InvitedBy, i.CreatedAt });
+            e.HasIndex(i => i.CreatedAt);
+            e.HasOne<Trip>().WithMany().HasForeignKey(i => i.TripId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TripIdea>(e =>
+        {
+            e.ToTable("trip_ideas", t => t.HasCheckConstraint("ck_trip_ideas_kind", $"kind IN ({string.Join(',', ActivityKinds.All.Select(k => $"'{k}'"))})"));
+            e.HasKey(i => i.Id);
+            e.Property(i => i.Title).HasMaxLength(Activity.MaxTitle);
+            e.Property(i => i.Kind).HasMaxLength(20);
+            e.Property(i => i.Place).HasMaxLength(200);
+            e.Property(i => i.Notes).HasMaxLength(1000);
+            e.Property(i => i.Version).IsRowVersion();
+            e.HasIndex(i => i.TripId);
+            e.HasIndex(i => i.SuggestedBy);
+            e.HasOne<Trip>().WithMany().HasForeignKey(i => i.TripId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(i => i.Votes).WithOne().HasForeignKey(v => v.IdeaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<IdeaVote>(e =>
+        {
+            e.ToTable("idea_votes", t => t.HasCheckConstraint("ck_idea_votes_value", "value IN (-1, 1)"));
+            e.HasKey(v => new { v.IdeaId, v.UserId });
+            e.HasIndex(v => v.UserId);
+        });
+
+        modelBuilder.Entity<TripMessage>(e =>
+        {
+            e.ToTable("trip_messages");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Text).HasMaxLength(TripMessage.MaxLength);
+            e.HasIndex(m => new { m.TripId, m.CreatedAt });
+            e.HasIndex(m => m.AuthorId);
+            e.HasOne<Trip>().WithMany().HasForeignKey(m => m.TripId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

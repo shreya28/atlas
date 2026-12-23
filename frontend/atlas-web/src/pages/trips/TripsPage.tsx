@@ -1,4 +1,4 @@
-import { CalendarDays, Luggage, MapPin, Plus } from 'lucide-react'
+import { CalendarDays, Luggage, MapPin, Plus, Users } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { Button } from '@/components/ui/button'
@@ -21,7 +21,7 @@ export function TripsPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-display-md text-ink">My trips</h1>
-          <p className="mt-2 max-w-xl text-lg text-ink-muted">Every trip, day by day, with its bookings, papers and packing list. Private to you.</p>
+          <p className="mt-2 max-w-xl text-lg text-ink-muted">Every trip, day by day, with its bookings, papers and packing list. Only you and the people you invite can see them.</p>
         </div>
         <Button asChild>
           <Link to="/trips/new">
@@ -87,7 +87,7 @@ export function TripsPage() {
   )
 }
 
-function TripList({ trips, label }: { trips: TripSummary[]; label: string }) {
+export function TripList({ trips, label }: { trips: TripSummary[]; label: string }) {
   const today = localToday()
   return (
     <ul aria-label={label} className="space-y-3">
@@ -105,6 +105,12 @@ function TripList({ trips, label }: { trips: TripSummary[]; label: string }) {
                   <CalendarDays className="size-4" aria-hidden />
                   {formatDateRange(t.startDate, t.endDate)}
                 </span>
+                {t.people > 1 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="size-4" aria-hidden />
+                    {t.people} people
+                  </span>
+                )}
                 {t.places.length > 0 && (
                   <span className="inline-flex min-w-0 items-center gap-1.5">
                     <MapPin className="size-4 shrink-0" aria-hidden />

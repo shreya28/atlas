@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, CalendarDays, MapPin, Pencil, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { ArrowLeft, CalendarDays, MapPin, Pencil, Trash2, Users } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { FormMessage, SelectField, TextArea, TextField } from '@/components/forms/fields'
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError, fieldErrors } from '@/lib/api'
 import {
   daysBetween,
+  forgetTrip,
   formatDateRange,
   localToday,
   maxTripDays,
@@ -22,6 +23,8 @@ import {
   type TripDetail,
   type TripStatus,
 } from '@/lib/trips'
+import { otherNames, usePeople } from '@/lib/group'
+import { useWatchTrip } from '@/lib/live'
 import { cn } from '@/lib/utils'
 import { StatusBadge } from './TripsPage'
 
@@ -29,6 +32,9 @@ const PlanTab = lazy(() => import('./PlanTab'))
 const BookingsTab = lazy(() => import('./BookingsTab'))
 const DocumentsTab = lazy(() => import('./DocumentsTab'))
 const PackingTab = lazy(() => import('./PackingTab'))
+const IdeasTab = lazy(() => import('./IdeasTab'))
+const ChatTab = lazy(() => import('./ChatTab'))
+const PeopleTab = lazy(() => import('./PeopleTab'))
 const RemindersTab = lazy(() => import('./RemindersTab'))
 
 const tabs = [
@@ -37,6 +43,9 @@ const tabs = [
   { key: 'documents', label: 'Documents' },
   { key: 'packing', label: 'Packing' },
   { key: 'reminders', label: 'Reminders' },
+  { key: 'ideas', label: 'Ideas' },
+  { key: 'chat', label: 'Chat' },
+  { key: 'people', label: 'People' },
 ] as const
 type TabKey = (typeof tabs)[number]['key']
 
@@ -65,7 +74,7 @@ export function TripPage() {
               </Button>
             }
           >
-            It may have been deleted, or the link may be wrong.
+            It may have been deleted, you may no longer be on it, or the link may be wrong.
           </EmptyState>
         ) : (
           <LoadError title="This trip couldn’t be loaded" error={trip.error} onRetry={() => trip.refetch()} />
@@ -81,11 +90,21 @@ function TripView({ trip }: { trip: TripDetail }) {
   const [params, setParams] = useSearchParams()
   const tab: TabKey = tabs.some((t) => t.key === params.get('tab')) ? (params.get('tab') as TabKey) : 'plan'
   const canEdit = trip.role !== 'Viewer'
+  const bar = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // On a phone the tabs don't all fit: bring the chosen one into view, without moving the page itself.
+    const link = bar.current?.querySelector<HTMLElement>('[aria-current]')
+    if (bar.current && link) {
+      const [box, at] = [bar.current.getBoundingClientRect(), link.getBoundingClientRect()]
+      bar.current.scrollLeft += at.left + at.width / 2 - box.left - box.width / 2
+    }
+  }, [tab])
   const [today] = useState(() => localToday())
   const badge: Partial<Record<TabKey, string>> = {
     documents: trip.counts.documents ? String(trip.counts.documents) : undefined,
     packing: trip.counts.packingItems ? `${trip.counts.packed}/${trip.counts.packingItems}` : undefined,
     reminders: trip.counts.reminders ? String(trip.counts.reminders) : undefined,
+    people: trip.people > 1 ? String(trip.people) : undefined,
   }
 
   return (
@@ -101,6 +120,7 @@ function TripView({ trip }: { trip: TripDetail }) {
             <span className={cn('font-medium', trip.phase === 'ongoing' && trip.status !== 'Cancelled' ? 'text-forest' : 'text-ink')}>{whenLine(trip, today)}</span>
             <StatusBadge status={trip.status} />
           </p>
+          {trip.people > 1 && <HereNow tripId={trip.id} />}
           {trip.stops.length > 0 && (
             <p className="mt-2 flex items-start gap-1.5 text-ink-muted">
               <MapPin className="mt-1 size-4 shrink-0" aria-hidden />
@@ -117,7 +137,7 @@ function TripView({ trip }: { trip: TripDetail }) {
         )}
       </header>
 
-      <nav aria-label="Trip sections" className="mt-6 -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <nav ref={bar} aria-label="Trip sections" className="mt-6 -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
         <ul className="flex min-w-max gap-1 border-b border-line">
           {tabs.map((t) => (
             <li key={t.key}>
@@ -147,10 +167,30 @@ function TripView({ trip }: { trip: TripDetail }) {
           {tab === 'bookings' && <BookingsTab trip={trip} canEdit={canEdit} />}
           {tab === 'documents' && <DocumentsTab trip={trip} canEdit={canEdit} />}
           {tab === 'packing' && <PackingTab trip={trip} canEdit={canEdit} />}
+          {tab === 'ideas' && <IdeasTab trip={trip} canEdit={canEdit} />}
+          {tab === 'chat' && <ChatTab trip={trip} />}
+          {tab === 'people' && <PeopleTab trip={trip} />}
           {tab === 'reminders' && <RemindersTab trip={trip} />}
         </Suspense>
       </section>
     </>
+  )
+}
+
+/** Who else has this trip open right now. Announced politely, so it never interrupts. */
+function HereNow({ tripId }: { tripId: string }) {
+  const present = useWatchTrip(tripId)
+  const people = usePeople(tripId)
+  const others = otherNames(people.data?.members ?? [], present)
+  return (
+    <p role="status" className="mt-2 flex items-center gap-1.5 text-sm text-ink-muted">
+      {others && (
+        <>
+          <Users className="size-4 shrink-0 text-forest" aria-hidden />
+          Here now: {others}
+        </>
+      )}
+    </p>
   )
 }
 
@@ -159,7 +199,7 @@ function EditTripDialog({ trip }: { trip: TripDetail }) {
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(() => fromTrip(trip))
   const [zones] = useState(() => timeZoneOptions(trip.timeZone))
-  const save = useTripMutation(() => tripApi(trip.id).send('PUT', '', { ...form, notes: form.notes || null, version: trip.version }))
+  const save = useTripMutation(() => tripApi(trip.id).send('PUT', '', { ...form, notes: form.notes || null }))
   const errors = save.isError ? fieldErrors(save.error) : {}
   const conflict = save.error instanceof ApiError && save.error.problem?.errorCode === 'trips.changed'
   const length = daysBetween(form.startDate, form.endDate) + 1
@@ -232,7 +272,7 @@ function EditTripDialog({ trip }: { trip: TripDetail }) {
   )
 }
 
-const fromTrip = (t: TripDetail) => ({ title: t.title, startDate: t.startDate, endDate: t.endDate, timeZone: t.timeZone, currency: t.currency, status: t.status, notes: t.notes ?? '' })
+const fromTrip = (t: TripDetail) => ({ title: t.title, startDate: t.startDate, endDate: t.endDate, timeZone: t.timeZone, currency: t.currency, status: t.status, notes: t.notes ?? '', version: t.version })
 
 function DeleteTripDialog({ trip }: { trip: TripDetail }) {
   const queryClient = useQueryClient()
@@ -242,9 +282,8 @@ function DeleteTripDialog({ trip }: { trip: TripDetail }) {
   const del = useMutation({
     mutationFn: () => tripApi(trip.id).send('DELETE', ''),
     onSuccess: async () => {
-      queryClient.removeQueries({ queryKey: [...tripsKey, 'detail', trip.id] })
       navigate('/trips', { replace: true })
-      await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'list'] })
+      await forgetTrip(queryClient, trip.id)
     },
   })
   const plans = trip.days.reduce((n, d) => n + d.activities.length, 0)
@@ -269,7 +308,7 @@ function DeleteTripDialog({ trip }: { trip: TripDetail }) {
         </Button>
       }
       title={`Delete “${trip.title}”?`}
-      description={`This can’t be undone. ${parts.length ? `It also deletes ${parts.join(', ')}.` : 'The trip has nothing else on it yet.'}`}
+      description={`This can’t be undone. ${parts.length ? `It also deletes ${parts.join(', ')}.` : 'The trip has nothing else on it yet.'}${trip.people > 1 ? ' Everyone else loses the trip too, with the files they added.' : ''}`}
     >
       <form
         className="mt-6"

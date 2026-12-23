@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/Modules/">
     <Project Path="src/Modules/Atlas.Modules.Destinations/Atlas.Modules.Destinations.csproj" />
+    <Project Path="src/Modules/Atlas.Modules.Notifications/Atlas.Modules.Notifications.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Planner/Atlas.Modules.Planner.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Trips/Atlas.Modules.Trips.csproj" />
     <Project Path="src/Modules/Atlas.Modules.Identity/Atlas.Modules.Identity.csproj" />

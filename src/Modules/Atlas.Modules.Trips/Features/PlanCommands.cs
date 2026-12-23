@@ -197,9 +197,22 @@ internal sealed class UpdateDayHandler(TripsDbContext db) : IRequestHandler<Upda
                 : TripErrors.NotFound;
         }
 
+        if (request.Body.Version is { } read && read != day.Version)
+        {
+            return TripErrors.Changed;
+        }
+
         day.Title = TripRules.Clean(request.Body.Title);
         day.Notes = TripRules.Clean(request.Body.Notes);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TripErrors.Changed;
+        }
+
         return Unit.Value;
     }
 }

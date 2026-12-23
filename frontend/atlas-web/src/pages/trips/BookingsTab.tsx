@@ -102,13 +102,13 @@ export default function BookingsTab({ trip, canEdit }: { trip: TripDetail; canEd
   )
 }
 
-type StayForm = { name: string; address: string; checkIn: string; checkOut: string; bookingReference: string; notes: string }
+type StayForm = { name: string; address: string; checkIn: string; checkOut: string; bookingReference: string; notes: string; version: number | null }
 
 function StayDialog({ trip, stay }: { trip: TripDetail; stay?: Stay }) {
   const initial = (): StayForm =>
     stay
-      ? { name: stay.name, address: stay.address ?? '', checkIn: stay.checkIn, checkOut: stay.checkOut, bookingReference: stay.bookingReference ?? '', notes: stay.notes ?? '' }
-      : { name: '', address: '', checkIn: trip.startDate, checkOut: trip.endDate > trip.startDate ? trip.endDate : trip.startDate, bookingReference: '', notes: '' }
+      ? { name: stay.name, address: stay.address ?? '', checkIn: stay.checkIn, checkOut: stay.checkOut, bookingReference: stay.bookingReference ?? '', notes: stay.notes ?? '', version: stay.version }
+      : { name: '', address: '', checkIn: trip.startDate, checkOut: trip.endDate > trip.startDate ? trip.endDate : trip.startDate, bookingReference: '', notes: '', version: null }
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<StayForm>(initial)
   const set = (patch: Partial<StayForm>) => setForm((f) => ({ ...f, ...patch }))
@@ -166,7 +166,7 @@ function StayDialog({ trip, stay }: { trip: TripDetail; stay?: Stay }) {
   )
 }
 
-type LegForm = { mode: TransportMode; fromPlace: string; toPlace: string; departDate: string; departTime: string; arriveDate: string; arriveTime: string; carrier: string; bookingReference: string; notes: string }
+type LegForm = { mode: TransportMode; fromPlace: string; toPlace: string; departDate: string; departTime: string; arriveDate: string; arriveTime: string; carrier: string; bookingReference: string; notes: string; version: number | null }
 
 function TransportDialog({ trip, leg }: { trip: TripDetail; leg?: TransportLeg }) {
   const initial = (): LegForm =>
@@ -182,8 +182,9 @@ function TransportDialog({ trip, leg }: { trip: TripDetail; leg?: TransportLeg }
           carrier: leg.carrier ?? '',
           bookingReference: leg.bookingReference ?? '',
           notes: leg.notes ?? '',
+          version: leg.version,
         }
-      : { mode: 'train', fromPlace: '', toPlace: '', departDate: trip.startDate, departTime: '09:00', arriveDate: '', arriveTime: '', carrier: '', bookingReference: '', notes: '' }
+      : { mode: 'train', fromPlace: '', toPlace: '', departDate: trip.startDate, departTime: '09:00', arriveDate: '', arriveTime: '', carrier: '', bookingReference: '', notes: '', version: null }
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<LegForm>(initial)
   const set = (patch: Partial<LegForm>) => setForm((f) => ({ ...f, ...patch }))
@@ -197,6 +198,7 @@ function TransportDialog({ trip, leg }: { trip: TripDetail; leg?: TransportLeg }
       carrier: form.carrier || null,
       bookingReference: form.bookingReference || null,
       notes: form.notes || null,
+      version: form.version,
     }
     return leg ? tripApi(trip.id).send('PUT', `/transport/${leg.id}`, body) : tripApi(trip.id).send('POST', '/transport', body)
   })

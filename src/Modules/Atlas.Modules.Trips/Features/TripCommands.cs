@@ -79,6 +79,7 @@ internal sealed class ListTripsHandler(TripsDbContext db, IClock clock) : IReque
                 Places = t.Stops.OrderBy(s => s.Position).Select(s => s.Name).ToList(),
                 Activities = db.Activities.Count(a => a.TripId == t.Id),
                 Role = t.Members.Where(m => m.UserId == request.UserId).Select(m => m.Role).First(),
+                People = t.Members.Count,
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -97,7 +98,8 @@ internal sealed class ListTripsHandler(TripsDbContext db, IClock clock) : IReque
                 r.Trip.DayCount,
                 r.Places,
                 r.Activities,
-                r.Role.ToString()),
+                r.Role.ToString(),
+                r.People),
         });
 
         IEnumerable<TripSummaryResponse> result = when switch
@@ -205,7 +207,11 @@ internal sealed class GetTripHandler(TripsDbContext db, IClock clock) : IRequest
         }
 
         var counts = await db.Trips.Where(t => t.Id == trip.Id)
-            .Select(t => new TripCounts(t.Documents.Count, t.Packing.Count, t.Packing.Count(p => p.IsPacked), t.Reminders.Count))
+            .Select(t => new
+            {
+                Counts = new TripCounts(t.Documents.Count(d => d.IsShared || d.UploadedBy == request.UserId), t.Packing.Count, t.Packing.Count(p => p.IsPacked), t.Reminders.Count(r => r.UserId == request.UserId)),
+                People = t.Members.Count,
+            })
             .SingleAsync(cancellationToken).ConfigureAwait(false);
 
         var days = trip.Days.OrderBy(d => d.Date).Select(d => new DayResponse(
@@ -214,6 +220,7 @@ internal sealed class GetTripHandler(TripsDbContext db, IClock clock) : IRequest
             d.Date.DayNumber - trip.StartDate.DayNumber + 1,
             d.Title,
             d.Notes,
+            d.Version,
             d.Activities.OrderBy(a => a.Position).Select(ToResponse).ToList())).ToList();
 
         return new TripDetailResponse(
@@ -233,7 +240,8 @@ internal sealed class GetTripHandler(TripsDbContext db, IClock clock) : IRequest
             days,
             trip.Stays.OrderBy(s => s.CheckIn).ThenBy(s => s.Name, StringComparer.Ordinal).Select(StayMapping.ToResponse).ToList(),
             trip.Transport.OrderBy(l => l.DepartLocal).Select(TransportMapping.ToResponse).ToList(),
-            counts);
+            counts.Counts,
+            counts.People);
     }
 
     internal static ActivityResponse ToResponse(Activity a) =>
@@ -355,13 +363,15 @@ internal sealed class UpdateTripHandler(TripsDbContext db) : IRequestHandler<Upd
 
 internal sealed record DeleteTripCommand(Guid UserId, Guid TripId) : IRequest<Unit>;
 
-internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documents) : IRequestHandler<DeleteTripCommand, Unit>
+internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documents, IPeople people, INotifier notifier) : IRequestHandler<DeleteTripCommand, Unit>
 {
     public async Task<Result<Unit>> Handle(DeleteTripCommand request, CancellationToken cancellationToken)
     {
         // Only the owner deletes a trip.
-        var owned = await db.Trips.AnyAsync(t => t.Id == request.TripId && t.Members.Any(m => m.UserId == request.UserId && m.Role == TripRole.Owner), cancellationToken).ConfigureAwait(false);
-        if (!owned)
+        var trip = await db.Trips.AsNoTracking().Where(t => t.Id == request.TripId && t.Members.Any(m => m.UserId == request.UserId && m.Role == TripRole.Owner))
+            .Select(t => new { t.Title, Others = t.Members.Where(m => m.UserId != request.UserId).Select(m => m.UserId).ToList() })
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (trip is null)
         {
             return TripErrors.NotFound;
         }
@@ -369,6 +379,12 @@ internal sealed class DeleteTripHandler(TripsDbContext db, DocumentStore documen
         // Files first: if this fails, the trip is still there to delete again, and no private file is left behind unseen.
         await documents.DeleteTripAsync(request.TripId, cancellationToken).ConfigureAwait(false);
         await db.Trips.Where(t => t.Id == request.TripId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        if (trip.Others.Count > 0)
+        {
+            var name = (await people.NamesAsync([request.UserId], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(request.UserId) ?? "The owner";
+            await notifier.NotifyAsync(trip.Others, new("trip.deleted", $"{name} deleted “{trip.Title}”.", null, request.UserId), cancellationToken).ConfigureAwait(false);
+        }
+
         return Unit.Value;
     }
 }

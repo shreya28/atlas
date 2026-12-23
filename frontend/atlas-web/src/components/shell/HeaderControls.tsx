@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { Bell, LogIn, LogOut, Monitor, Moon, Settings, Sun, UserPlus, UserRound } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/account/Avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,26 +18,92 @@ import {
   PopoverTrigger,
 } from '@/components/ui/menu'
 import { apiSend } from '@/lib/api'
+import { formatMoment, useInvitations, useMarkRead, useNotifications } from '@/lib/group'
 import { useSession, useSetSession } from '@/lib/session'
 import { useTheme, type ThemePreference } from '@/lib/theme-context'
+import { cn } from '@/lib/utils'
 
 export function NotificationsButton() {
+  const [open, setOpen] = useState(false)
+  const signedIn = useSession().data?.authenticated ?? false
+  const list = useNotifications(signedIn)
+  const invitations = useInvitations(signedIn)
+  const markRead = useMarkRead()
+  const items = list.data?.items ?? []
+  const invites = invitations.data ?? []
+  const waiting = (list.data?.unread ?? 0) + invites.length
+  // Which lines were new when the list was opened: opening marks them read, but they should still stand out.
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  const row = 'block px-4 py-3 text-sm hover:bg-surface focus-visible:bg-surface'
+
   return (
-    <PopoverRoot>
+    <PopoverRoot
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o)
+        if (o) {
+          setFresh(new Set(items.filter((n) => !n.isRead).map((n) => n.id)))
+          if (list.data?.unread && items[0]) markRead.mutate(items[0].createdAt)
+        }
+      }}
+    >
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
+        <Button variant="ghost" size="icon" className="relative" aria-label={waiting ? `Notifications, ${waiting} new` : 'Notifications'}>
           <Bell strokeWidth={1.75} />
+          {waiting > 0 && (
+            <span aria-hidden className="absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-medium text-on-forest tabular-nums">
+              {waiting > 9 ? '9+' : waiting}
+            </span>
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]" aria-label="Notifications">
         <div className="border-b border-line px-4 py-3">
           <p className="text-sm font-medium">Notifications</p>
         </div>
-        <div className="px-6 py-10 text-center">
-          <Bell className="mx-auto mb-3 size-6 text-ink-faint" strokeWidth={1.5} aria-hidden />
-          <p className="text-sm text-ink">You’re all caught up</p>
-          <p className="mt-1 text-sm text-ink-muted">Invitations, trip changes and replies will show up here.</p>
-        </div>
+        {list.isError ? (
+          <p role="alert" className="px-4 py-6 text-sm text-ink-muted">
+            {list.error.message}
+          </p>
+        ) : items.length + invites.length === 0 ? (
+          <div className="px-6 py-10 text-center">
+            <Bell className="mx-auto mb-3 size-6 text-ink-faint" strokeWidth={1.5} aria-hidden />
+            <p className="text-sm text-ink">You’re all caught up</p>
+            <p className="mt-1 text-sm text-ink-muted">Invitations and news from trips you share show up here.</p>
+          </div>
+        ) : (
+          <ul aria-label="Your notifications" className="max-h-96 divide-y divide-line overflow-y-auto">
+            {invites.map((i) => (
+              <li key={i.id}>
+                <Link to={`/invitations/${i.id}`} onClick={() => setOpen(false)} className={cn(row, 'bg-sage-wash')}>
+                  <span className="font-medium text-ink [overflow-wrap:anywhere]">
+                    {i.invitedBy} invited you to “{i.tripTitle}”.
+                  </span>
+                  <span className="mt-0.5 block text-ink-muted">See the invitation</span>
+                </Link>
+              </li>
+            ))}
+            {items.map((n) => {
+              const body = (
+                <>
+                  <span className={cn('[overflow-wrap:anywhere]', !n.isRead || fresh.has(n.id) ? 'font-medium text-ink' : 'text-ink-muted')}>{n.text}</span>
+                  <span className="mt-0.5 block text-ink-muted">{formatMoment(n.createdAt)}</span>
+                </>
+              )
+              return (
+                <li key={n.id}>
+                  {n.link ? (
+                    <Link to={n.link} onClick={() => setOpen(false)} className={row}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="px-4 py-3 text-sm">{body}</div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </PopoverContent>
     </PopoverRoot>
   )

@@ -13,13 +13,13 @@ namespace Atlas.Modules.Trips.Features;
 internal static class StayMapping
 {
     public static StayResponse ToResponse(Stay s) =>
-        new(s.Id, s.Name, s.Address, s.CheckIn, s.CheckOut, s.CheckOut.DayNumber - s.CheckIn.DayNumber, s.BookingReference, s.Notes);
+        new(s.Id, s.Name, s.Address, s.CheckIn, s.CheckOut, s.CheckOut.DayNumber - s.CheckIn.DayNumber, s.BookingReference, s.Notes, s.Version);
 }
 
 internal static class TransportMapping
 {
     public static TransportResponse ToResponse(TransportLeg l) =>
-        new(l.Id, l.Mode, l.FromPlace, l.ToPlace, l.DepartLocal, l.ArriveLocal, l.Carrier, l.BookingReference, l.Notes);
+        new(l.Id, l.Mode, l.FromPlace, l.ToPlace, l.DepartLocal, l.ArriveLocal, l.Carrier, l.BookingReference, l.Notes, l.Version);
 }
 
 // ---- Stays ----
@@ -58,6 +58,11 @@ internal sealed class SaveStayHandler(TripsDbContext db) : IRequestHandler<SaveS
             {
                 return TripErrors.ItemNotFound;
             }
+
+            if (request.Body.Version is { } read && read != stay.Version)
+            {
+                return TripErrors.Changed;
+            }
         }
         else
         {
@@ -77,7 +82,15 @@ internal sealed class SaveStayHandler(TripsDbContext db) : IRequestHandler<SaveS
         stay.CheckOut = body.CheckOut;
         stay.BookingReference = TripRules.Clean(body.BookingReference);
         stay.Notes = TripRules.Clean(body.Notes);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TripErrors.Changed;
+        }
+
         return StayMapping.ToResponse(stay);
     }
 }
@@ -141,6 +154,11 @@ internal sealed class SaveTransportHandler(TripsDbContext db) : IRequestHandler<
             {
                 return TripErrors.ItemNotFound;
             }
+
+            if (request.Body.Version is { } read && read != leg.Version)
+            {
+                return TripErrors.Changed;
+            }
         }
         else
         {
@@ -164,7 +182,15 @@ internal sealed class SaveTransportHandler(TripsDbContext db) : IRequestHandler<
         leg.Carrier = TripRules.Clean(body.Carrier);
         leg.BookingReference = TripRules.Clean(body.BookingReference);
         leg.Notes = TripRules.Clean(body.Notes);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TripErrors.Changed;
+        }
+
         return TransportMapping.ToResponse(leg);
     }
 

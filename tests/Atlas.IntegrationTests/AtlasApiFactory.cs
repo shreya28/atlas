@@ -76,6 +76,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await planner.Database.MigrateAsync();
         }
 
+        await using (var notifications = new Atlas.Modules.Notifications.Persistence.NotificationsDbContext(Options<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>(o => Atlas.Modules.Notifications.NotificationsModule.UseNotificationsPostgres(o, ConnectionString))))
+        {
+            await notifications.Database.MigrateAsync();
+        }
+
         await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
         {
             await ai.Database.MigrateAsync();

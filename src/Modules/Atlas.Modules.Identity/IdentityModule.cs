@@ -102,6 +102,7 @@ public static class IdentityModule
         services.AddScoped<AvatarStore>();
         services.AddScoped<MeReader>();
         services.AddScoped<Atlas.SharedKernel.Contracts.IUserContacts, UserContacts>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.IPeople, People>();
         return services;
     }
 

@@ -66,7 +66,7 @@ Indexes: GiST on every `location`; GIN on `tsvector(name, summary)` for search; 
 Migration `TripsInitial`, history table `trips.__ef_migrations_history`. Every child row cascades from its trip; there is no soft delete (a deleted trip and its files are gone, which is what "Delete" says).
 
 - `trips` (id, owner_id, title, start_date, end_date CHECK end ≥ start and ≤ 89 days after, time_zone (IANA), currency CHECK `^[A-Z]{3}$`, status CHECK Planning/Booked/Cancelled, notes, created/updated by and at, `xmin` as the concurrency token). Index (owner_id, start_date).
-- `trip_members` (trip_id, user_id, role CHECK Owner/Editor/Viewer, joined_at) PK (trip_id, user_id); filtered unique `ux_trip_members_one_owner` (one Owner per trip); index on user_id. Only Owner rows exist until M7 adds sharing.
+- `trip_members` (trip_id, user_id, role CHECK Owner/Editor/Viewer, joined_at) PK (trip_id, user_id); filtered unique `ux_trip_members_one_owner` (one Owner per trip); index on user_id.
 - `trip_stops` (id, trip_id, destination_slug null, name, country null, latitude/longitude null CHECK both or neither, arrive_on, depart_on, position). The catalogue place is a slug snapshot, not a cross-schema foreign key, so modules stay independent and a trip keeps its names if the catalogue changes.
 - `itinerary_days` (id, trip_id, date, title, notes); `ux_itinerary_days_trip_date` UNIQUE (trip_id, date) **DEFERRABLE INITIALLY DEFERRED** (added in the migration's SQL), so moving a trip's dates can shift every day in one transaction.
 - `activities` (id, trip_id, day_id, title, kind CHECK, start_time, end_time, place, estimated_cost CHECK ≥ 0, booking_reference, notes, position, `xmin`). FK to both the trip and the day.
@@ -76,7 +76,14 @@ Migration `TripsInitial`, history table `trips.__ef_migrations_history`. Every c
 - `packing_items` (id, trip_id, text, category, is_packed, position).
 - `reminders` (id, trip_id, user_id, remind_at timestamptz, text, sent_at null); filtered index `ix_reminders_due` on remind_at WHERE sent_at IS NULL. The worker claims due rows with `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING`, so two API instances never send the same reminder (at most once).
 
-#### Original M5–M7 design (kept for reference; M7 adds the rest)
+#### Added in M7 (migration `GroupTravel`)
+
+- `trip_invitations` (id, trip_id, email lower case, role CHECK Editor/Viewer, invited_by, status CHECK Pending/Accepted/Declined/Revoked, created_at, expires_at 14 days on). Unique `ux_trip_invitations_open` (trip_id, email) WHERE Pending. No token: the confirmed address is the key. The background worker deletes rows 30 days after they were created.
+- `trip_ideas` (id, trip_id, suggested_by, title, kind CHECK, place, notes, planned_on null, created_at, `xmin`) and `idea_votes` (idea_id, user_id, value CHECK −1/1) PK (idea_id, user_id).
+- `trip_messages` (id, trip_id, author_id, text ≤2000, created_at); index (trip_id, created_at).
+- `trip_documents.is_shared` (default false). `itinerary_days`, `stays` and `transport_legs` use `xmin` as well.
+
+#### Original M5–M7 design (kept for reference)
 
 - `trips` (id, owner_id, title, cover_image, start_date, end_date CHECK end ≥ start, time_zone, status [Planning/Booked/InProgress/Completed/Cancelled], visibility, base_currency, deleted_at, xmin)
 - `trip_members` (trip_id, user_id, role [Owner/Editor/Viewer], joined_at) PK (trip_id, user_id); partial unique: exactly one Owner per trip
@@ -131,9 +138,10 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 - `reports` (id, reporter_id, subject_type, subject_id, reason, status, resolved_by, resolved_at)
 - Feed: keyset pagination on (created_at, id) with an index `posts(author_id, created_at DESC, id DESC) WHERE deleted_at IS NULL AND visibility='Public'`. Fan-out-on-read at launch scale; fan-out-on-write only if measured to be needed.
 
-### `notifications` (M7+)
+### `notifications` (M7, as built)
 
-- `notifications` (id, user_id, type, payload jsonb, read_at, created_at) index (user_id, read_at, created_at DESC) · `notification_preferences` · `notification_deliveries` (channel, status, attempts)
+- `notifications` (id, user_id, actor_id, kind, text, link, group_key, created_at, read_at). Unique (user_id, group_key) WHERE unread, so news about the same thing collapses into one line. Kept for 90 days; lines about a person are erased with that person's account.
+- Not built: preferences and deliveries, since notifications stay in the app.
 
 ### `statistics` (M12)
 

@@ -8,7 +8,7 @@ public sealed record UpdateTripRequest(string Title, DateOnly StartDate, DateOnl
 
 public sealed record StopRequest(string? Slug, string? Name, DateOnly? ArriveOn, DateOnly? DepartOn);
 
-public sealed record DayRequest(string? Title, string? Notes);
+public sealed record DayRequest(string? Title, string? Notes, uint? Version = null);
 
 public sealed record ActivityRequest(
     DateOnly Date,
@@ -24,7 +24,7 @@ public sealed record ActivityRequest(
 
 public sealed record ReorderRequest(IReadOnlyList<Guid> Ids);
 
-public sealed record StayRequest(string Name, string? Address, DateOnly CheckIn, DateOnly CheckOut, string? BookingReference, string? Notes);
+public sealed record StayRequest(string Name, string? Address, DateOnly CheckIn, DateOnly CheckOut, string? BookingReference, string? Notes, uint? Version = null);
 
 public sealed record TransportRequest(
     string Mode,
@@ -34,7 +34,8 @@ public sealed record TransportRequest(
     DateTime? ArriveLocal,
     string? Carrier,
     string? BookingReference,
-    string? Notes);
+    string? Notes,
+    uint? Version = null);
 
 public sealed record PackingRequest(string Text, string? Category, bool? IsPacked);
 
@@ -52,7 +53,8 @@ public sealed record TripSummaryResponse(
     int DayCount,
     IReadOnlyList<string> Places,
     int ActivityCount,
-    string Role);
+    string Role,
+    int People);
 
 public sealed record TripStopResponse(Guid Id, string? Slug, string Name, string? Country, double? Latitude, double? Longitude, DateOnly? ArriveOn, DateOnly? DepartOn);
 
@@ -68,9 +70,9 @@ public sealed record ActivityResponse(
     string? Notes,
     uint Version);
 
-public sealed record DayResponse(Guid Id, DateOnly Date, int Number, string? Title, string? Notes, IReadOnlyList<ActivityResponse> Activities);
+public sealed record DayResponse(Guid Id, DateOnly Date, int Number, string? Title, string? Notes, uint Version, IReadOnlyList<ActivityResponse> Activities);
 
-public sealed record StayResponse(Guid Id, string Name, string? Address, DateOnly CheckIn, DateOnly CheckOut, int Nights, string? BookingReference, string? Notes);
+public sealed record StayResponse(Guid Id, string Name, string? Address, DateOnly CheckIn, DateOnly CheckOut, int Nights, string? BookingReference, string? Notes, uint Version);
 
 public sealed record TransportResponse(
     Guid Id,
@@ -81,8 +83,10 @@ public sealed record TransportResponse(
     DateTime? ArriveLocal,
     string? Carrier,
     string? BookingReference,
-    string? Notes);
+    string? Notes,
+    uint Version);
 
+/// <summary>Documents the person can open, and their own reminders.</summary>
 public sealed record TripCounts(int Documents, int PackingItems, int Packed, int Reminders);
 
 public sealed record TripDetailResponse(
@@ -102,11 +106,14 @@ public sealed record TripDetailResponse(
     IReadOnlyList<DayResponse> Days,
     IReadOnlyList<StayResponse> Stays,
     IReadOnlyList<TransportResponse> Transport,
-    TripCounts Counts);
+    TripCounts Counts,
+    int People);
 
 public sealed record CreatedResponse(Guid Id);
 
-public sealed record DocumentResponse(Guid Id, string FileName, string ContentType, long SizeBytes, string Kind, DateTimeOffset CreatedAt);
+public sealed record DocumentResponse(Guid Id, string FileName, string ContentType, long SizeBytes, string Kind, DateTimeOffset CreatedAt, bool IsShared, bool IsMine, string AddedBy);
+
+public sealed record ShareDocumentRequest(bool IsShared);
 
 public sealed record DocumentListResponse(IReadOnlyList<DocumentResponse> Documents, long UsedBytes, long QuotaBytes);
 

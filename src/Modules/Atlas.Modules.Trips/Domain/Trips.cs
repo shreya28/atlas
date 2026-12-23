@@ -85,7 +85,7 @@ public sealed class Trip : Entity<Guid>, IAuditable
         today < StartDate ? TripPhase.Upcoming : today > EndDate ? TripPhase.Past : TripPhase.Ongoing;
 }
 
-/// <summary>Who may open a trip. M5 has only the owner; M7 adds editors and viewers.</summary>
+/// <summary>Who may open a trip: its one owner, and the editors and viewers who accepted an invitation.</summary>
 public sealed class TripMember
 {
     public Guid TripId { get; set; }
@@ -145,6 +145,9 @@ public sealed class ItineraryDay : Entity<Guid>
     public string? Notes { get; set; }
 
     public List<Activity> Activities { get; } = [];
+
+    /// <summary>Postgres <c>xmin</c>: detects two people changing this at once.</summary>
+    public uint Version { get; set; }
 }
 
 public static class ActivityKinds
@@ -220,6 +223,9 @@ public sealed class Stay : Entity<Guid>
     public string? BookingReference { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>Postgres <c>xmin</c>: detects two people changing this at once.</summary>
+    public uint Version { get; set; }
 }
 
 public static class TransportModes
@@ -254,6 +260,9 @@ public sealed class TransportLeg : Entity<Guid>
     public string? BookingReference { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>Postgres <c>xmin</c>: detects two people changing this at once.</summary>
+    public uint Version { get; set; }
 }
 
 public static class DocumentKinds
@@ -261,7 +270,10 @@ public static class DocumentKinds
     public static readonly IReadOnlyList<string> All = ["ticket", "booking", "insurance", "visa", "identity", "other"];
 }
 
-/// <summary>A private file kept with a trip (tickets, bookings). The bytes live in a private blob container and are only served to members.</summary>
+/// <summary>
+/// A private file kept with a trip (tickets, bookings). Only the person who added it can open it, unless they share it
+/// with the trip. The bytes live in a private blob container.
+/// </summary>
 public sealed class TripDocument : Entity<Guid>
 {
     public const int MaxPerTrip = 50;
@@ -276,6 +288,8 @@ public sealed class TripDocument : Entity<Guid>
     public Guid TripId { get; set; }
 
     public Guid UploadedBy { get; set; }
+
+    public bool IsShared { get; set; }
 
     public required string BlobName { get; set; }
 

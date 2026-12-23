@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Modules\Atlas.Modules.Destinations\Atlas.Modules.Destinations.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.Trips\Atlas.Modules.Trips.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.Planner\Atlas.Modules.Planner.csproj" />
+    <ProjectReference Include="..\Modules\Atlas.Modules.Notifications\Atlas.Modules.Notifications.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />

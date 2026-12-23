@@ -105,6 +105,32 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.IdeaVote", b =>
+                {
+                    b.Property<Guid>("IdeaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("idea_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<short>("Value")
+                        .HasColumnType("smallint")
+                        .HasColumnName("value");
+
+                    b.HasKey("IdeaId", "UserId")
+                        .HasName("pk_idea_votes");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_idea_votes_user_id");
+
+                    b.ToTable("idea_votes", "trips", t =>
+                        {
+                            t.HasCheckConstraint("ck_idea_votes_value", "value IN (-1, 1)");
+                        });
+                });
+
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.ItineraryDay", b =>
                 {
                     b.Property<Guid>("Id")
@@ -129,6 +155,12 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                     b.Property<Guid>("TripId")
                         .HasColumnType("uuid")
                         .HasColumnName("trip_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_itinerary_days");
@@ -268,6 +300,12 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("trip_id");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_stays");
 
@@ -331,6 +369,12 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                     b.Property<Guid>("TripId")
                         .HasColumnType("uuid")
                         .HasColumnName("trip_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_transport_legs");
@@ -452,6 +496,10 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("file_name");
 
+                    b.Property<bool>("IsShared")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_shared");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -491,6 +539,138 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripIdea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Place")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("place");
+
+                    b.Property<DateOnly?>("PlannedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("planned_on");
+
+                    b.Property<Guid>("SuggestedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("suggested_by");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_trip_ideas");
+
+                    b.HasIndex("SuggestedBy")
+                        .HasDatabaseName("ix_trip_ideas_suggested_by");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_trip_ideas_trip_id");
+
+                    b.ToTable("trip_ideas", "trips", t =>
+                        {
+                            t.HasCheckConstraint("ck_trip_ideas_kind", "kind IN ('sight','food','experience','travel','rest','other')");
+                        });
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("InvitedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_trip_invitations");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_trip_invitations_created_at");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("ix_trip_invitations_email");
+
+                    b.HasIndex("InvitedBy", "CreatedAt")
+                        .HasDatabaseName("ix_trip_invitations_invited_by_created_at");
+
+                    b.HasIndex("TripId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ux_trip_invitations_open")
+                        .HasFilter("status = 'Pending'");
+
+                    b.ToTable("trip_invitations", "trips", t =>
+                        {
+                            t.HasCheckConstraint("ck_trip_invitations_role", "role IN ('Editor','Viewer')");
+
+                            t.HasCheckConstraint("ck_trip_invitations_status", "status IN ('Pending','Accepted','Declined','Revoked')");
+                        });
+                });
+
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripMember", b =>
                 {
                     b.Property<Guid>("TripId")
@@ -526,6 +706,43 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_trip_members_role", "role IN ('Owner','Editor','Viewer')");
                         });
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_trip_messages");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_trip_messages_author_id");
+
+                    b.HasIndex("TripId", "CreatedAt")
+                        .HasDatabaseName("ix_trip_messages_trip_id_created_at");
+
+                    b.ToTable("trip_messages", "trips");
                 });
 
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripStop", b =>
@@ -608,6 +825,16 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                     b.Navigation("Day");
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.IdeaVote", b =>
+                {
+                    b.HasOne("Atlas.Modules.Trips.Domain.TripIdea", null)
+                        .WithMany("Votes")
+                        .HasForeignKey("IdeaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_idea_votes_trip_ideas_idea_id");
+                });
+
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.ItineraryDay", b =>
                 {
                     b.HasOne("Atlas.Modules.Trips.Domain.Trip", null)
@@ -668,6 +895,26 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         .HasConstraintName("fk_trip_documents_trips_trip_id");
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripIdea", b =>
+                {
+                    b.HasOne("Atlas.Modules.Trips.Domain.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_ideas_trips_trip_id");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripInvitation", b =>
+                {
+                    b.HasOne("Atlas.Modules.Trips.Domain.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_invitations_trips_trip_id");
+                });
+
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripMember", b =>
                 {
                     b.HasOne("Atlas.Modules.Trips.Domain.Trip", null)
@@ -676,6 +923,16 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_trip_members_trips_trip_id");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripMessage", b =>
+                {
+                    b.HasOne("Atlas.Modules.Trips.Domain.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_messages_trips_trip_id");
                 });
 
             modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripStop", b =>
@@ -710,6 +967,11 @@ namespace Atlas.Modules.Trips.Persistence.Migrations
                     b.Navigation("Stops");
 
                     b.Navigation("Transport");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Trips.Domain.TripIdea", b =>
+                {
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }

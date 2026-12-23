@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
 
 | Milestone | Status | Evidence |
 |---|---|---|
@@ -17,7 +17,73 @@ _Last updated: 2026-12-22_
 | AI-M6 Routing, fallback, circuit breaker, quotas, sharing | ✅ Complete | "AI-M6 verification log" |
 | M6 AI trip planner | ✅ Complete | "M6 verification log" |
 | AI-M5 Grok adapter | ✅ Complete; switched off, never called live | "AI-M5 verification log" |
-| M7 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+| M7 Group travel and real-time | ✅ Complete | "M7 verification log" |
+| M8 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## M7 verification log (2026-12-23)
+
+**Status: complete.** People can plan one trip together: invitations, roles, ideas with votes, chat, shared documents, live updates and notifications.
+
+### What was built
+
+- **People:** the owner invites by email as "can edit" or "can view, suggest and chat", changes that later, or removes someone. Members can leave.
+- **Ideas and chat:** every member can suggest, vote and write, viewers too. An owner or editor puts an idea on a day.
+- **Live updates:** one connection per open tab. The server says only which part of which trip changed; the page then reads it through the normal API, which checks access again. Without the connection everything still works after a reload.
+- **Presence:** "Here now" names the others who have the trip open. It is kept in memory and never stored.
+- **Notifications:** the bell lists joins, leaves, role changes, ideas and messages. Unread lines about the same chat collapse into one. Message text is not copied into them.
+- **Two people editing:** days, stays and journeys now have the same version check that trips and activities had.
+
+### Who can do what
+
+| | Owner | Can edit | Can view | Not on the trip |
+|---|---|---|---|---|
+| See plan, bookings, packing, ideas, chat | ✅ | ✅ | ✅ | 404 |
+| Suggest, vote, chat | ✅ | ✅ | ✅ | 404 |
+| Change plan, bookings, packing; add files | ✅ | ✅ | 404 | 404 |
+| Invite, change roles, remove people | ✅ | 403 | 403 | 404 |
+| Delete the trip | ✅ | 404 | 404 | 404 |
+| Open someone's unshared file or reminder | 404 | 404 | 404 | 404 |
+
+### Decisions (taken here, recorded for review)
+
+1. **An invitation link holds no secret.** Only a signed-in account whose confirmed address matches can see or accept it, so a forwarded email lets nobody in. The design's token was dropped.
+2. **The inviter never learns whether an address has an account.** The answer is the same either way.
+3. **Invitations can't be used to spam:** 20 a day per person (withdrawn ones count), 20 people per trip, no second invitation for 30 days after a refusal, and nothing a sender types can turn into a link in the email.
+4. **Files are private by default, even from the trip's owner.** The person who added a file chooses to share it, and only they can delete it.
+5. **Leaving or being removed deletes that person's files and reminders** on the trip. Messages and ideas stay until they or their account are deleted. The dialogs say so.
+6. **Members see each other's names only**, not photos or addresses, because profiles can be private.
+7. **No live groups.** Each message goes to the people who are members at that moment, so a removed person stops hearing at once.
+8. **A conflict is refused, not merged.** The second person keeps what they typed on screen and is told to look at the latest version. The design's merge prompt was dropped.
+
+### Known limits
+
+- Presence and live messages know only one API instance. Running several needs a shared backplane (M13).
+- An open live connection lasts until its session cookie expires, even if the session is revoked elsewhere. It carries only trip ids and area names; reading anything needs a valid session.
+- The limits on people and messages are checked before writing, so simultaneous requests can pass them by a few.
+- Ownership can't be handed over, and packing items have no assignee.
+- A person without an account must open the link again, or the bell, after signing up.
+- Notifications are in the app only, not by email or push.
+- CI has no running API, so browser tests that need one, the two-browser test included, are skipped there and run only locally. CI does run the API tests, including the live connection.
+- The privacy notice kept its version (2026-12-23): Atlas has not been published, so nobody accepted the earlier text of that day.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **351 and 33 passed** |
+| Group travel, trips and foundation, real PostgreSQL and storage | Local | **37 passed** |
+| Frontend types, lint, unit tests | Local | clean; **60 passed** |
+| Two browsers, one trip, no reloads, over a real WebSocket | Local, `group.spec.ts` | **16 passed** (4 tests on 4 screen sizes) |
+| Full suites, Release build, EF drift for seven contexts | CI | See the pull request |
+
+### Found and fixed during the audit
+
+- Edit windows read the version when saving. With live updates the page behind a window refreshes, so an old edit would have looked new and overwritten the other person's. The version is now fixed when the window opens; the two-browser test covers it.
+- "Join the trip" could leave a person on the group page, because the card that was to open the trip had already gone.
+- After leaving or deleting a trip, its page asked for the trip once more and got a 404.
+- On a phone the selected tab could be out of sight, and a long trip name made the group page scroll sideways.
+- Old invitations were deleted only when somebody sent a new one. The background worker does it now.
 
 ## AI-M5 verification log (2026-12-23)
 
@@ -55,7 +121,7 @@ All of these, by a person with an approved budget: `Enabled: true`, an API key, 
 | Unit and architecture tests | Local | **338 and 28 passed**, 30 of them for the Grok adapter |
 | Spend ledger, real PostgreSQL | Local, `*AiSpendLedgerTests` | **3 passed**: of 25 calls at once, exactly the 10 that fit were allowed; the limit is exact to the last digit |
 | Shipped settings with a key added | `GrokAdapterTests` | Grok is never a candidate |
-| Full integration suite, Release build, EF drift | CI | See the pull request |
+| Full integration suite, Release build, EF drift | CI | PR runs 51247458204 and 51247458046, main runs 51249152343 and 51249152262: all passed |
 
 This milestone has no user interface, so Playwright and axe were not extended.
 

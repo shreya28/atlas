@@ -25,6 +25,8 @@ builder.Services.AddDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>(o 
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>();
 builder.Services.AddDbContext<Atlas.Modules.Planner.Persistence.PlannerDbContext>(o => Atlas.Modules.Planner.PlannerModule.UsePlannerPostgres(o, connectionString));
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Planner.Persistence.PlannerDbContext>();
+builder.Services.AddDbContext<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>(o => Atlas.Modules.Notifications.NotificationsModule.UseNotificationsPostgres(o, connectionString));
+builder.EnrichNpgsqlDbContext<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>();
 builder.Configuration.AddAtlasAiSettings();
 builder.Services.AddAiRegistrySeeding(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();

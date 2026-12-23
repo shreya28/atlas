@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend, type SendMethod } from './api'
 
 // ---- Types (mirror the API's contracts) ----
@@ -18,6 +18,7 @@ export type TripSummary = {
   places: string[]
   activityCount: number
   role: TripRole
+  people: number
 }
 
 export type TripStop = { id: string; slug: string | null; name: string; country: string | null; latitude: number | null; longitude: number | null; arriveOn: string | null; departOn: string | null }
@@ -45,9 +46,9 @@ export type Activity = {
   version: number
 }
 
-export type TripDay = { id: string; date: string; number: number; title: string | null; notes: string | null; activities: Activity[] }
+export type TripDay = { id: string; date: string; number: number; title: string | null; notes: string | null; version: number; activities: Activity[] }
 
-export type Stay = { id: string; name: string; address: string | null; checkIn: string; checkOut: string; nights: number; bookingReference: string | null; notes: string | null }
+export type Stay = { id: string; name: string; address: string | null; checkIn: string; checkOut: string; nights: number; bookingReference: string | null; notes: string | null; version: number }
 
 export const transportModes = { flight: 'Flight', train: 'Train', bus: 'Bus', car: 'Car', ferry: 'Ferry', other: 'Other' } as const
 export type TransportMode = keyof typeof transportModes
@@ -62,6 +63,7 @@ export type TransportLeg = {
   carrier: string | null
   bookingReference: string | null
   notes: string | null
+  version: number
 }
 
 export type TripDetail = {
@@ -82,11 +84,12 @@ export type TripDetail = {
   stays: Stay[]
   transport: TransportLeg[]
   counts: { documents: number; packingItems: number; packed: number; reminders: number }
+  people: number
 }
 
 export const documentKinds = { ticket: 'Ticket', booking: 'Booking', insurance: 'Insurance', visa: 'Visa', identity: 'ID copy', other: 'Other' } as const
 export type DocumentKind = keyof typeof documentKinds
-export type TripDocument = { id: string; fileName: string; contentType: string; sizeBytes: number; kind: DocumentKind; createdAt: string }
+export type TripDocument = { id: string; fileName: string; contentType: string; sizeBytes: number; kind: DocumentKind; createdAt: string; isShared: boolean; isMine: boolean; addedBy: string }
 export type DocumentList = { documents: TripDocument[]; usedBytes: number; quotaBytes: number }
 
 export type PackingItem = { id: string; text: string; category: string; isPacked: boolean }
@@ -117,6 +120,15 @@ export function usePacking(id: string) {
 
 export function useReminders(id: string) {
   return useQuery({ queryKey: [...tripsKey, 'reminders', id], queryFn: () => apiGet<Reminder[]>(`/api/v1/trips/${id}/reminders`) })
+}
+
+/**
+ * For a trip that was just deleted or left. Its page is still on screen while it animates away, so its data is only
+ * marked stale: removing it would make that page ask for it again and get a 404.
+ */
+export async function forgetTrip(queryClient: QueryClient, tripId: string) {
+  await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === tripsKey[0] && q.queryKey[2] === tripId, refetchType: 'none' })
+  await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'list'] })
 }
 
 /** A change to a trip: afterwards every view of trips is refreshed, so counts and versions stay true. */

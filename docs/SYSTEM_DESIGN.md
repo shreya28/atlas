@@ -35,10 +35,15 @@ Kestrel → ForwardedHeaders → ExceptionHandler (ProblemDetails) → HSTS/HTTP
 
 ## 4. Real-time (SignalR)
 
-- One hub, `/hubs/trips`. Clients join group `trip:{id}` only after the server checks membership on `JoinTrip`.
-- Server → client events: `ItineraryChanged`, `VoteCast`, `MessagePosted`, `ExpenseAdded`, `PresenceChanged`. Payloads are small and identify what changed; clients refetch through TanStack Query (invalidate the key), so the hub never becomes a second API.
-- **Concurrency:** optimistic concurrency with Postgres `xmin` on itinerary items. On a conflict the API returns `409` with the current version, and the UI shows a merge prompt ("Priya moved this activity. Keep theirs / apply yours").
-- Scale-out: a Redis backplane, enabled only when more than one API replica runs.
+As built in M7:
+
+- One hub, `/hubs/live`, one connection per open tab. The session cookie is required and other origins are refused, because CORS does not cover WebSockets.
+- **No SignalR groups.** Each message goes to the user ids that are members at that moment, so removing someone takes effect at once.
+- The server sends `tripChanged { tripId, area }`; clients invalidate that part in TanStack Query and read it through the API. No content travels over the hub.
+- One endpoint filter on the whole trips route group sends it after every successful write, so a new route cannot forget to.
+- After a reconnect, clients refresh everything they show.
+- **Concurrency:** Postgres `xmin` on trips, days, activities, stays, journeys and ideas. A stale edit gets `409 trips.changed`; nothing is merged automatically.
+- Scale-out: a Redis backplane and shared presence are needed before more than one API replica runs (M13).
 
 ## 5. Files & media
 

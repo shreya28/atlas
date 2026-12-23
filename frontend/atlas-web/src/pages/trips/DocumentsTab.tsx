@@ -1,4 +1,4 @@
-import { Download, FileText, Image as ImageIcon, LoaderCircle, Trash2, Upload } from 'lucide-react'
+import { Download, FileText, Image as ImageIcon, LoaderCircle, Trash2, Upload, UserRoundCheck, UserRoundX } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { EmptyState, LoadError } from '@/components/destinations/States'
 import { FormMessage, SelectField } from '@/components/forms/fields'
@@ -16,7 +16,7 @@ export default function DocumentsTab({ trip, canEdit }: { trip: TripDetail; canE
   return (
     <div className="max-w-3xl">
       <h2 className="font-display text-display-sm text-ink">Documents</h2>
-      <p className="mt-2 text-ink-muted">Tickets, bookings, insurance and visas, kept with the trip. Only you can open them; they are never shared or shown publicly.</p>
+      <p className="mt-2 text-ink-muted">Tickets, bookings, insurance and visas, kept with the trip. Only you can open a file you add, unless you share it with the people on this trip.</p>
       {canEdit && <UploadForm tripId={trip.id} />}
       <div className="mt-8">
         {docs.isPending ? (
@@ -31,7 +31,7 @@ export default function DocumentsTab({ trip, canEdit }: { trip: TripDetail; canE
           <>
             <ul aria-label="Documents" className="divide-y divide-line rounded-lg border border-line bg-raised">
               {docs.data.documents.map((d) => (
-                <DocumentRow key={d.id} tripId={trip.id} doc={d} canEdit={canEdit} />
+                <DocumentRow key={d.id} tripId={trip.id} doc={d} />
               ))}
             </ul>
             <Usage used={docs.data.usedBytes} quota={docs.data.quotaBytes} />
@@ -61,11 +61,13 @@ function UploadForm({ tripId }: { tripId: string }) {
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [kind, setKind] = useState<DocumentKind>('ticket')
+  const [share, setShare] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   const upload = useTripMutation(() => {
     const form = new FormData()
     form.append('file', file as File)
     form.append('kind', kind)
+    if (share) form.append('share', 'true')
     return tripApi(tripId).send('POST', '/documents', form)
   })
   const errors = upload.isError ? fieldErrors(upload.error) : {}
@@ -80,6 +82,7 @@ function UploadForm({ tripId }: { tripId: string }) {
         upload.mutate(undefined, {
           onSuccess: () => {
             setFile(null)
+            setShare(false)
             if (input.current) input.current.value = ''
           },
         })
@@ -116,6 +119,10 @@ function UploadForm({ tripId }: { tripId: string }) {
           ))}
         </SelectField>
       </div>
+      <label className="mt-4 flex items-center gap-2.5 text-sm text-ink">
+        <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="size-4 accent-forest" />
+        Share with everyone on this trip
+      </label>
       {message && (
         <div className="mt-4">
           <FormMessage tone="error">{message}</FormMessage>
@@ -134,9 +141,10 @@ function UploadForm({ tripId }: { tripId: string }) {
   )
 }
 
-function DocumentRow({ tripId, doc, canEdit }: { tripId: string; doc: TripDocument; canEdit: boolean }) {
+function DocumentRow({ tripId, doc }: { tripId: string; doc: TripDocument }) {
   const [confirming, setConfirming] = useState(false)
   const remove = useTripMutation(() => tripApi(tripId).send('DELETE', `/documents/${doc.id}`))
+  const share = useTripMutation(() => tripApi(tripId).send('PUT', `/documents/${doc.id}/sharing`, { isShared: !doc.isShared }))
   const Icon = doc.contentType === 'application/pdf' ? FileText : ImageIcon
 
   return (
@@ -147,7 +155,10 @@ function DocumentRow({ tripId, doc, canEdit }: { tripId: string; doc: TripDocume
           <p className="truncate font-medium text-ink">{doc.fileName}</p>
           <p className="text-sm text-ink-muted">
             {documentKinds[doc.kind]} · {formatBytes(doc.sizeBytes)} · Added {formatDate(doc.createdAt.slice(0, 10))}
+            {!doc.isMine && ` by ${doc.addedBy}`}
           </p>
+          <p className="text-sm text-ink-muted">{doc.isShared ? 'Everyone on the trip can open it' : 'Only you can open it'}</p>
+          {share.isError && <FormMessage tone="error">{share.error.message}</FormMessage>}
         </div>
       </div>
       <div className="flex shrink-0 gap-0.5">
@@ -156,7 +167,19 @@ function DocumentRow({ tripId, doc, canEdit }: { tripId: string; doc: TripDocume
             <Download aria-hidden />
           </a>
         </Button>
-        {canEdit && (
+        {doc.isMine && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={doc.isShared ? `Stop sharing ${doc.fileName}` : `Share ${doc.fileName} with the trip`}
+            title={doc.isShared ? 'Stop sharing' : 'Share with the trip'}
+            disabled={share.isPending}
+            onClick={() => share.mutate()}
+          >
+            {doc.isShared ? <UserRoundX aria-hidden /> : <UserRoundCheck aria-hidden />}
+          </Button>
+        )}
+        {doc.isMine && (
           <Modal
             open={confirming}
             onOpenChange={(o) => {

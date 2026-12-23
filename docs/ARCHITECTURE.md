@@ -78,14 +78,14 @@ One project per module (with folders) rather than four projects per module: this
 |---|---|---|
 | Identity | User, UserProfile, UserPreferences, sessions, roles | M2 |
 | Destinations | Country, Region, City, Destination, Attraction, Category, Review, Favourite, Collection | M3–M4 |
-| Trips | Trip (+ members, destinations, days, activities, documents, packing, invitations) | M5, M7 |
+| Trips | Trip (+ members, destinations, days, activities, documents, packing, invitations, ideas, messages) | M5, M7 |
 | AI Planner | AIConversation, GeneratedItinerary, AIUsageRecord | M6 + AI-M1…M9 |
 | Expenses | Budget, Expense (+ splits), Settlement, CurrencyRate cache | M8 |
 | Memories | TravelJournal, JournalEntry, Album, MediaAsset | M9 |
 | Community | Post, Comment, Like, Bookmark, Follow, Report, public Collection | M10 |
 | TravelIntelligence | provider adapters + cache (weather, FX, routes, advisories) | M11 |
 | Statistics | read models, achievements, annual recap (projections from Trips/Memories) | M12 |
-| Notifications | Notification, preferences, deliveries | M7 onward |
+| Notifications | Notification | M7 onward |
 
 Cross-module rules:
 

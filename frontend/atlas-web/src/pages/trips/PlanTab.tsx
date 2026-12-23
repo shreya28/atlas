@@ -5,7 +5,7 @@ import { FormMessage, SelectField, TextArea, TextField } from '@/components/form
 import { Modal, ModalActions, ModalError } from '@/components/trips/Modal'
 import { PlacePicker } from '@/components/trips/PlacePicker'
 import { Button } from '@/components/ui/button'
-import { ApiError, fieldErrors } from '@/lib/api'
+import { fieldErrors } from '@/lib/api'
 import {
   activityKinds,
   formatDayHeading,
@@ -172,9 +172,9 @@ function ActivitySummary({ activity: a, currency }: { activity: Activity; curren
   )
 }
 
-type ActivityForm = { date: string; title: string; kind: ActivityKind; startTime: string; endTime: string; place: string; estimatedCost: string; bookingReference: string; notes: string }
+type ActivityForm = { date: string; title: string; kind: ActivityKind; startTime: string; endTime: string; place: string; estimatedCost: string; bookingReference: string; notes: string; version: number | null }
 
-const blank = (date: string): ActivityForm => ({ date, title: '', kind: 'sight', startTime: '', endTime: '', place: '', estimatedCost: '', bookingReference: '', notes: '' })
+const blank = (date: string): ActivityForm => ({ date, title: '', kind: 'sight', startTime: '', endTime: '', place: '', estimatedCost: '', bookingReference: '', notes: '', version: null })
 const fromActivity = (date: string, a: Activity): ActivityForm => ({
   date,
   title: a.title,
@@ -185,6 +185,8 @@ const fromActivity = (date: string, a: Activity): ActivityForm => ({
   estimatedCost: a.estimatedCost == null ? '' : String(a.estimatedCost),
   bookingReference: a.bookingReference ?? '',
   notes: a.notes ?? '',
+  // The version that was on screen when the window opened. A live refresh behind it must not make an old edit look new.
+  version: a.version,
 })
 
 function ActivityDialog({ trip, date, activity }: { trip: TripDetail; date: string; activity?: Activity }) {
@@ -202,12 +204,11 @@ function ActivityDialog({ trip, date, activity }: { trip: TripDetail; date: stri
       estimatedCost: form.estimatedCost === '' ? null : Number(form.estimatedCost),
       bookingReference: form.bookingReference || null,
       notes: form.notes || null,
-      version: activity?.version ?? null,
+      version: form.version,
     }
     return activity ? tripApi(trip.id).send('PUT', `/activities/${activity.id}`, body) : tripApi(trip.id).send('POST', '/activities', body)
   })
   const errors = save.isError ? fieldErrors(save.error) : {}
-  const conflict = save.error instanceof ApiError && save.error.problem?.errorCode === 'trips.changed'
 
   return (
     <Modal
@@ -280,7 +281,6 @@ function ActivityDialog({ trip, date, activity }: { trip: TripDetail; date: stri
         </div>
         <TextArea label="Notes" value={form.notes} onChange={(e) => set({ notes: e.target.value })} maxLength={2000} rows={2} hint="Optional" error={errors.notes} />
         <ModalError error={save.error} show={Object.keys(errors).length === 0} />
-        {conflict && <p className="text-sm text-ink-muted">Close this window to see the latest version.</p>}
         <ModalActions busy={save.isPending} submitLabel={activity ? 'Save changes' : 'Add plan'} disabled={!form.title.trim()} />
       </form>
     </Modal>
@@ -291,7 +291,8 @@ function DayDialog({ trip, day }: { trip: TripDetail; day: TripDay }) {
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState(day.title ?? '')
   const [notes, setNotes] = useState(day.notes ?? '')
-  const save = useTripMutation(() => tripApi(trip.id).send('PUT', `/days/${day.date}`, { title: title || null, notes: notes || null }))
+  const [version, setVersion] = useState(day.version)
+  const save = useTripMutation(() => tripApi(trip.id).send('PUT', `/days/${day.date}`, { title: title || null, notes: notes || null, version }))
   const errors = save.isError ? fieldErrors(save.error) : {}
 
   return (
@@ -302,6 +303,7 @@ function DayDialog({ trip, day }: { trip: TripDetail; day: TripDay }) {
         if (o) {
           setTitle(day.title ?? '')
           setNotes(day.notes ?? '')
+          setVersion(day.version)
           save.reset()
         }
       }}

@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M7 group travel: invite people to a trip by email, let them edit or only view, suggest and chat, and change or end that at any time. Vote on ideas and put them on a day.
+- M7 live updates: everyone with a trip open sees changes, votes and messages without reloading, and who else is there. The bell shows invitations and news.
+- M7 shared documents: files stay private to the person who added them, even from the trip's owner, until they share them with the trip.
+- M7 tests: a two-browser journey over a real WebSocket, role and access rules for every route group, live-message isolation, simultaneous edits, and axe in both themes.
 - AI-M5 Grok adapter, switched off. It costs money, so it can only run with a key, a monthly budget and a deliberate change to three more settings. Each call sets its worst-case cost aside in the database first and is refused when that no longer fits.
 - M6 AI trip planner: choose a place, dates, budget, pace and interests and get a day-by-day plan with estimated costs. Ask for changes in a chat or edit by hand; the page shows exactly what changed, with undo. Save the plan to My trips.
 - M6 works without AI too: a plan from catalogue sights, by choice or when no AI service can answer, and it always says which one you got.
@@ -31,7 +35,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
-- The privacy notice covers plans and AI; its version is now 2026-12-23.
+- Days, stays and journeys refuse an edit based on an old version, as trips and activities already did.
+- "Download my data" lists trips under `savedInOtherAreas.trips.trips`, next to your ideas, messages and invitations.
+- The privacy notice covers shared trips, plans and AI; its version is now 2026-12-23.
 - YamlDotNet (used by the local orchestration host) is pinned to 18.1.2 for GHSA-r5w3-c3gf-w53h.
 - The privacy notice covers trips, private trip documents and reminder emails; its version is now 2026-12-22, so new sign-ups record consent to this text.
 - Validation errors on nested request bodies are keyed by the field's own name (`title`, not `body.title`).

@@ -55,7 +55,7 @@ export const navigation: NavGroup[] = [
     label: 'Plan',
     items: [
       { label: 'AI trip planner', path: '/planner', icon: Sparkles, milestone: null, summary: 'Describe the trip you want and get a day-by-day plan you can edit.' },
-      { label: 'Group travel', path: '/group', icon: Users, milestone: 'M7', summary: 'Plan together: invite friends, vote on ideas and edit the plan live.' },
+      { label: 'Group travel', path: '/group', icon: Users, milestone: null, summary: 'Plan together: invite friends, vote on ideas and edit the plan live.' },
       { label: 'Budget & expenses', path: '/budget', icon: Wallet, milestone: 'M8', summary: 'Set a budget, log spending and settle up fairly with your group.' },
     ],
   },
@@ -96,7 +96,6 @@ export const milestoneNames: Record<string, string> = {
   M4: 'Interactive map',
   M5: 'My trips',
   M6: 'AI trip planner',
-  M7: 'Group travel',
   M8: 'Budget and expenses',
   M9: 'Journal and media',
   M10: 'Community',

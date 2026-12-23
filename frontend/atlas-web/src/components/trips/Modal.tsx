@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { FormMessage } from '@/components/forms/fields'
 import { Button } from '@/components/ui/button'
+import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 type ModalProps = {
@@ -63,5 +64,11 @@ export function ModalActions({ busy, submitLabel, disabled, danger }: { busy: bo
 /** A form-level error inside a dialog (field errors sit on their fields). */
 export function ModalError({ error, show }: { error: Error | null; show: boolean }) {
   if (!error || !show) return null
-  return <FormMessage tone="error">{error.message}</FormMessage>
+  const changed = error instanceof ApiError && error.problem?.errorCode === 'trips.changed'
+  return (
+    <>
+      <FormMessage tone="error">{error.message}</FormMessage>
+      {changed && <p className="text-sm text-ink-muted">Close this window to see the latest version.</p>}
+    </>
+  )
 }

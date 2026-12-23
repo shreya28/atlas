@@ -5,8 +5,11 @@ using System.Text.Json;
 namespace Atlas.IntegrationTests;
 
 /// <summary>A browser-like client: keeps cookies and sends the antiforgery header, as the web app does.</summary>
-public sealed class ApiClient(HttpClient http)
+public sealed class ApiClient(HttpClient http, CookieContainer? cookies = null)
 {
+    /// <summary>The session cookies, for connections that are not plain HTTP calls.</summary>
+    public CookieContainer Cookies { get; } = cookies ?? new();
+
     public HttpClient Http { get; } = http;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -53,7 +56,8 @@ public static class TestUsers
 
     public static async Task<ApiClient> AnonymousAsync(AtlasApiFactory factory)
     {
-        var client = new ApiClient(factory.CreateClient());
+        var cookies = new CookieContainer();
+        var client = new ApiClient(factory.CreateDefaultClient(new Microsoft.AspNetCore.Mvc.Testing.Handlers.CookieContainerHandler(cookies)), cookies);
         await client.RefreshCsrfAsync();
         return client;
     }

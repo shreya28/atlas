@@ -513,7 +513,7 @@ public sealed class TripTests(AtlasApiFactory factory)
         (await UploadAsync(asha, trip, Pdf, "train.pdf")).StatusCode.Should().Be(HttpStatusCode.Created);
 
         var export = await asha.GetJsonAsync("/api/v1/me/export");
-        var trips = export.GetProperty("savedInOtherAreas").GetProperty("trips");
+        var trips = export.GetProperty("savedInOtherAreas").GetProperty("trips").GetProperty("trips");
         trips.GetArrayLength().Should().Be(1);
         trips[0].GetProperty("title").GetString().Should().Be("Hampi weekend");
         trips[0].GetProperty("days")[0].GetProperty("activities")[0].GetProperty("title").GetString().Should().Be("Virupaksha Temple");

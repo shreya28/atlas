@@ -16,7 +16,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M4 | `destinations/{slug}/attractions`, `map/*`, `me/visited-places*`, `me/collections/{id}/route` (below) |
 | M5 | `trips*` (below) |
 | M6 | `planner/*` (below) |
-| M7+ | *added as implemented* |
+| M7 | `trips/invitations*`, `trips/{id}/members*`, `ideas*`, `messages*`, `documents/{id}/sharing`, `notifications*`, `/hubs/live` (below) |
+| M8+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -29,6 +30,34 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M7 endpoints
+
+Under `/api/v1/trips` unless shown otherwise. A trip you are not on answers `404 trips.not_found`. Owner-only actions answer a member with `403 trips.owner_only`.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /invitations` | – | open invitations to your confirmed address: `[{ id, tripTitle, startDate, endDate, invitedBy, role, expiresAt }]` |
+| `POST /invitations/{invitationId}/accept`, `…/decline` | – | `200 { id }` (the trip) / `204`; `404 trips.invitation_not_found` for any that is not open to you |
+| `GET /{id}/members` | – | `{ members: [{ userId, name, role, joinedAt, isYou }], invitations }`; invitations only for the owner |
+| `POST /{id}/invitations` (owner) | `{ email, role (Editor\|Viewer) }` | `201`; `409 trips.already_invited`, `trips.invitation_declined`, `trips.full` (20 people), `trips.invitations_limit` (20 a day) |
+| `DELETE /{id}/invitations/{invitationId}` (owner) | – | `204` |
+| `PUT /{id}/members/{userId}` (owner) | `{ role }` | `204` |
+| `DELETE /{id}/members/{userId}` | – | `204`: the owner removes someone, or you leave; their files and reminders are deleted. `409 trips.owner_stays` |
+| `GET /{id}/ideas` | – | `[{ id, title, kind, place, notes, suggestedBy, isMine, for, against, myVote, plannedOn, createdAt }]`, best liked first |
+| `POST /{id}/ideas` | `{ title, kind, place?, notes? }` | `201 { id }`; `409 trips.ideas_full` (200) |
+| `PUT /{id}/ideas/{ideaId}/vote` | `{ value: 1 \| 0 \| -1 }` | `204`; `409 trips.idea_planned` |
+| `POST /{id}/ideas/{ideaId}/plan` (owner, editor) | `{ date }` | `201` the activity; `409 trips.idea_planned` the second time |
+| `DELETE /{id}/ideas/{ideaId}`, `DELETE /{id}/messages/{messageId}` | – | `204`: your own, or any for the owner |
+| `GET /{id}/messages?before={messageId}` | – | `{ messages (50, oldest first), hasEarlier }` |
+| `POST /{id}/messages` | `{ text (≤2000) }` | `201 { id }`; `409 trips.slow_down` (20 a minute), `trips.messages_full` (5000) |
+| `PUT /{id}/documents/{documentId}/sharing` | `{ isShared }` | `204`; only for a file you added |
+| `GET /api/v1/notifications` | – | `{ items (30 newest), unread }`; kept 90 days |
+| `POST /api/v1/notifications/read` | `{ upTo }` (the newest `createdAt` shown) | `204` |
+
+**Changed M5 routes:** days, stays and journeys return `version` and accept it on `PUT` (`409 trips.changed`). Documents gain `isShared, isMine, addedBy`, and uploads take `share`. Summaries and details gain `people`.
+
+**Live connection:** SignalR at `/hubs/live`, session cookie required, other origins refused. Call `Watch(tripId)` and `Unwatch()`. Events: `tripChanged { tripId, area }`, `presence { tripId, userIds }`, `notifications`.
 
 ## M6 endpoints
 
@@ -74,7 +103,7 @@ Every `me/collections/{id}*` route answers `404 collections.not_found` for a col
 
 ## M5 endpoints
 
-All under `/api/v1/trips`, all need a session. A trip that is not yours (or does not exist) answers `404 trips.not_found` on every read and write below, so ids cannot be probed; an item addressed through the wrong trip answers `404 trips.item_not_found`. Deletes are idempotent: deleting something that is not there, or not yours, answers `204` and changes nothing. Writes need the Owner or Editor role (only Owners exist until M7); deleting a trip needs the Owner. Dates are `YYYY-MM-DD` calendar dates; transport times are local wall-clock times without an offset (`2027-01-09T06:15:00`).
+All under `/api/v1/trips`, all need a session. A trip that is not yours (or does not exist) answers `404 trips.not_found` on every read and write below, so ids cannot be probed; an item addressed through the wrong trip answers `404 trips.item_not_found`. Deletes are idempotent: deleting something that is not there, or not yours, answers `204` and changes nothing. Writes need the Owner or Editor role; deleting a trip needs the Owner. Dates are `YYYY-MM-DD` calendar dates; transport times are local wall-clock times without an offset (`2027-01-09T06:15:00`).
 
 | Method and path | Body | Response |
 |---|---|---|
@@ -104,7 +133,7 @@ All under `/api/v1/trips`, all need a session. A trip that is not yours (or does
 | `POST /{id}/reminders` | `{ remindAt (with offset; more than a minute and under two years ahead), text (≤300) }` | `201 { id }`; `409 trips.limit` (50). Emailed once, to a confirmed address |
 | `DELETE /{id}/reminders/{reminderId}` | – | `204` |
 
-"Download my data" includes every trip you own (with document details, not the files) under `savedInOtherAreas.trips`; deleting your account deletes those trips, their files and your reminders.
+"Download my data" includes every trip you own (with document details, not the files) under `savedInOtherAreas.trips.trips`, with your ideas, messages and invitations beside it; deleting your account deletes those trips, their files and your reminders.
 
 ## M4 endpoints
 

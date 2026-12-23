@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Atlas.Infrastructure.Http;
 using Atlas.Modules.Trips.Documents;
 using Atlas.Modules.Trips.Domain;
+using Atlas.Modules.Trips.Sharing;
 using Atlas.SharedKernel.Messaging;
 using Atlas.SharedKernel.Results;
 using Microsoft.AspNetCore.Builder;
@@ -15,6 +16,8 @@ internal static class TripsEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         var trips = api.MapGroup("/trips").WithTags("Trips").RequireAuthorization();
+        trips.AddEndpointFilter<TripChangeFilter>();
+        SharingEndpoints.Map(trips);
 
         trips.MapGet("/", async (string? when, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new ListTripsQuery(user.GetUserId(), when), ct).ConfigureAwait(false)).ToHttpResult())
@@ -86,12 +89,12 @@ internal static class TripsEndpoints
                 using var buffer = new MemoryStream((int)file.Length);
                 await file.CopyToAsync(buffer, ct).ConfigureAwait(false);
                 var kind = http.Form["kind"].ToString();
-                return (await sender.Send(new UploadDocumentCommand(user.GetUserId(), id, file.FileName, string.IsNullOrEmpty(kind) ? null : kind, buffer.ToArray()), ct).ConfigureAwait(false))
+                return (await sender.Send(new UploadDocumentCommand(user.GetUserId(), id, file.FileName, string.IsNullOrEmpty(kind) ? null : kind, buffer.ToArray(), http.Form["share"] == "true"), ct).ConfigureAwait(false))
                     .ToHttpResult(d => TypedResults.Created($"/api/v1/trips/{id}/documents/{d.Id}/file", d));
             })
             .DisableAntiforgery() // Checked by the API-wide header check instead (AntiforgeryValidation).
             .WithFormOptions(multipartBodyLengthLimit: TripDocument.MaxBytes + 64 * 1024)
-            .WithSummary("Uploads a PDF, JPEG, PNG or WebP of up to 10 MB (multipart: file, kind). The type is read from the file itself.");
+            .WithSummary("Uploads a PDF, JPEG, PNG or WebP of up to 10 MB (multipart: file, kind, share). Only you can open it unless share is true. The type is read from the file itself.");
         trips.MapGet("/{id:guid}/documents/{documentId:guid}/file", async (Guid id, Guid documentId, HttpResponse response, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new GetDocumentFileQuery(user.GetUserId(), id, documentId), ct).ConfigureAwait(false)).ToHttpResult(f =>
                 {
@@ -101,7 +104,10 @@ internal static class TripsEndpoints
                     response.Headers.ContentSecurityPolicy = "sandbox";
                     return TypedResults.File(f.Content, f.ContentType, f.FileName);
                 }))
-            .WithSummary("Downloads the file. Members only.");
+            .WithSummary("Downloads the file: your own, or one shared with the trip.");
+        trips.MapPut("/{id:guid}/documents/{documentId:guid}/sharing", async (Guid id, Guid documentId, ShareDocumentRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new ShareDocumentCommand(user.GetUserId(), id, documentId, body.IsShared), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()))
+            .WithSummary("Shares your document with everyone on the trip, or takes it back.");
         trips.MapDelete("/{id:guid}/documents/{documentId:guid}", async (Guid id, Guid documentId, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             (await sender.Send(new RemoveDocumentCommand(user.GetUserId(), id, documentId), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()));
 

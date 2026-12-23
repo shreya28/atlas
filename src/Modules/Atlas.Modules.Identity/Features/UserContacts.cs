@@ -13,3 +13,11 @@ internal sealed class UserContacts(IdentityModuleDbContext db) : IUserContacts
             .Select(u => new UserContact(u.Email!, u.Profile.DisplayName))
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 }
+
+/// <summary>Display names only. A private profile still shows its name to people it shares a trip with; nothing else.</summary>
+internal sealed class People(IdentityModuleDbContext db) : IPeople
+{
+    public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.Profiles.AsNoTracking().Where(p => userIds.Contains(p.UserId))
+            .ToDictionaryAsync(p => p.UserId, p => p.DisplayName, cancellationToken).ConfigureAwait(false);
+}

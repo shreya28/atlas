@@ -30,6 +30,7 @@ export function PrivacyPage() {
                   Trips you plan: their dates, places, day plans, stays and journeys with any booking references, packing lists, reminders, and
                   documents you upload such as tickets or visas.
                 </li>
+                <li>If you travel with others: the ideas, votes and messages you add to a shared trip, notifications about it, and the email addresses you send invitations to. We delete an invitation 30 days after it was sent.</li>
                 <li>Plans you make in the trip planner: what you asked for, the plan and its changes, your chat about it, and when AI was used.</li>
                 <li>When you agreed to these terms and this notice, and to the use of AI, and which version.</li>
                 <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
@@ -38,15 +39,22 @@ export function PrivacyPage() {
             <section>
               <h2>How we use it</h2>
               <p>
-                Only to provide Atlas to you: signing you in, showing your profile the way you set it, emailing you about your account, and
-                emailing the trip reminders you set, at the time you choose. We don’t sell your data or use it for advertising.
+                Only to provide Atlas to you: signing you in, showing your profile the way you set it, emailing you about your account,
+                emailing the trip reminders you set, at the time you choose, and emailing the people you invite to a trip, with your name and the
+                trip’s name and start date. We don’t sell your data or use it for advertising.
               </p>
             </section>
             <section>
               <h2>Who can see it</h2>
               <p>
                 Your profile is private unless you make it public. A public profile shows only your name, profile address, photo, bio and
-                home city. Your email address is never shown to anyone.
+                home city. Your email address is never shown to other travellers.
+              </p>
+              <p>
+                A trip is yours alone until you invite someone. Everyone on a shared trip can see its plan, stays and journeys with their
+                booking references, packing list, ideas, votes and messages, the names of the people on it, and who has it open right now.
+                Reminders stay your own. If you leave, or are removed, the files you added and your reminders are deleted; your messages and
+                ideas stay on the trip unless you delete them or your account.
               </p>
             </section>
             <section>
@@ -72,8 +80,8 @@ export function PrivacyPage() {
             <section>
               <h2>Trip documents</h2>
               <p>
-                Documents you upload to a trip are stored privately and can be opened only from your account. We keep them exactly as you
-                uploaded them and never show them publicly. Don’t upload card or bank details; a booking reference is enough. Each file can be up
+                Documents you upload to a trip are stored privately. Only you can open them, unless you choose to share one with the people
+                on that trip. We keep them exactly as you uploaded them and never show them publicly. Don’t upload card or bank details; a booking reference is enough. Each file can be up
                 to 10 MB, with 200 MB in all.
               </p>
             </section>
@@ -87,7 +95,7 @@ export function PrivacyPage() {
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, trips with their documents and reminders, and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, trips with their documents and reminders, what you added to other people’s trips, and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">

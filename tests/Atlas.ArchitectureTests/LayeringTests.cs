@@ -15,7 +15,7 @@ public class LayeringTests
     private static readonly Assembly Api = typeof(Program).Assembly;
 
     /// <summary>Every module assembly. Add each new module here when its milestone starts.</summary>
-    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Trips.TripsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Planner.PlannerModule).Assembly.GetName().Name! };
+    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Trips.TripsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Planner.PlannerModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Notifications.NotificationsModule).Assembly.GetName().Name! };
 
     private static Assembly Load(string name) => Assembly.Load(name);
 
@@ -90,6 +90,15 @@ public class LayeringTests
         Atlas.Modules.Planner.PlannerModule.UsePlannerPostgres(builder, "Host=localhost");
         using var db = new Atlas.Modules.Planner.Persistence.PlannerDbContext(builder.Options);
         db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "planner");
+    }
+
+    [Fact]
+    public void Notifications_tables_all_live_in_the_notifications_schema()
+    {
+        var builder = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>();
+        Atlas.Modules.Notifications.NotificationsModule.UseNotificationsPostgres(builder, "Host=localhost");
+        using var db = new Atlas.Modules.Notifications.Persistence.NotificationsDbContext(builder.Options);
+        db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "notifications");
     }
 
     [Theory]

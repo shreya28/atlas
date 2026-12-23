@@ -8,6 +8,9 @@ using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
 using Atlas.Modules.Destinations;
 using Atlas.Modules.Destinations.Persistence;
+using Atlas.Infrastructure.Live;
+using Atlas.Modules.Notifications;
+using Atlas.Modules.Notifications.Persistence;
 using Atlas.Modules.Planner;
 using Atlas.Modules.Planner.Persistence;
 using Atlas.Modules.Trips;
@@ -38,6 +41,7 @@ builder.Services.AddDbContext<PlatformDbContext>((sp, options) => options
 builder.EnrichNpgsqlDbContext<PlatformDbContext>();
 builder.AddAzureBlobServiceClient("blobs");
 builder.Services.AddAtlasWebInfrastructure(builder.Configuration);
+builder.Services.AddLiveUpdates();
 
 // ---- Modules ----
 builder.Services.AddIdentityModule(builder.Configuration, builder.Environment, connectionString);
@@ -49,13 +53,16 @@ builder.EnrichNpgsqlDbContext<TripsDbContext>();
 builder.Services.AddPlannerModule(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<PlannerDbContext>();
 
+builder.Services.AddNotificationsModule(connectionString);
+builder.EnrichNpgsqlDbContext<NotificationsDbContext>();
+
 // ---- AI Gateway: after the modules, so that the planner's consent reader is the one it uses ----
 builder.Configuration.AddAtlasAiSettings();
 builder.Services.AddAiGateway(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -115,6 +122,7 @@ app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, _, ex) =>
     : ex is not null || ctx.Response.StatusCode >= 500 ? LogEventLevel.Error
     : LogEventLevel.Information);
 app.UseCors();
+app.UseLiveOriginCheck(allowedOrigins);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -134,6 +142,8 @@ v1.MapIdentityEndpoints();
 v1.MapDestinationsEndpoints();
 v1.MapTripsEndpoints();
 v1.MapPlannerEndpoints();
+v1.MapNotificationsEndpoints();
+app.MapLiveUpdates();
 
 app.MapDefaultEndpoints();
 

@@ -113,6 +113,7 @@ return deterministicFallback(task)   # e.g. template itinerary from curated DB d
 
 ## 5. Structured outputs and trust
 
+**As built (M6):** the planner module turns every AI answer into its own checked itinerary before anyone sees it. An edit comes back as operations (add, replace, remove, move, title), the server applies them, and the list of changes is computed from the two versions, never taken from the AI. Item costs are estimates; the total is added up by the server. Only an item naming a catalogue sight is marked verified. See docs/IMPLEMENTATION_STATUS.md, "M6 verification log".
 - Itineraries are generated against a versioned JSON schema (`ItineraryV1`) that is shared with the frontend.
 - Validation in three layers: (1) JSON schema; (2) domain rules (dates inside the trip, days contiguous, budget is a non-negative decimal with a currency); (3) **grounding**: each place is matched to our Destinations DB or the geocoder. Unmatched places are kept but flagged "unverified".
 - Costs are always labelled *estimate*, with a currency and a basis. The planner has **no booking tools**, so the model cannot produce a "confirmation".

@@ -15,7 +15,61 @@ _Last updated: 2026-12-22_
 | AI-M3 OpenRouter adapter | 🟡 Merged; the live check is still pending (needs an OpenRouter key) | "AI-M3 verification log" |
 | AI-M4 Ollama adapter and local embeddings | ✅ Complete | "AI-M4 verification log" |
 | AI-M6 Routing, fallback, circuit breaker, quotas, sharing | ✅ Complete | "AI-M6 verification log" |
-| M6 – M14, AI-M5, AI-M7 – AI-M9 | ⏳ Not started | – |
+| M6 AI trip planner | ✅ Complete | "M6 verification log" |
+| M7 – M14, AI-M5, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## M6 verification log (2026-12-23)
+
+**Status: complete.** Gemini's free-tier key is still for development only (see "AI-M2 verification log").
+
+### What was built
+
+- A new `Planner` module with its own schema, and the pages `/planner` and `/planner/:id`.
+- A form (place, dates, travellers, budget, pace, interests, notes), a chat for changes, edits by hand, undo, delete, and "Save to My trips".
+- A notice to accept before AI is used, a way to withdraw it in Settings, and an AI section on the privacy page.
+- A plan made without AI from catalogue sights, by choice or when no AI can answer.
+
+### Decisions (taken here, recorded for review)
+
+1. **AI planning is for people aged 18 or over**, because the providers' terms ask for it. Planning without AI has no such condition.
+2. **The notice does not name the AI companies.** It says they are outside Atlas, may be outside India, may keep and use what is sent, and may have people read it. [CONFIRM: legal review must decide whether to name them.]
+3. **Limits:** 14 days, 12 items a day, 100 plans a person, 300 revisions a plan, 30 AI requests in any 24 hours (`Planner:AiRequestsPerDay`), 6 a minute.
+4. **Costs are rough estimates for the whole group** and cover food, activities and getting around. A catalogue plan has no costs, because Atlas has no price data.
+5. **"Verified" is narrow:** a sight or experience that names a sight in the catalogue. A restaurant near one is still only a suggestion.
+6. **Changes are worked out by the server** by comparing versions, so the AI cannot claim a change it did not make.
+7. **Undo adds a new version** instead of deleting one. Undoing twice is not offered.
+8. **Saving a changed plan makes a new trip.** It never overwrites a trip that may have been edited since.
+9. **To make a day cheaper, the AI must remove or replace items.** In live checks it had only lowered the prices.
+
+### Known limits
+
+- Two first saves of the same plan at the same moment could create two trips. The button is disabled while saving.
+- Meals, places to eat and prices come from the AI and are not checked against live data. The page says so.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **304 and 28 passed** |
+| Planner API scenarios, real PostgreSQL | Local, `*PlannerTests` | **14 passed** |
+| Full integration suite, Release build, EF drift (six contexts) | CI | See the pull request run below |
+| Frontend lint, types, unit | Local | Clean; **55 passed** |
+| Bugs found by tests and fixed | `PlannerTests` | A plan edited elsewhere while the AI answered gave a 500; now `409 planner.changed`. A question and its answer could swap order; fixed |
+| Live Gemini, made-up trips | Local | Jaipur 3 days 7.7 s, Kyoto 14 days 14.1 s, Goa 1 day 1.5 s, all within budget; chat 3 to 4 s; a Tamil request answered in Tamil; two prompt-injection attempts had no effect. Single runs, not a benchmark |
+| Privacy | Review and tests | Prompts hold trip details only, never name, email or account. Prompts, plans and chat are not logged. Export and erasure cover plans, chat, AI use and consent |
+| Access | Tests | Every route needs sign-in; another person's plan looks like it does not exist |
+
+### Feature audit
+
+| Check | Result |
+|---|---|
+| Browser journeys, real API, 4 viewports | **28 passed**: make, edit, undo, reload, save as trip, delete; consent asked for and withdrawn; chat; AI failure keeps the typed message; missing fields explained |
+| Accessibility | axe WCAG 2.2 AA clean on the form, plan and dialog, light and dark, 4 viewports |
+| Neighbouring pages (accounts, contrast, destinations) | **25 passed** on desktop |
+| Checked by eye | Live plan on desktop (1440 px) and phone (390 px) |
+
+Chat journeys in the browser tests use scripted answers, so no test sends anything to an AI provider.
 
 ## AI-M6 verification log (2026-12-23)
 
@@ -558,3 +612,4 @@ What the tests prove (selected):
 3. Grok stays disabled unless a free allowance or an approved budget exists.
 4. Editorial review of the seed data before launch: M3 place text (`[CONFIRM: editorial review]`) and the M4 sights from Wikidata.
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.
+6. Legal review of the AI notice in the planner (M6): whether to name the AI companies, and the 18+ rule.

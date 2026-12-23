@@ -91,10 +91,15 @@ Migration `TripsInitial`, history table `trips.__ef_migrations_history`. Every c
 - `votes` (id, trip_id, subject_type, subject_id, user_id, value) unique (subject_type, subject_id, user_id)
 - `trip_messages` (id, trip_id, author_id, body, created_at), discussion
 
-### `planner` (M6, AI-M*)
+### `planner` (M6, as built)
 
-- `ai_conversations` (id, user_id, trip_id null, title, created_at) · `ai_messages` (id, conversation_id, role, content_redacted?, structured_payload jsonb, created_at)
-- `generated_itineraries` (id, conversation_id, revision, schema_version, payload jsonb, provider, model, was_fallback, created_at) unique (conversation_id, revision)
+Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itineraries`): a plan owns its revisions and its chat, so there is no separate conversation.
+
+- `plans` (id, user_id, destination_slug, destination_name, country_name, start_date, day_count 1–14, travellers 1–20, budget numeric(19,4) null > 0, currency char(3), pace [relaxed/balanced/full], interests text[], notes varchar(1000), current_revision, saved_trip_id null, saved_revision null, created_at, updated_at, xmin). Index (user_id, updated_at). `saved_trip_id` points at the trips module by id only, with no foreign key across schemas
+- `plan_revisions` (plan_id, number, source [ai/catalogue/person/undo], schema_version, payload jsonb, restored_from null, created_at) PK (plan_id, number), cascade. The payload is the whole itinerary
+- `plan_messages` (id, plan_id, from_person, text varchar(1000), created_at), cascade
+- `ai_uses` (id, user_id, task, at, outcome, provider, model, was_fallback, latency_ms, input_tokens, output_tokens). Index (user_id, at). Counts the daily limit; holds no prompt or answer
+- `ai_consents` (user_id, feature, notice_version, accepted_at, withdrawn_at null). Withdrawal keeps the row as proof; erasing the account removes it
 
 ### `ai` (AI-M1…M9)
 

@@ -15,7 +15,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M3 | `destinations*`, `me/saved-places*`, `me/collections*` (below) |
 | M4 | `destinations/{slug}/attractions`, `map/*`, `me/visited-places*`, `me/collections/{id}/route` (below) |
 | M5 | `trips*` (below) |
-| M6+ | *added as implemented* |
+| M6 | `planner/*` (below) |
+| M7+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -28,6 +29,26 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M6 endpoints
+
+All under `/api/v1/planner`, for signed-in people only. State-changing calls need `X-XSRF-TOKEN` as in M2. "AI limit" means 6 requests a minute per person (`RateLimiting:PlannerAiPermitPerMinute`; `429 rate_limited`). Someone else's plan answers `404 planner.not_found`, the same as one that does not exist.
+
+| Method and path | Limit | Body | Response |
+|---|---|---|---|
+| `GET status` | global | – | `{ hasConsent, noticeVersion, aiRequestsLeft, aiRequestsPerDay }` |
+| `PUT consent` | global | `{ isAdult, noticeVersion }` (the version shown) | `204`; `400` field errors |
+| `DELETE consent` | global | – | `204` |
+| `GET plans` | global | – | `[{ id, place, country, startDate, days, usesAi, saved, updatedAt }]` |
+| `POST plans` | AI limit | `{ place, startDate, days 1–14, travellers 1–20, budget?, currency, pace, interests[], notes? ≤ 1000, useAi }` | `201 Plan`. If no AI can answer, a catalogue plan with `startedAs: "catalogue"`. `404 destinations.not_found`; `409 planner.consent_needed`, `planner.daily_limit` or `planner.limit` (100 plans) |
+| `GET plans/{id}` | global | – | `Plan` |
+| `DELETE plans/{id}` | global | – | `204`; a trip saved from it stays |
+| `POST plans/{id}/chat` | AI limit | `{ revision, text ≤ 1000 }` | `Plan`; `503 planner.ai_unavailable`; `409` as above |
+| `POST plans/{id}/edits` | global | `{ revision, operation: { op: add\|replace\|remove\|move\|title, itemId?, day?, title?, kind?, startTime?, endTime?, place?, estimatedCost?, notes? } }`. `replace` sets every field, and `day` moves the item too | `Plan`; `planner.item_not_found`, `planner.day_full` (12 items) |
+| `POST plans/{id}/undo` | global | `{ revision }` | `Plan`; `planner.nothing_to_undo` |
+| `POST plans/{id}/trip` | global | `{ revision, title?, timeZone? }` | `{ tripId }`; the same trip while the plan is unchanged |
+
+`Plan` = `{ id, placeSlug, place, country, startDate, travellers, budget, currency, pace, interests, notes, revision, startedAs, usesAi, canUndo, summary, estimatedTotal, days: [{ number, date, title, items: [{ id, title, kind, startTime, endTime, place, estimatedCost, notes, verified }] }], changes: [{ type: added|removed|changed|moved|retitled, itemId, title, day }], messages: [{ id, fromPerson, text, createdAt }], tripId, tripIsCurrent }`. `changes` compares with the revision before. An old `revision` answers `409 planner.changed` and changes nothing.
 
 ## M3 endpoints
 

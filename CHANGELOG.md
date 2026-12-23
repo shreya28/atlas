@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M6 AI trip planner: choose a place, dates, budget, pace and interests and get a day-by-day plan with estimated costs. Ask for changes in a chat or edit by hand; the page shows exactly what changed, with undo. Save the plan to My trips.
+- M6 works without AI too: a plan from catalogue sights, by choice or when no AI service can answer, and it always says which one you got.
+- M6 consent: nothing goes to an AI provider until an adult accepts a notice saying what is sent. It can be withdrawn in Settings. Each person gets 30 AI requests in 24 hours.
+- M6 tests: planner rules, 14 API scenarios with a scripted AI, and browser journeys with axe in both themes on four viewports.
 - AI-M6 AI resilience: a failing AI provider is skipped for a while instead of slowing every request, rate limits and daily quotas are respected, identical requests share one call, and each request has an overall time limit.
 - AI-M4 Ollama adapter: private summaries, report sorting and search embeddings run on a local model (`granite4.1:3b` and `nomic-embed-text:v1.5`), with no key. Ollama's cloud models are refused, so local-only data stays on the machine.
 - AI-M4: embedding requests must say whether a text is a document or a search query; providers can have their own timeouts; AI adapters no longer follow redirects.
@@ -26,6 +30,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
+- The privacy notice covers plans and AI; its version is now 2026-12-23.
 - YamlDotNet (used by the local orchestration host) is pinned to 18.1.2 for GHSA-r5w3-c3gf-w53h.
 - The privacy notice covers trips, private trip documents and reminder emails; its version is now 2026-12-22, so new sign-ups record consent to this text.
 - Validation errors on nested request bodies are keyed by the field's own name (`title`, not `body.title`).

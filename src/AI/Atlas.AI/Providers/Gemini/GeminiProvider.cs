@@ -21,7 +21,7 @@ internal sealed class GeminiProvider : IAiProvider, IDisposable
     private readonly HttpClient http;
 
     public GeminiProvider(IOptionsMonitor<AiOptions> options)
-        : this(options, new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+        : this(options, ProviderHttp.CreateHandler())
     {
     }
 

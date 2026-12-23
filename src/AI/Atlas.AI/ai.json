@@ -4,7 +4,7 @@
     "Providers": {
       "Gemini": { "Enabled": true, "FreeModelsOnly": true },
       "OpenRouter": { "Enabled": true, "FreeModelsOnly": true },
-      "Ollama": { "Enabled": true, "IsLocal": true, "Endpoint": "http://localhost:11434" },
+      "Ollama": { "Enabled": true, "IsLocal": true, "Endpoint": "http://127.0.0.1:11434", "ChatTimeoutSeconds": 120, "EmbeddingTimeoutSeconds": 30 },
       "Grok": { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
     },
     "Routing": {
@@ -44,6 +44,18 @@
         "ContextWindow": 262144, "StructuredOutput": "JsonMode", "FunctionCalling": true,
         "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-22",
         "Notes": "From openrouter.ai/api/v1/models on 2026-12-22: pricing 0, response_format (JSON mode) supported, no schema enforcement. OpenRouter free limits: 20 requests a minute and 50 a day (1,000 a day once 10 credits have ever been bought), shared by all free models."
+      },
+      {
+        "Provider": "Ollama", "ModelId": "nomic-embed-text:v1.5", "Priority": 10,
+        "ContextWindow": 2048, "EmbeddingDimension": 768,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-23",
+        "Notes": "Local, Apache 2.0, 274 MB. Checked on Ollama 0.40.25: 768 dimensions, unit length, 2,048-token limit. Needs a search_document or search_query prefix, which the adapter adds."
+      },
+      {
+        "Provider": "Ollama", "ModelId": "granite4.1:3b", "Priority": 10,
+        "ContextWindow": 8192, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-23",
+        "Notes": "Local, Apache 2.0, 2.1 GB. The model allows 131,072 tokens; Atlas runs it with 8,192 to save memory, so it serves the private-summary and classify tasks, not itineraries (which need 32,000)."
       }
     ],
     "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }

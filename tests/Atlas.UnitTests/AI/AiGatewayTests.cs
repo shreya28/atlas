@@ -399,7 +399,7 @@ public sealed class AiGatewayTests
     {
         var models = new[] { TestModels.Embedding("Ollama", "wrong-size", 1024), TestModels.Embedding("Ollama", "right-size") };
         var h = Build(models);
-        var request = new AiEmbedRequest(AiTasks.Embed, DataClass.Public, Guest, ["Meenakshi Amman Temple", "Marina Beach"]);
+        var request = new AiEmbedRequest(AiTasks.Embed, DataClass.Public, Guest, ["Meenakshi Amman Temple", "Marina Beach"], EmbedPurpose.Document);
 
         var ok = await h.Gateway.EmbedAsync(request, Ct);
         ok.Value!.Should().HaveCount(2).And.OnlyContain(v => v.Length == 768);
@@ -481,6 +481,6 @@ public sealed class AiGatewayTests
         (await h.Gateway.CompleteAsync(Itinerary(caller: new AiCaller(null, " ")), Ct)).Failure!.Category.Should().Be(AiErrorCategory.InvalidRequest);
         (await h.Gateway.CompleteAsync(Itinerary() with { Messages = [] }, Ct)).Failure!.Category.Should().Be(AiErrorCategory.InvalidRequest);
         (await h.Gateway.CompleteAsync(Itinerary() with { Temperature = 3 }, Ct)).Failure!.Category.Should().Be(AiErrorCategory.InvalidRequest);
-        (await h.Gateway.EmbedAsync(new AiEmbedRequest(AiTasks.Embed, DataClass.Public, Guest, []), Ct)).Failure!.Category.Should().Be(AiErrorCategory.InvalidRequest);
+        (await h.Gateway.EmbedAsync(new AiEmbedRequest(AiTasks.Embed, DataClass.Public, Guest, [], EmbedPurpose.Document), Ct)).Failure!.Category.Should().Be(AiErrorCategory.InvalidRequest);
     }
 }

@@ -1,0 +1,41 @@
+name: Ollama
+
+# The local AI adapter against a real Ollama container with the shipped models. Kept apart from CI because it
+# downloads about 6 GB: it runs only when AI code, its tests or this file change.
+on:
+  push:
+    branches: [main]
+    paths: &ai-paths
+      - 'src/AI/**'
+      - 'tests/Atlas.AiProviderTests/**'
+      - '.github/workflows/ollama.yml'
+  pull_request:
+    paths: *ai-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ollama-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  ollama:
+    name: Ollama (real container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build tests/Atlas.AiProviderTests -c Release
+      - name: Test
+        env:
+          ATLAS_OLLAMA: container
+        run: dotnet test --project tests/Atlas.AiProviderTests --no-build -c Release -- --filter-class "*OllamaServerTests" --output Detailed --show-live-output on

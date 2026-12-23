@@ -20,6 +20,10 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"Ai:Providers:{provider} is marked local but has an ApiKey; local providers need none. Check that it really runs on infrastructure Atlas controls.");
             if (p.IsLocal && p.RequiresBudget)
                 errors.Add($"Ai:Providers:{provider} cannot be both local and paid.");
+            if (p.ChatTimeoutSeconds is < 1 or > 300)
+                errors.Add($"Ai:Providers:{provider}:ChatTimeoutSeconds must be between 1 and 300.");
+            if (p.EmbeddingTimeoutSeconds is < 1 or > 120)
+                errors.Add($"Ai:Providers:{provider}:EmbeddingTimeoutSeconds must be between 1 and 120.");
             if (p.MonthlyBudgetUsd < 0)
                 errors.Add($"Ai:Providers:{provider}:MonthlyBudgetUsd cannot be negative.");
             if (p.Endpoint is { } endpoint && endpoint.Scheme is not ("http" or "https"))
@@ -51,6 +55,10 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"{where}: ContextWindow cannot be negative.");
             if (model.EmbeddingDimension is <= 0)
                 errors.Add($"{where}: EmbeddingDimension must be positive when set.");
+            // Ollama serves its cloud models through the same local address, so "local" private data would leave the machine.
+            if (string.Equals(model.Provider, Atlas.AI.Providers.Ollama.OllamaProvider.ProviderName, StringComparison.OrdinalIgnoreCase)
+                && Atlas.AI.Providers.Ollama.OllamaProvider.IsCloudName(model.ModelId))
+                errors.Add($"{where}: is an Ollama cloud model, which would send local-only data off this machine.");
             // OpenRouter marks free variants with a :free suffix; the same model without it is billed.
             if (string.Equals(model.Provider, Atlas.AI.Providers.OpenRouter.OpenRouterProvider.ProviderName, StringComparison.OrdinalIgnoreCase)
                 && model.FreeTierEligible && !Atlas.AI.Providers.OpenRouter.OpenRouterProvider.IsFreeModel(model.ModelId))

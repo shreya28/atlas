@@ -72,6 +72,9 @@ public sealed class AiConfigurationTests
     [InlineData("Ai:Providers:Grok:MonthlyBudgetUsd", "-1", "cannot be negative")]
     [InlineData("Ai:Timeouts:ChatSeconds", "0", "ChatSeconds")]
     [InlineData("Ai:Models:2:ModelId", "nvidia/nemotron-3.5-super-vl", "without it the model is billed")]
+    [InlineData("Ai:Models:6:ModelId", "gpt-oss:120b-cloud", "off this machine")]
+    [InlineData("Ai:Providers:Ollama:ChatTimeoutSeconds", "301", "ChatTimeoutSeconds")]
+    [InlineData("Ai:Providers:Ollama:EmbeddingTimeoutSeconds", "0", "EmbeddingTimeoutSeconds")]
     public void Dangerous_or_broken_settings_stop_the_app_at_start_up(string key, string value, string message)
     {
         var act = () => Load(b => b.AddAtlasAiSettings(), new Dictionary<string, string?> { [key] = value });

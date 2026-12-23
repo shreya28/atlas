@@ -47,6 +47,12 @@ public sealed class AiProviderOptions
 
     /// <summary>The provider charges for every call, so it may run only with a budget or a confirmed free allowance.</summary>
     public bool RequiresBudget { get; init; }
+
+    /// <summary>Overrides Ai:Timeouts:ChatSeconds for this provider. Local models need longer: they load from disk and may run on a CPU.</summary>
+    public int? ChatTimeoutSeconds { get; init; }
+
+    /// <summary>Overrides Ai:Timeouts:EmbeddingSeconds for this provider.</summary>
+    public int? EmbeddingTimeoutSeconds { get; init; }
 }
 
 public sealed class AiTimeoutOptions

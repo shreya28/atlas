@@ -17,6 +17,7 @@
     <Project Path="src/Atlas.SharedKernel/Atlas.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Atlas.AiProviderTests/Atlas.AiProviderTests.csproj" />
     <Project Path="tests/Atlas.ArchitectureTests/Atlas.ArchitectureTests.csproj" />
     <Project Path="tests/Atlas.IntegrationTests/Atlas.IntegrationTests.csproj" />
     <Project Path="tests/Atlas.UnitTests/Atlas.UnitTests.csproj" />

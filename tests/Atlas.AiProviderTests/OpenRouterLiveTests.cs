@@ -1,18 +1,18 @@
 using Atlas.AI.Configuration;
 using Atlas.AI.Contracts;
-using Atlas.AI.Providers.Gemini;
+using Atlas.AI.Providers.OpenRouter;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace Atlas.IntegrationTests;
+namespace Atlas.AiProviderTests;
 
 /// <summary>
-/// Calls the real Gemini API. Opt-in only: it runs when ATLAS_LIVE_AI=1 and a key is set (environment or the
-/// API's user secrets), so CI and everyday runs never spend quota or send anything to Google. It sends only a
+/// Calls the real OpenRouter API, free (:free) models only. Opt-in only: it runs when ATLAS_LIVE_AI=1 and a key is set (environment or the
+/// API's user secrets), so CI and everyday runs never spend quota or send anything to OpenRouter. It sends only a
 /// made-up public question, never user data.
 /// </summary>
-public class GeminiLiveTests
+public class OpenRouterLiveTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -20,7 +20,7 @@ public class GeminiLiveTests
     {
         if (Environment.GetEnvironmentVariable("ATLAS_LIVE_AI") != "1") return null;
         var configuration = new ConfigurationBuilder().AddUserSecrets<Program>(optional: true).AddEnvironmentVariables().Build();
-        return configuration["Ai:Providers:Gemini:ApiKey"];
+        return configuration["Ai:Providers:OpenRouter:ApiKey"];
     }
 
     private sealed class Fixed(AiOptions value) : IOptionsMonitor<AiOptions>
@@ -34,17 +34,18 @@ public class GeminiLiveTests
 
     private sealed record Sights(string City, List<string> Places);
 
-    // The primary Gemini model. gemini-3.8-flash is listed as Degraded (unavailable in checks on 2026-12-22).
     [Theory]
-    [InlineData("gemini-3.5-flash-lite")]
+    [InlineData("nvidia/nemotron-3.5-super-vl:free")]
+    [InlineData("z-ai/glm-5.3:free")]
+    [InlineData("google/gemma-4-31b-it:free")]
     public async Task A_real_structured_request_is_answered(string model)
     {
         var key = LiveKey();
-        Assert.SkipWhen(string.IsNullOrWhiteSpace(key), "Live AI test: set ATLAS_LIVE_AI=1 and a Gemini key to run it.");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(key), "Live AI test: set ATLAS_LIVE_AI=1 and an OpenRouter key to run it.");
 
         var options = new AiOptions();
-        options.Providers["Gemini"] = new AiProviderOptions { Enabled = true, ApiKey = key };
-        using var provider = new GeminiProvider(new Fixed(options));
+        options.Providers["OpenRouter"] = new AiProviderOptions { Enabled = true, ApiKey = key };
+        using var provider = new OpenRouterProvider(new Fixed(options));
         var schema = AIJsonUtilities.CreateJsonSchema(typeof(Sights), serializerOptions: Web);
 
         var response = await provider.GetChatClient(model).GetResponseAsync(
@@ -55,6 +56,8 @@ public class GeminiLiveTests
         var sights = System.Text.Json.JsonSerializer.Deserialize<Sights>(response.Text, Web);
         sights!.Places.Should().NotBeEmpty();
         response.Usage!.InputTokenCount.Should().BeGreaterThan(0);
+        if (response.AdditionalProperties?.TryGetValue(OpenRouterChatClient.CostProperty, out var cost) == true)
+            cost.Should().Be(0m, "a free model must not cost anything");
         TestContext.Current.SendDiagnosticMessage($"{model}: answered by {response.ModelId}, {response.Usage.InputTokenCount} in / {response.Usage.OutputTokenCount} out, finish {response.FinishReason}");
     }
 }

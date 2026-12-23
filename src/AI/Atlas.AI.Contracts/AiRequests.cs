@@ -47,7 +47,17 @@ public sealed record AiChatRequest(
     int? MaxOutputTokens = null,
     float? Temperature = null);
 
-public sealed record AiEmbedRequest(string Task, DataClass DataClass, AiCaller Caller, IReadOnlyList<string> Inputs);
+/// <summary>What the texts are for. Search models embed stored texts and search queries differently, so the caller must say which.</summary>
+public enum EmbedPurpose
+{
+    /// <summary>Text that is stored and searched later.</summary>
+    Document,
+
+    /// <summary>What a person is searching for.</summary>
+    Query,
+}
+
+public sealed record AiEmbedRequest(string Task, DataClass DataClass, AiCaller Caller, IReadOnlyList<string> Inputs, EmbedPurpose Purpose);
 
 /// <summary>A person's AI choices for one feature, as recorded by the product (M6 records them; until then nobody has consented).</summary>
 public sealed record AiConsent(bool ProcessingNoticeAcknowledged, bool CloudForPrivateData)

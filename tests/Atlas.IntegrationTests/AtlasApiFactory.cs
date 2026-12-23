@@ -100,6 +100,7 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Ai:Providers:Gemini:ApiKey", "");
         builder.UseSetting("Ai:Providers:OpenRouter:Enabled", "false");
         builder.UseSetting("Ai:Providers:OpenRouter:ApiKey", "");
+        builder.UseSetting("Ai:Providers:Ollama:Enabled", "false");
         // High enough that the suite never trips it; one test lowers it to prove the limit works.
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "10000");
         builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");

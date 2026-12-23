@@ -45,11 +45,17 @@ internal sealed partial class AiGateway(
         var inputs = request.Inputs!;
         var dimension = AiTaskCatalog.All[request.Task].EmbeddingDimension;
         return await RunAsync<IReadOnlyList<ReadOnlyMemory<float>>>(
-            request.Task, request.DataClass, request.Caller, TimeSpan.FromSeconds(options.CurrentValue.Timeouts.EmbeddingSeconds),
+            request.Task, request.DataClass, request.Caller,
+            candidate => ProviderOptions(candidate)?.EmbeddingTimeoutSeconds ?? options.CurrentValue.Timeouts.EmbeddingSeconds,
             async (candidate, ct) =>
             {
+                var embedOptions = new EmbeddingGenerationOptions
+                {
+                    ModelId = candidate.Model,
+                    AdditionalProperties = new() { [Providers.Ollama.OllamaEmbeddingGenerator.PurposeProperty] = request.Purpose },
+                };
                 var generator = candidate.Adapter.GetEmbeddingGenerator(candidate.Model);
-                var embeddings = await generator.GenerateAsync(inputs, new EmbeddingGenerationOptions { ModelId = candidate.Model }, ct).ConfigureAwait(false);
+                var embeddings = await generator.GenerateAsync(inputs, embedOptions, ct).ConfigureAwait(false);
                 if (embeddings.Count != inputs.Count || embeddings.Any(e => e.Vector.Length != dimension))
                     throw new AiProviderException(AiErrorCategory.MalformedOutput, "The embeddings had the wrong count or dimension.");
                 IReadOnlyList<ReadOnlyMemory<float>> vectors = [.. embeddings.Select(e => e.Vector)];
@@ -74,7 +80,8 @@ internal sealed partial class AiGateway(
         var schema = structuredFor is null ? (JsonElement?)null : AIJsonUtilities.CreateJsonSchema(structuredFor, serializerOptions: Json);
 
         return await RunAsync<T>(
-            request.Task, request.DataClass, request.Caller, TimeSpan.FromSeconds(options.CurrentValue.Timeouts.ChatSeconds),
+            request.Task, request.DataClass, request.Caller,
+            candidate => ProviderOptions(candidate)?.ChatTimeoutSeconds ?? options.CurrentValue.Timeouts.ChatSeconds,
             async (candidate, ct) =>
             {
                 var chatOptions = new ChatOptions
@@ -97,11 +104,13 @@ internal sealed partial class AiGateway(
             cancellationToken).ConfigureAwait(false);
     }
 
+    private AiProviderOptions? ProviderOptions(RouteCandidate candidate) => options.CurrentValue.Providers.GetValueOrDefault(candidate.Provider);
+
     private async Task<AiResult<T>> RunAsync<T>(
         string task,
         DataClass dataClass,
         AiCaller caller,
-        TimeSpan timeout,
+        Func<RouteCandidate, int> timeoutSeconds,
         Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
         CancellationToken cancellationToken)
     {
@@ -128,7 +137,7 @@ internal sealed partial class AiGateway(
         foreach (var candidate in plan.Candidates)
         {
             var started = clock.GetTimestamp();
-            using var timer = new CancellationTokenSource(timeout, clock);
+            using var timer = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds(candidate)), clock);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
             AiErrorCategory outcome;
             try

@@ -7,6 +7,10 @@ internal static class ProviderHttp
 {
     internal const int MaxErrorBodyBytes = 64 * 1024;
 
+    /// <summary>Never follows redirects: an answer from the provider must not decide where prompts and keys are sent next.</summary>
+    public static SocketsHttpHandler CreateHandler(bool useProxy = true) =>
+        new() { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false, UseProxy = useProxy };
+
     /// <summary>Reads at most 64 KB of an error body, so a misbehaving server cannot make the app buffer megabytes.</summary>
     public static async Task<string> ReadLimitedAsync(HttpContent content, CancellationToken cancellationToken)
     {

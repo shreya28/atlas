@@ -19,6 +19,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Atlas.IntegrationTests" />
     <InternalsVisibleTo Include="Atlas.UnitTests" />
+    <InternalsVisibleTo Include="Atlas.AiProviderTests" />
     <InternalsVisibleTo Include="Atlas.ArchitectureTests" />
   </ItemGroup>
 </Project>

@@ -19,7 +19,7 @@ _Last updated: 2026-12-22_
 
 ## AI-M6 verification log (2026-12-23)
 
-**Status: @@STATUS@@**
+**Status: complete.**
 
 ### What was built
 
@@ -60,9 +60,9 @@ _Last updated: 2026-12-22_
 |---|---|---|
 | Build | Local, Debug | 0 warnings, 0 errors |
 | Unit and architecture tests | Local | **277 and 23 passed**, 33 of them the new fault-injection suite |
-| Integration tests, Release build, EF drift | CI on PR #4 | @@CI@@ |
+| Integration tests, Release build, EF drift | CI on PR #4 | Run 51231828985: **415 passed, 9 skipped** (the opt-in provider tests), no drift; frontend job passed |
 | Real providers through the new gateway | Local | Gemini passed; Ollama embeddings passed (3) |
-| Shipped local models in a real container | `Ollama` workflow on PR #4 | @@OLLAMA@@ |
+| Shipped local models in a real container | `Ollama` workflow on PR #4 | Run 51231828988: **5 passed, 0 skipped** |
 | Tests can fail | Mutation check | Removing each of four guards (single trial, no blame for our own cut-off, no sharing across accounts, outage is not a policy refusal) failed its test; restored |
 | Flaky tests | Suite run 4 times at once | One flaky test found and fixed, then 4 of 4 runs passed |
 | Secrets | Grep of the change for key patterns | Clean |

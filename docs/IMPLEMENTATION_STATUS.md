@@ -12,12 +12,13 @@ _Last updated: 2026-12-22_
 | M5 My trips | ✅ Complete | Technical and feature audits under "M5 verification log" |
 | AI-M1 Gateway contracts, registry, policy | ✅ Complete | Technical audit under "AI-M1 verification log" (no UI in this milestone) |
 | AI-M2 Gemini adapter | ✅ Complete (live check passed) | Technical audit and live check under "AI-M2 verification log" |
-| AI-M3 OpenRouter adapter | 🟡 Built and tested; the live check is waiting for an OpenRouter key | "AI-M3 verification log" |
-| M6 – M14, AI-M4 – AI-M9 | ⏳ Not started | – |
+| AI-M3 OpenRouter adapter | 🟡 Merged; the live check is still pending (needs an OpenRouter key) | "AI-M3 verification log" |
+| AI-M4 Ollama adapter and local embeddings | ⏭ In progress | – |
+| M6 – M14, AI-M5 – AI-M9 | ⏳ Not started | – |
 
 ## AI-M3 verification log (2026-12-22, run on the development machine)
 
-**Status: built and tested against recorded responses; the live check is waiting for an OpenRouter key** (added by the product owner through a hidden prompt into user secrets).
+**Status: built and tested against recorded responses; the live check is waiting for an OpenRouter key** (added by the product owner through a hidden prompt into user secrets). On 2026-12-23 the product owner chose to add the key later and approved merging without the live check. Until a key is set, the router skips OpenRouter, so no request can reach it.
 
 ### What was built
 

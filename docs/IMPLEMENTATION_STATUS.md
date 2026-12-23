@@ -19,7 +19,80 @@ _Last updated: 2026-12-23_
 | AI-M5 Grok adapter | ✅ Complete; switched off, never called live | "AI-M5 verification log" |
 | M7 Group travel and real-time | ✅ Complete | "M7 verification log" |
 | M8 Budget and expenses | ✅ Complete | "M8 verification log" |
-| M9 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+| M9 Travel journal and memories | ✅ Complete | "M9 verification log" |
+| M10 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## M9 verification log (2026-12-23)
+
+**Status: complete.** People can write a travel journal, keep photos and videos, put them in albums, and share a journal or an album with the people on a trip.
+
+### What was built
+
+- **Journals:** entries with a date, a place, text and photos, oldest first.
+- **Memories:** photos and videos by month, newest first, filtered by trip, together with journal entries. Captions, places and dates can be changed.
+- **Albums:** any number, filled by upload or from the memories.
+- **Viewer:** large photos and playing videos, with arrow keys, download, edit and delete.
+- **Sharing:** private, or with the people on one trip, who can look but not change. They get one notice, which doesn't name the title.
+
+### Who can see what
+
+| | Owner | On the shared trip | Anyone else |
+|---|---|---|---|
+| A private journal or album | ✅ | 404 | 404 |
+| A shared journal or album and its photos | ✅ | can look | 404 |
+| A photo that is in no shared journal or album | ✅ | 404 | 404 |
+| Where a photo was taken, file sizes | ✅ | never | never |
+
+Sharing holds only while both people are on the trip.
+
+### Decisions (taken here, recorded for review)
+
+1. **Nothing is public yet.** Public pages wait for M10, which brings reporting and moderation.
+2. **Uploads go through the API**, not through links straight to storage as first designed: one access check, one origin, and nothing unchecked is stored.
+3. **Originals aren't kept.** Photos are saved again at up to 2560 pixels, which also removes every hidden detail. The page says so.
+4. **The place is kept only on request**, shown only to the owner, and can be forgotten for good.
+5. **Videos are cleaned, not re-encoded.** The place, device details and extra tracks are overwritten in the file. This needs no ffmpeg.
+6. **Deleting a journal, entry or album keeps its photos.** Deleting a trip keeps everything and makes what was shared private.
+7. **A photo is in at most one journal entry**, but in any number of albums.
+8. **Nothing here is sent to an AI provider.**
+9. **Reading photos has its own request limit** (6000 a minute per address), so that a page of thumbnails can't use up the general 600.
+
+### Known limits
+
+- Videos have no preview picture. The timeline shows their length instead.
+- HEVC videos, common on iPhones, don't play in every browser. They can be downloaded.
+- HEIC photos are refused. iPhones normally convert them when choosing a file in the browser; this was not tried on a real iPhone.
+- The storage limit (1 GB, 5000 items) can be passed slightly by uploads that run at the same time.
+- "Download my data" lists the address of each photo and video. It is not a zip of the files.
+- If a photo records its own date, that date wins. It can be changed afterwards.
+- CI has no running API, so the browser tests for memories run only locally.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **406 and 43 passed** |
+| Memories, profile, trips and expenses, real PostgreSQL and storage | Local | **54 passed** |
+| Hidden details | Unit and integration tests on handmade files with a location | None left in a stored photo or video |
+| Permissions | Integration tests | Private, shared, left the trip, removed, signed out: as in the table above |
+| Repeated and simultaneous uploads | Integration test | One photo, nothing left behind in storage |
+| Frontend types, lint, unit tests | Local | clean; **86 passed** |
+| Memories journeys, two browsers, a real video, axe in both themes | Local, `memories.spec.ts` | **8 passed** (2 tests on 4 screen sizes) |
+| All other browser tests | Local, 4 screen sizes | 370 passed, 6 skipped, **4 failed at first** (below) |
+| Screens | Local, looked at | Desktop and phone |
+
+The four failures:
+
+- Three group-travel tests ran out of time while the computer had about 0.15 GB of free memory. All passed when run again.
+- The map's frame-rate test wants more than 30 frames per second and got 25 to 28, **and still does on this computer today**. The map wasn't changed: main measured 25.2 to 25.8 and this branch 25.1 to 26.6, alternating. It passed in earlier milestones, so it should be repeated on a quieter computer. The test was left as it is.
+
+### Found and fixed during the audit
+
+- Photos between two decoding sizes came out smaller than intended.
+- A page of thumbnails counted against the general request limit, so a few people on one network could have seen missing pictures.
+- An empty title was sent to the server only to be refused. The form now says so itself.
+- The storage limit read "1024.0 MB". It now reads "1 GB".
 
 ## M8 verification log (2026-12-23)
 
@@ -81,7 +154,7 @@ _Last updated: 2026-12-23_
 | Report as PDF | Local, looked at | One A4 page, light colours, no controls printed |
 | Spreadsheet safety | Unit tests | Typed text that starts like a formula is neutralised |
 | Rate file safety | Unit tests and review | Size and time limits; a file with a DTD or entities is refused |
-| Full suites, Release build, EF drift for eight contexts | CI | See the pull request |
+| Full suites, Release build, EF drift for eight contexts | CI, on the pull request and on main (`e0fdd38`) | Passed; backend 587 passed, 9 skipped; browser tests 166 passed, 214 skipped (most need a running API) |
 
 ### Found and fixed during the audit
 

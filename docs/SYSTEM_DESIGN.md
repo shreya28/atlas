@@ -22,7 +22,7 @@ Kestrel → ForwardedHeaders → ExceptionHandler (ProblemDetails) → HSTS/HTTP
 - **API versioning:** URL segment `/api/v1/...` (Asp.Versioning). OpenAPI document per version.
 - **Errors:** RFC 9457 ProblemDetails with `traceId` and stable `errorCode` strings. Validation errors list per-field messages. Stack traces and internal details never reach the client.
 - **Pagination:** keyset (cursor) pagination for feeds and large lists (`?cursor=…&limit=…`), offset pagination only for small admin tables. The response envelope is `{ items, nextCursor }`.
-- **Idempotency:** `Idempotency-Key` header (a UUID) on adding an expense or a payment, and planned for media uploads. As built in M8 the key is stored on the row itself with a unique index per trip and person, so it works for as long as the row exists and needs no clean-up. A repeat answers with the first result.
+- **Idempotency:** `Idempotency-Key` header (a UUID) on adding an expense or a payment, and on uploading a photo or video. As built in M8 the key is stored on the row itself with a unique index per trip and person, so it works for as long as the row exists and needs no clean-up. A repeat answers with the first result.
 
 ## 3. Authentication & authorization
 
@@ -47,10 +47,14 @@ As built in M7:
 
 ## 5. Files & media
 
-- Upload flow: the client asks the API for an upload slot. The API validates size, MIME type and quota, then issues a **short-lived SAS URL scoped to one blob**. The client uploads directly to blob storage and the API confirms. A background job verifies magic bytes, strips EXIF GPS unless the user opted to keep the location, and generates thumbnails and a web-optimised rendition.
-- Allowed: JPEG, PNG, WebP, HEIC (converted), MP4/MOV (size-capped). Everything else is rejected.
-- Read access: private media is served through short-lived SAS URLs issued after an authorization check. Public media goes through a CDN-cacheable path.
-- Containers: `media-private`, `media-public`, `documents` (travel documents are always private and never sent to external AI without explicit consent).
+As built in M5 (documents) and M9 (memories):
+
+- **Upload:** the browser sends the file to the API, which checks who is asking, the size, the quota and the content, and only then stores it. The design had short-lived SAS links straight to storage. Going through the API keeps one access check and one origin, and nothing unchecked is ever stored.
+- **Photos** (JPEG, PNG, WebP, up to 25 MB): the type is read from the content, the pixel count is checked before decoding, and at most two are processed at a time. The date, and the place if the person asks for it, are read first. The photo is then drawn again as WebP at up to 2560 and 480 pixels, so no hidden details survive. The original is not kept.
+- **Videos** (MP4, MOV, up to 100 MB): not re-encoded. The place, device details and every track that is not picture or sound are overwritten in the file. A file that can't be read this way is refused.
+- **HEIC** is refused on the server. The file picker accepts only JPEG, PNG and WebP, for which iPhones normally convert.
+- **Reading:** always through the API, which checks access on every request, answers byte ranges so that videos can be skipped through, and lets the browser reuse its copy only after asking (`private, no-cache` with an ETag).
+- **Containers:** `avatars`, `trip-documents` and `memories`, all private.
 
 ## 6. Caching
 
@@ -98,6 +102,6 @@ The exact values are tuned at M1 against WCAG AA (body text ≥ 4.5:1) with an a
 ## 10. Privacy
 
 - Data minimisation: only the fields a feature needs. Location history is opt-in.
-- Users can export all their data (JSON + media zip) and delete their account (hard-deleted after a 30-day grace period), from M2/M10.
+- Users can export all their data (JSON, with an address for each photo and video) and delete their account (hard-deleted after a 30-day grace period), from M2/M10.
 - Public, followers and private visibility on journals, posts and profiles. Public feeds query only `visibility = Public` rows *and* never join private trip data.
 - AI consent: see AI_ARCHITECTURE §6.

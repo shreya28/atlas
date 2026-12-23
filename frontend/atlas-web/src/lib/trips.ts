@@ -130,6 +130,7 @@ export async function forgetTrip(queryClient: QueryClient, tripId: string) {
   await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === tripsKey[0] && q.queryKey[2] === tripId, refetchType: 'none' })
   await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'list'] })
   await queryClient.invalidateQueries({ queryKey: [...tripsKey, 'ledgers'] })
+  await queryClient.invalidateQueries({ queryKey: ['memories'] })
 }
 
 /** A change to a trip: afterwards every view of trips is refreshed, so counts and versions stay true. */
@@ -217,6 +218,7 @@ export function formatMoney(amount: number, currency: string): string {
 }
 
 export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${Number((bytes / 1024 ** 3).toFixed(1))} GB`
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`

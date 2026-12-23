@@ -4,7 +4,7 @@
 
 ATLAS is a travel platform for discovering destinations, planning trips with AI, travelling with friends, managing trip money, keeping travel memories and sharing with a travel community.
 
-**Status:** in development. Milestones M1 to M8 and AI-M1 to AI-M6 are built (accounts, destinations, map, trips, AI planner, group travel, expenses). See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+**Status:** in development. Milestones M1 to M9 and AI-M1 to AI-M6 are built (accounts, destinations, map, trips, AI planner, group travel, expenses, journal and photos). See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Run it locally
 

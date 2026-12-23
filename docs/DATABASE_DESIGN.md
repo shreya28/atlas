@@ -126,12 +126,14 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 
 Changed from the design: no soft delete (a deleted expense is gone), one ledger row instead of a budget table, and settlements are always in the trip's currency. Trip and user ids are plain values without foreign keys, because they belong to other modules.
 
-### `memories` (M9)
+### `memories` (M9, as built)
 
-- `travel_journals` (id, owner_id, trip_id null, title, visibility, cover_media_id, deleted_at)
-- `journal_entries` (id, journal_id, title, body, happened_on, location geography null, place_name, deleted_at)
-- `albums` (id, journal_id, title) · `album_items` (album_id, media_id, position)
-- `media_assets` (id, owner_id, blob_key **unique**, kind [Image/Video], content_type, bytes, width, height, duration_s, taken_at, location geography null, status [Pending/Ready/Rejected], visibility)
+- `journals` (id, owner_id, trip_id null, title, visibility [Private/Trip], xmin)
+- `journal_entries` (id, journal_id → cascade, title null, body, happened_on date, place_name null, xmin)
+- `media` (id, owner_id, kind [Photo/Video], entry_id null → set null, trip_id null, taken_on date, caption, place_name, latitude and longitude null, width, height, duration_seconds, size_bytes, request_key). Unique `(owner_id, request_key)`, which makes a repeated upload harmless.
+- `albums` (id, owner_id, trip_id null, title, visibility, xmin) · `album_items` (album_id, media_id) PK, added_at
+
+Changed from the design: albums belong to a person, not to a journal; a photo is in at most one entry but in any number of albums; no pending or rejected uploads, because a file is checked before its row exists; no soft delete; coordinates are two plain numbers, since nothing searches by distance yet. The files are in the private `memories` container under `{owner}/{media}/`.
 
 ### `community` (M10)
 

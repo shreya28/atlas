@@ -81,7 +81,7 @@ One project per module (with folders) rather than four projects per module: this
 | Trips | Trip (+ members, destinations, days, activities, documents, packing, invitations, ideas, messages) | M5, M7 |
 | AI Planner | AIConversation, GeneratedItinerary, AIUsageRecord | M6 + AI-M1…M9 |
 | Expenses | TripLedger (currency, budget), Expense (+ shares), Settlement, CurrencyRate. Reads trips through `ITripDirectory`; is told about deleted trips through `ITripDataOwner` | M8 |
-| Memories | TravelJournal, JournalEntry, Album, MediaAsset | M9 |
+| Memories | Journal, JournalEntry, MediaItem, Album. Reads trips through `ITripDirectory`; is told about deleted trips through `ITripDataOwner` and then makes what was shared private | M9 |
 | Community | Post, Comment, Like, Bookmark, Follow, Report, public Collection | M10 |
 | TravelIntelligence | provider adapters + cache (weather, FX, routes, advisories) | M11 |
 | Statistics | read models, achievements, annual recap (projections from Trips/Memories) | M12 |

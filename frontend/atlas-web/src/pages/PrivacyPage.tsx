@@ -31,6 +31,7 @@ export function PrivacyPage() {
                   documents you upload such as tickets or visas.
                 </li>
                 <li>Expenses you add to a trip: what was bought, when, for how much, who paid, who shares it, notes, payments between you, and the trip’s budget. We never ask for card or bank details, and Atlas moves no money.</li>
+                <li>Journals, photos, videos and albums you add, with their dates, captions and the places you name.</li>
                 <li>If you travel with others: the ideas, votes and messages you add to a shared trip, notifications about it, and the email addresses you send invitations to. We delete an invitation 30 days after it was sent.</li>
                 <li>Plans you make in the trip planner: what you asked for, the plan and its changes, your chat about it, and when AI was used.</li>
                 <li>When you agreed to these terms and this notice, and to the use of AI, and which version.</li>
@@ -95,12 +96,20 @@ export function PrivacyPage() {
               <p>
                 We crop and re-save every profile photo, which removes hidden details such as the camera and the place it was taken.
               </p>
+              <p>
+                Photos in your memories are re-saved in the same way, and the original isn’t kept. The place is kept only if you ask for it, and
+                only you can see it. In videos we wipe the recorded place, the device details and any location track.
+              </p>
+              <p>
+                Your journals, photos, videos and albums are yours alone. If you share a journal or album with a trip, the people on that trip
+                can see it, with the photos in it, for as long as you are both on the trip. We don’t send any of them to AI companies.
+              </p>
             </section>
             <section>
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, trips with their documents and reminders, what you added to other people’s trips, and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, journals, photos, videos, albums, trips with their documents and reminders, what you added to other people’s trips, and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">

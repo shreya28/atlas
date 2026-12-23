@@ -10,7 +10,9 @@ using Atlas.Modules.Destinations;
 using Atlas.Modules.Destinations.Persistence;
 using Atlas.Infrastructure.Live;
 using Atlas.Modules.Expenses;
+using Atlas.Modules.Memories;
 using Atlas.Modules.Expenses.Persistence;
+using Atlas.Modules.Memories.Persistence;
 using Atlas.Modules.Notifications;
 using Atlas.Modules.Notifications.Persistence;
 using Atlas.Modules.Planner;
@@ -58,7 +60,9 @@ builder.EnrichNpgsqlDbContext<PlannerDbContext>();
 builder.Services.AddNotificationsModule(connectionString);
 builder.EnrichNpgsqlDbContext<NotificationsDbContext>();
 builder.Services.AddExpensesModule(connectionString);
+builder.Services.AddMemoriesModule(connectionString);
 builder.EnrichNpgsqlDbContext<ExpensesDbContext>();
+builder.EnrichNpgsqlDbContext<MemoriesDbContext>();
 
 // ---- AI Gateway: after the modules, so that the planner's consent reader is the one it uses ----
 builder.Configuration.AddAtlasAiSettings();
@@ -66,7 +70,7 @@ builder.Services.AddAiGateway(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly, typeof(MemoriesModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -89,12 +93,21 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     var perMinute = builder.Configuration.GetValue("RateLimiting:GlobalPermitPerMinute", 600);
+    // One page can show 60 photos, and each is a request: counted apart, they can't use up what everything else needs.
+    var mediaPerMinute = builder.Configuration.GetValue("RateLimiting:MediaReadPermitPerMinute", 6000);
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        ctx.Request.Path.StartsWithSegments("/health")
-            ? RateLimitPartition.GetNoLimiter("health")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    {
+        if (ctx.Request.Path.StartsWithSegments("/health"))
+        {
+            return RateLimitPartition.GetNoLimiter("health");
+        }
+
+        var address = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var isMedia = HttpMethods.IsGet(ctx.Request.Method) && ctx.Request.Path.StartsWithSegments("/api/v1/media", out var rest) && rest.HasValue;
+        return RateLimitPartition.GetFixedWindowLimiter(
+            isMedia ? $"media {address}" : address,
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = isMedia ? mediaPerMinute : perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
     o.OnRejected = async (context, ct) =>
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
@@ -148,6 +161,7 @@ v1.MapTripsEndpoints();
 v1.MapPlannerEndpoints();
 v1.MapNotificationsEndpoints();
 v1.MapExpensesEndpoints();
+v1.MapMemoriesEndpoints();
 app.MapLiveUpdates();
 
 app.MapDefaultEndpoints();

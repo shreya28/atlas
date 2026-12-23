@@ -18,7 +18,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M6 | `planner/*` (below) |
 | M7 | `trips/invitations*`, `trips/{id}/members*`, `ideas*`, `messages*`, `documents/{id}/sharing`, `notifications*`, `/hubs/live` (below) |
 | M8 | `expenses`, `exchange-rates`, `trips/{id}/expenses*`, `trips/{id}/settlements*`, `trips/{id}/budget` (below) |
-| M9+ | *added as implemented* |
+| M9 | `journals*`, `media*`, `albums*` (below) |
+| M10+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -31,6 +32,33 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M9 endpoints
+
+Under `/api/v1`, signed in. Anything you may not see answers `404 memories.not_found`. Only the owner can change something. `visibility` is `private` or `trip`; `trip` needs a `tripId` you are on.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /journals` | – | yours and those shared with you: `[{ id, title, trip, visibility, isMine, author, entries, from, to, coverId }]` |
+| `POST /journals` | `{ title, tripId?, visibility }` | `201 { id }` |
+| `GET /journals/{id}` | – | the journal with `version` and `entries: [{ id, title, body, date, place, media, version }]` |
+| `PUT /journals/{id}` | the same with `version` | `204`; `409 memories.changed` |
+| `DELETE /journals/{id}` | – | `204`; its photos stay |
+| `POST /journals/{id}/entries` | `{ title?, body, date, place?, mediaIds }` | `201 { id }` |
+| `PUT`, `DELETE /journals/{id}/entries/{entryId}` | the same with `version` | `204`; `409 memories.changed` |
+| `GET /media?cursor&tripId&mediaOnly` | – | your timeline, 60 at a time: `{ items: [{ date, media, entry }], nextCursor, storage: { usedBytes, limitBytes } }` |
+| `POST /media` | multipart `file`, `date?`, `tripId?`, `keepLocation?`, header `Idempotency-Key` (UUID) | `201` the photo or video; `400` field errors; `409 memories.storage_full` (1 GB or 5000) |
+| `PUT /media/{id}` | `{ caption?, place?, date, tripId?, keepLocation }` | `200`; `keepLocation: false` forgets the coordinates for good |
+| `DELETE /media/{id}` | – | `204`; the files go too |
+| `GET /media/{id}/file?download` | – | the photo or video, with byte ranges and an ETag |
+| `GET /media/{id}/thumbnail` | – | a small photo; videos have none |
+| `GET`, `POST /albums`; `GET`, `PUT`, `DELETE /albums/{id}` | as for journals | with `items` |
+| `POST /albums/{id}/items` | `{ mediaIds }` | `204` |
+| `DELETE /albums/{id}/items/{mediaId}` | – | `204` |
+
+`latitude`, `longitude` and `sizeBytes` are only ever sent to the owner.
+
+Reading files and thumbnails has its own limit of 6000 requests per minute and address, apart from the general 600.
 
 ## M8 endpoints
 

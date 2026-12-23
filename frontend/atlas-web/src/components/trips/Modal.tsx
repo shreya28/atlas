@@ -15,11 +15,13 @@ type ModalProps = {
   /** Shown to screen readers only when there is no visible description. */
   srDescription?: string
   wide?: boolean
+  /** Nearly the whole screen, for looking at a photo. */
+  full?: boolean
   children: ReactNode
 }
 
 /** The dialog used across the trip pages: focus is trapped, Escape closes, and focus returns to the trigger. */
-export function Modal({ open, onOpenChange, trigger, title, description, srDescription, wide, children }: ModalProps) {
+export function Modal({ open, onOpenChange, trigger, title, description, srDescription, wide, full, children }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
@@ -28,7 +30,7 @@ export function Modal({ open, onOpenChange, trigger, title, description, srDescr
         <Dialog.Content
           className={cn(
             'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-line bg-paper p-6 shadow-lifted',
-            wide ? 'max-w-xl' : 'max-w-md',
+            full ? 'max-w-6xl' : wide ? 'max-w-xl' : 'max-w-md',
           )}
         >
           <Dialog.Title className="text-lg font-medium text-ink">{title}</Dialog.Title>
@@ -64,7 +66,7 @@ export function ModalActions({ busy, submitLabel, disabled, danger }: { busy: bo
 /** A form-level error inside a dialog (field errors sit on their fields). */
 export function ModalError({ error, show }: { error: Error | null; show: boolean }) {
   if (!error || !show) return null
-  const changed = error instanceof ApiError && error.problem?.errorCode === 'trips.changed'
+  const changed = error instanceof ApiError && error.problem?.errorCode?.endsWith('.changed')
   return (
     <>
       <FormMessage tone="error">{error.message}</FormMessage>

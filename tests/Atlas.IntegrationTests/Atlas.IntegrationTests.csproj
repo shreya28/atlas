@@ -21,4 +21,7 @@
     <Using Include="Xunit" />
     <Using Include="AwesomeAssertions" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Atlas.UnitTests\TestMedia.cs" Link="TestMedia.cs" />
+  </ItemGroup>
 </Project>

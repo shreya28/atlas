@@ -28,7 +28,9 @@ builder.EnrichNpgsqlDbContext<Atlas.Modules.Planner.Persistence.PlannerDbContext
 builder.Services.AddDbContext<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>(o => Atlas.Modules.Notifications.NotificationsModule.UseNotificationsPostgres(o, connectionString));
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Notifications.Persistence.NotificationsDbContext>();
 builder.Services.AddDbContext<Atlas.Modules.Expenses.Persistence.ExpensesDbContext>(o => Atlas.Modules.Expenses.ExpensesModule.UseExpensesPostgres(o, connectionString));
+builder.Services.AddDbContext<Atlas.Modules.Memories.Persistence.MemoriesDbContext>(o => Atlas.Modules.Memories.MemoriesModule.UseMemoriesPostgres(o, connectionString));
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Expenses.Persistence.ExpensesDbContext>();
+builder.EnrichNpgsqlDbContext<Atlas.Modules.Memories.Persistence.MemoriesDbContext>();
 builder.Configuration.AddAtlasAiSettings();
 builder.Services.AddAiRegistrySeeding(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();

@@ -51,12 +51,12 @@ public class AvatarProcessorTests
     [InlineData(SKEncodedImageFormat.Jpeg)]
     [InlineData(SKEncodedImageFormat.Webp)]
     public void Recognises_supported_formats_by_their_first_bytes(SKEncodedImageFormat format) =>
-        AvatarProcessor.Sniff(Image(10, 10, format)).Should().Be(format);
+        Atlas.Infrastructure.Imaging.PhotoReader.Sniff(Image(10, 10, format)).Should().Be(format);
 
     [Fact]
     public void Rejects_files_that_are_not_images_whatever_they_are_called()
     {
-        AvatarProcessor.Sniff("GIF89a"u8).Should().BeNull();
+        Atlas.Infrastructure.Imaging.PhotoReader.Sniff("GIF89a"u8).Should().BeNull();
         AvatarProcessor.Process("<svg onload=alert(1)>"u8).IsSuccess.Should().BeFalse();
         AvatarProcessor.Process([]).IsSuccess.Should().BeFalse();
     }
@@ -79,7 +79,7 @@ public class AvatarProcessorTests
     {
         var result = AvatarProcessor.Process(Image(1600, 900));
         result.IsSuccess.Should().BeTrue();
-        AvatarProcessor.Sniff(result.Value).Should().Be(SKEncodedImageFormat.Webp);
+        Atlas.Infrastructure.Imaging.PhotoReader.Sniff(result.Value).Should().Be(SKEncodedImageFormat.Webp);
         using var decoded = SKBitmap.Decode(result.Value);
         (decoded.Width, decoded.Height).Should().Be((512, 512));
     }

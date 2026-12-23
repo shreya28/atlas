@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M9 travel journal: write entries with a date, a place and photos. A journal is private, or shared for reading with the people on its trip.
+- M9 memories: photos and videos on a timeline by month and trip, with captions, places, albums and a viewer that works from the keyboard. 1 GB each.
+- M9 privacy: photos are saved again without their hidden details, and the place is kept only on request and shown only to you. Location and device details are wiped from videos.
+- M9 tests: handmade photos and videos that carry a location, permission tests for every route, and browser journeys with a real video in both themes on four viewports.
 - M8 expenses: add what a trip costs in any currency, split it equally, by exact amounts, percentages or shares, and see who owes whom with the fewest payments. Record payments made outside Atlas; it moves no money.
 - M8 budgets: a budget for the trip and limits by category, with a notification at 80% and 100%. Spending by category and by day, an overview of all trips, a spreadsheet download and a report to print or save as PDF.
 - M8 currencies: the European Central Bank's daily reference rates, fetched in the background without a key, or the rate you type. An expense keeps its rate.
@@ -39,6 +43,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - M4 tests: 147 backend (distances checked against an independent geodesic, radius edges, query plans, isolation), 34 Vitest, map journeys, payload and frame-rate checks, axe on four viewports.
 
 ### Changed
+- Deleting a trip keeps the journals, albums and photos linked to it, and makes the shared ones private.
+- Reading photos and videos has its own request limit, so that a page of thumbnails can't use up everyone's.
 - Deleting a trip or an account also deletes the expenses of the trips that go. In other people's trips a deleted account becomes an unnamed "Former member", so that their balances stay right.
 - Days, stays and journeys refuse an edit based on an old version, as trips and activities already did.
 - "Download my data" lists trips under `savedInOtherAreas.trips.trips`, next to your ideas, messages and invitations.

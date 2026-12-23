@@ -152,6 +152,14 @@ Changed from the design: albums belong to a person, not to a journal; a photo is
 
 Changed from the design: edits check `revision` and not `xmin`, because every like changes the row; the order is by `published_at`, so a draft appears when it is shared; no soft delete by the author (`removed_at` is a moderator's decision); blocks and suspensions are new. Whether a profile is public is asked from Identity at each read and not stored here, so a change counts at once.
 
+### `intelligence` (M11, as built)
+
+- `forecasts` (place_slug PK, time_zone, days jsonb, fetched_at). The last forecast received for each place.
+- `advice_pages` (country_key PK, path, updated_at, checked_at). GOV.UK's list of countries, replaced as a whole once a day; a list that is too short or malformed is refused.
+- `trip_notices` (trip_id, start_date) PK, sent_at. So that a trip's weather notice is sent once. Deleted with the trip.
+
+Only `trip_notices` relates to people, through the trip.
+
 ### `notifications` (M7, as built)
 
 - `notifications` (id, user_id, actor_id, kind, text, link, group_key, created_at, read_at). Unique (user_id, group_key) WHERE unread, so news about the same thing collapses into one line. Kept for 90 days; lines about a person are erased with that person's account.

@@ -62,7 +62,7 @@ As built in M5 (documents) and M9 (memories):
 | What | Where | TTL / invalidation |
 |---|---|---|
 | Public destination pages, catalogues | Output cache + Redis | 10 min; tag-evicted when the content is edited |
-| External API results (weather, FX, geocode) | Redis via HybridCache | Provider-specific: weather 30 min, FX until the next ECB publish, geocode 30 days |
+| External API results | PostgreSQL, so that the last good answer survives an outage | Weather is fresh for 3 hours and usable, marked as old, for 48. Exchange rates are kept for good; the list of travel advice is read once a day |
 | AI responses for identical deterministic requests | Redis | 24 h, keyed by a hash of (task, model, normalised input) |
 | Per-user data | not cached server-side | TanStack Query handles client caching |
 

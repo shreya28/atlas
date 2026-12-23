@@ -105,6 +105,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await community.Database.MigrateAsync();
         }
 
+        await using (var intelligence = new Atlas.Modules.TravelIntelligence.Persistence.IntelligenceDbContext(Options<Atlas.Modules.TravelIntelligence.Persistence.IntelligenceDbContext>(o => Atlas.Modules.TravelIntelligence.TravelIntelligenceModule.UseIntelligencePostgres(o, ConnectionString))))
+        {
+            await intelligence.Database.MigrateAsync();
+        }
+
         await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
         {
             await ai.Database.MigrateAsync();
@@ -144,6 +149,9 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // Tests send due reminders themselves (ReminderDispatcher), so the timer stays off.
         builder.UseSetting("Trips:ReminderIntervalSeconds", "0");
         builder.UseSetting("Expenses:RatesIntervalHours", "0");
+        // Tests never call the weather provider or GOV.UK; IntelligenceTests answers for both.
+        builder.UseSetting("Intelligence:CheckMinutes", "0");
+        builder.UseSetting("Weather:Enabled", "false");
         builder.UseSetting("RateLimiting:SearchPermitPerMinute", "10000");
         builder.UseSetting("RateLimiting:CommunityPermitPerMinute", "10000");
         // Tests bring the search index up to date themselves (SearchIndexer).

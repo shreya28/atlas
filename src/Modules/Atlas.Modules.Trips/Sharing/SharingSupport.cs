@@ -31,6 +31,18 @@ internal sealed class TripDirectory(TripsDbContext db) : ITripDirectory
 
     public Task<IReadOnlyList<TripFacts>> ListAsync(Guid userId, CancellationToken cancellationToken) => ReadAsync(db.VisibleTo(userId), userId, cancellationToken);
 
+    public async Task<IReadOnlyList<TripStart>> StartingAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var rows = await db.Trips.AsNoTracking().Where(t => t.StartDate >= from && t.StartDate <= to && t.Status != TripStatus.Cancelled)
+            .Select(t => new
+            {
+                t.Id, t.Title, t.StartDate, t.EndDate,
+                Members = t.Members.Select(m => m.UserId).ToList(),
+                First = t.Stops.Where(s => s.DestinationSlug != null).OrderBy(s => s.Position).Select(s => s.DestinationSlug).FirstOrDefault(),
+            }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. rows.Select(t => new TripStart(t.Id, t.Title, t.StartDate, t.EndDate, t.Members, t.First))];
+    }
+
     private static async Task<IReadOnlyList<TripFacts>> ReadAsync(IQueryable<Trip> trips, Guid userId, CancellationToken ct)
     {
         var rows = await trips.AsNoTracking().Select(t => new { t.Id, t.Title, t.Currency, t.StartDate, t.EndDate, Members = t.Members.Select(m => new { m.UserId, m.Role }).ToList() })

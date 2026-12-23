@@ -15,7 +15,7 @@ public class LayeringTests
     private static readonly Assembly Api = typeof(Program).Assembly;
 
     /// <summary>Every module assembly. Add each new module here when its milestone starts.</summary>
-    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Trips.TripsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Planner.PlannerModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Notifications.NotificationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Expenses.ExpensesModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Memories.MemoriesModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Community.CommunityModule).Assembly.GetName().Name! };
+    public static TheoryData<string> Modules => new() { typeof(IdentityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Destinations.DestinationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Trips.TripsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Planner.PlannerModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Notifications.NotificationsModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Expenses.ExpensesModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Memories.MemoriesModule).Assembly.GetName().Name!, typeof(Atlas.Modules.Community.CommunityModule).Assembly.GetName().Name!, typeof(Atlas.Modules.TravelIntelligence.TravelIntelligenceModule).Assembly.GetName().Name! };
 
     private static Assembly Load(string name) => Assembly.Load(name);
 
@@ -117,6 +117,15 @@ public class LayeringTests
         Atlas.Modules.Memories.MemoriesModule.UseMemoriesPostgres(builder, "Host=localhost");
         using var db = new Atlas.Modules.Memories.Persistence.MemoriesDbContext(builder.Options);
         db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "memories");
+    }
+
+    [Fact]
+    public void Travel_intelligence_tables_all_live_in_the_intelligence_schema()
+    {
+        var builder = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Atlas.Modules.TravelIntelligence.Persistence.IntelligenceDbContext>();
+        Atlas.Modules.TravelIntelligence.TravelIntelligenceModule.UseIntelligencePostgres(builder, "Host=localhost");
+        using var db = new Atlas.Modules.TravelIntelligence.Persistence.IntelligenceDbContext(builder.Options);
+        db.Model.GetEntityTypes().Select(t => Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchema(t)).Should().OnlyContain(s => s == "intelligence");
     }
 
     [Fact]

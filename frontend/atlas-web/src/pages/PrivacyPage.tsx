@@ -98,6 +98,13 @@ export function PrivacyPage() {
                 account, and your saved and visited places are drawn by your browser, not sent to them.
               </p>
             </section>
+            <section>
+              <h2>Weather and travel advice</h2>
+              <p>
+                Forecasts come from Open-Meteo. Our servers ask for the places in our catalogue, so Open-Meteo learns which places those are and
+                nothing about you or your trips. Links to government travel advice open on the government’s own site, under its own rules.
+              </p>
+            </section>
             <section id="ai">
               <h2>AI in the trip planner</h2>
               <p>

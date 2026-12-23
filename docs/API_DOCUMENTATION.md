@@ -21,7 +21,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M9 | `journals*`, `media*`, `albums*` (below) |
 | AI-M7 | `memories/search`, `destinations/suggestions` (below) |
 | M10 | `community/*`, `moderation/*` (below) |
-| M11+ | *added as implemented* |
+| M11 | `outlook` (below) |
+| M12+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -34,6 +35,15 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M11 endpoints
+
+`GET /api/v1/outlook?places=goa,jaipur` is open to everyone. It takes 1 to 30 slugs in the order of the journey; unknown ones are left out, and a bad list answers `400`.
+
+- `places[]`: `{ slug, name, countryName, bestMonths, weather, advice }`, each place once.
+- `weather`: `{ state, retrievedAt, timeZone, days }`. `state` is `current`, `old` (show its age), `unavailable` or `off`. A day is `{ date, code (WMO), maxC, minC, rainMm, rainChance, windKmh, sunrise, sunset }` in the place's own time. Clients drop days that are over.
+- `advice[]`: `{ source, writtenFor, url, updatedAt }`; `updatedAt` is null where the government doesn't publish it.
+- `legs[]`: `{ from, to, distanceKm, byRoad, byAir }`. Times are `{ from, to }` in hours, or null: by road from 1 to 600 km, by air from 250 km.
 
 ## M10 endpoints
 

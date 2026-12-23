@@ -22,7 +22,58 @@ _Last updated: 2026-12-23_
 | M9 Travel journal and memories | ✅ Complete | "M9 verification log" |
 | AI-M7 Search by words and meaning | ✅ Complete | "AI-M7 verification log" |
 | M10 Community | ✅ Complete | "M10 verification log" |
-| M11 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+| M11 Travel intelligence | ✅ Complete | "M11 verification log" |
+| M12 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+
+## M11 verification log (2026-12-23)
+
+**Status: complete.** People see the weather ahead, official travel advice, what their money is worth, and how far apart the places of a trip are.
+
+### What was built
+
+- **On each destination:** the forecast for up to 16 days, links to official travel advice, and a currency converter for people who are signed in.
+- **On each trip, "Before you go":** for every place, the forecast for the days spent there and whether it is the best season; distances and rough travel times between places; advice once for each country.
+- **One notice before a trip:** one or two days ahead, everyone on the trip is told in the app what weather to pack for.
+
+### When a service doesn't answer
+
+| State | What people see |
+|---|---|
+| Forecast under 3 hours old | The forecast, its source and its age |
+| Provider fails, stored forecast under 48 hours old | The stored forecast, with a note that it is old |
+| Provider fails, nothing recent stored | "The forecast isn’t available right now", and the rest of the page as usual |
+| Weather switched off | The page says so |
+
+A slow provider is given 5 seconds, then left alone for 5 minutes. Many visitors at once cause one request.
+
+### Decisions (taken here, recorded for review)
+
+1. **Weather is off unless switched on** (`Weather:Enabled`; on in development). Open-Meteo's free service is for non-commercial use only, so a commercial launch needs its paid plan or another provider.
+2. **Nothing personal is sent.** Open-Meteo gets the coordinates of catalogue places from our server.
+3. **No routing service.** The free ones don't allow use in a product. Times are ranges worked out from the straight line, and the page says they are rough.
+4. **Links to advice, not advice.** Atlas never says that a place is safe. GOV.UK publishes when each page changed, so we show that. India's Ministry of External Affairs has no list we can read, so we link to its page without a date.
+5. **Forecasts are kept in PostgreSQL**, not in Redis: the stored copy is what makes an outage harmless.
+6. **Flight status is not built.** No free provider allows enough use.
+
+### Technical audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 errors |
+| Unit and architecture tests | Local | **426 and 53 passed** |
+| Provider down, slow, or answering nonsense; old data; caching; recovery; many visitors at once; notices sent once | Integration tests, real PostgreSQL | **10 passed** |
+| The real Open-Meteo and GOV.UK services | Local, by hand | Forecasts for 2 places in one request, first page 2.5 s, then 0.2 s; 352 country names stored. The request's details stay out of the log |
+| Frontend types, lint, unit tests | Local | clean; **97 passed** |
+| M11 browser tests, axe in both themes | Local, 4 screen sizes | **20 passed** |
+| Browser tests of destinations, trips and M11, after the last text change | Local, 4 screen sizes | **112 passed** |
+| Screens | Local, looked at, with real data | Desktop and phone |
+
+### Known limits
+
+- Travel times know nothing about water, mountains or borders. The page says that water can rule out a drive.
+- Places added by name only, outside the catalogue, have no forecast. The page lists them.
+- Exchange rates are for people who are signed in, as before.
+- A change in official advice is shown with its date but causes no notice.
 
 ## M10 verification log (2026-12-23)
 
@@ -75,7 +126,8 @@ Asked anew at every read, for photos too, so a change counts at once. A moderato
 | Export and deletion | Integration test | Everything exported; nothing left after deletion |
 | Frontend types, lint, unit tests | Local | clean; **91 passed** |
 | Community browser tests, axe in both themes | Local, 4 screen sizes | **28 passed** |
-| All browser tests | Local, 4 screen sizes | Running; recorded with the next change |
+| All browser tests | Local, 4 screen sizes | **417 passed**, 6 skipped, 1 failed: the map frame-rate test, which also fails on `main` while this computer is busy |
+| CI | [Pull request 11](https://github.com/shreya28/atlas/pull/11) and `main` | Passed |
 | Screens | Local, looked at | Desktop and phone |
 
 ### Found and fixed during the audit
@@ -1013,3 +1065,4 @@ What the tests prove (selected):
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.
 6. Legal review of the AI notice in the planner (M6): whether to name the AI companies, and the 18+ rule.
 7. For the community (M10), before the public launch: legal review of its rules and privacy text, a grievance officer with contact details and answer times [CONFIRM: name and contact], the minimum age [CONFIRM: age], and who will moderate.
+8. A weather provider for commercial use before launch (M11): Open-Meteo's paid plan or another. Until then forecasts stay off in production.

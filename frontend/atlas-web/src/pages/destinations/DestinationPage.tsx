@@ -8,6 +8,7 @@ import { SeasonStrip } from '@/components/destinations/SeasonStrip'
 import { SightsNearby } from '@/components/destinations/SightsNearby'
 import { VisitedButton } from '@/components/destinations/VisitedButton'
 import { EmptyState, LoadError } from '@/components/destinations/States'
+import { PlaceOutlook } from '@/components/outlook/PlaceOutlook'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '@/lib/api'
@@ -128,6 +129,7 @@ export function DestinationPage() {
           </dl>
         </div>
 
+        <PlaceOutlook key={place.slug} place={place} currency={currency} />
         <SightsNearby place={place} unit={unit} />
         <GuidesHere place={{ slug: place.slug, name: place.name }} />
 

@@ -79,14 +79,14 @@ All external calls go through a provider interface in the Infrastructure layer a
 |---|---|---|---|---|
 | Map tiles | OpenFreeMap vector tiles | MapTiler free, Mapbox | No (OpenFreeMap) | Attribution to OSM contributors is required |
 | Geocoding | Photon (Komoot) or self-hosted Nominatim | MapTiler geocoding | No | The public Nominatim service allows 1 req/s and forbids bulk use, so **never call it from clients**. Proxy through the backend and cache |
-| Routing / travel time | OSRM public demo (dev only) | OpenRouteService (free key), self-hosted OSRM | Optional | The demo server is not for production. Decide at M11 |
+| Routing / travel time | None: rough ranges from the straight-line distance | OpenRouteService (key), self-hosted OSRM | No | Decided at M11: the public OSRM servers are not for products |
 | Distances | **PostGIS** `ST_Distance` on `geography` | n/a | No | Computed locally, no API needed |
-| Weather | Open-Meteo | OpenWeatherMap | No | Open-Meteo's free tier is **non-commercial**. Commercial launch needs its paid plan or another provider (risk R7) |
-| Currency rates | Frankfurter (ECB reference rates) | exchangerate.host | No | Daily reference rates, not live trading rates. Labelled "ECB reference rate as of <date>" |
+| Weather | Open-Meteo, with attribution (CC BY 4.0) | OpenWeatherMap | No | The free tier is **non-commercial**, under 10,000 calls a day. Off unless `Weather:Enabled` is true. The paid plan is set with `Weather:BaseUrl` and `Weather:ApiKey` (a secret) (risk R7) |
+| Currency rates | European Central Bank reference rates, read directly | exchangerate.host | No | Daily reference rates, not live trading rates. Labelled with their date |
 | Country facts | REST Countries | n/a | No | Seeded and cached |
 | Destination text and images | Wikipedia / Wikimedia Commons (licence and attribution stored per image) | Unsplash API (key, attribution and hot-linking rules) | No / Yes | Licence, author and source URL are stored with each image, so attribution is enforced |
 | Flight status | **Deferred.** Free tiers (e.g. AviationStack) are tiny and restrictive | n/a | Yes | Feature flag OFF until a provider is chosen |
-| Travel advisories / safety | Official government advisory pages (linked, not scraped) | n/a | No | Show the link and date. We do not write our own safety claims |
+| Travel advisories / safety | Links to GOV.UK (Open Government Licence v3.0, list read once a day) and India's Ministry of External Affairs | n/a | No | Show the link, and the date where one is published. We do not write our own safety claims |
 | Email | **Mailpit** container (dev) | Azure Communication Services / Resend (prod) | Prod only | Prod provider chosen at M13 |
 | Object storage | **Azurite** (dev) | Azure Blob Storage (prod) | Prod only | |
 | LLMs | Gemini free tier → OpenRouter `:free` → Ollama → deterministic fallback | Grok (disabled by default) | Yes, except Ollama | See [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) §2 |

@@ -5,6 +5,7 @@ using Atlas.AI.Persistence;
 using Atlas.AI.Registry;
 using Atlas.AI.Resilience;
 using Atlas.AI.Routing;
+using Atlas.AI.Spending;
 using Atlas.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +27,7 @@ public static class AiGatewayModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IModelRegistry, DatabaseModelRegistry>();
         services.AddScoped<ModelRegistrySeeder>();
+        services.AddSingleton<ISpendLedger, DatabaseSpendLedger>();
         services.AddAiGatewayCore();
         services.AddAiProviders();
         return services;
@@ -37,6 +39,8 @@ public static class AiGatewayModule
         services.AddSingleton<IAiProvider, Atlas.AI.Providers.Gemini.GeminiProvider>();
         services.AddSingleton<IAiProvider, Atlas.AI.Providers.OpenRouter.OpenRouterProvider>();
         services.AddSingleton<IAiProvider, Atlas.AI.Providers.Ollama.OllamaProvider>();
+        services.TryAddSingleton<ISpendLedger, NoSpendLedger>();
+        services.AddSingleton<IAiProvider, Atlas.AI.Providers.Grok.GrokProvider>();
         return services;
     }
 

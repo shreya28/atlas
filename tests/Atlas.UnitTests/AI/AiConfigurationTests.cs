@@ -38,8 +38,13 @@ public sealed class AiConfigurationTests
         options.Routing[AiTasks.Embed].Should().Equal("Ollama");
         options.Routing.Keys.Should().BeSubsetOf(AiTaskCatalog.All.Keys);
 
-        // Only free-tier models are listed, each with the date it was checked against Google's documentation.
-        options.Models.Should().OnlyContain(m => m.FreeTierEligible && m.LastVerified != null && !string.IsNullOrWhiteSpace(m.Notes));
+        // Grok is the only paid provider: off, in no route, and its models have a price and do not reason.
+        options.Providers["Grok"].FreeModelsOnly.Should().BeTrue();
+        options.Routing.Values.Should().OnlyContain(r => !r.Contains("Grok"));
+        options.Models.Where(m => m.Provider == "Grok").Should().OnlyContain(m => m.InputUsdPerMillion > 0 && m.OutputUsdPerMillion > 0 && m.ModelId.EndsWith("-non-reasoning"));
+
+        // Every other model is free-tier, and each has the date it was checked against the provider's documentation.
+        options.Models.Should().OnlyContain(m => m.FreeTierEligible == (m.Provider != "Grok") && m.LastVerified != null && !string.IsNullOrWhiteSpace(m.Notes));
         options.Models.Where(m => m.Provider == "Gemini").OrderBy(m => m.Priority).Select(m => m.ModelId)
             .Should().Equal("gemini-3.5-flash-lite", "gemini-3.8-flash");
         options.Models.Where(m => m.Provider == "OpenRouter").Should().OnlyContain(m => m.ModelId.EndsWith(":free"));
@@ -70,6 +75,9 @@ public sealed class AiConfigurationTests
     [InlineData("Ai:Providers:Gemini:Endpoint", "http://example.test", "must use https")]
     [InlineData("Ai:Providers:Ollama:Endpoint", "file:///etc/passwd", "http or https")]
     [InlineData("Ai:Providers:Grok:MonthlyBudgetUsd", "-1", "cannot be negative")]
+    [InlineData("Ai:Providers:Grok:RequiresBudget", "false", "must stay true")]
+    [InlineData("Ai:Models:7:FreeTierEligible", "true", "charges for every call")]
+    [InlineData("Ai:Models:7:InputUsdPerMillion", "0", "so that its cost can be limited")]
     [InlineData("Ai:Timeouts:ChatSeconds", "0", "ChatSeconds")]
     [InlineData("Ai:Models:2:ModelId", "nvidia/nemotron-3.5-super-vl", "without it the model is billed")]
     [InlineData("Ai:Models:6:ModelId", "gpt-oss:120b-cloud", "off this machine")]

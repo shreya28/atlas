@@ -74,7 +74,7 @@ Configuration lives in `src/AI/Atlas.AI/ai.json`, which is copied next to the AP
 
 Keys are never written in any file in the repository. Locally, the person who owns the key sets it as a user secret on the API project, for example `dotnet user-secrets set "Ai:Providers:Gemini:ApiKey" <key> --project src/Atlas.Api`. In production it comes from Key Vault, or the environment variable `Ai__Providers__Gemini__ApiKey`. A cloud provider without a key is skipped, not an error.
 
-**Grok guard:** the router (AI-M1) skips any `RequiresBudget` provider unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). When the Grok adapter is built, it will track spend against the budget and disable itself at 100 %.
+**Grok guard:** the router (AI-M1) skips any `RequiresBudget` provider unless `Enabled=true` **and** (a verified free allowance flag **or** `MonthlyBudgetUsd > 0`). The Grok adapter (AI-M5) adds a second guard of its own: every call must first fit in `MonthlyBudgetUsd`, counted in `ai.provider_spend`. See docs/IMPLEMENTATION_STATUS.md, "AI-M5 verification log".
 
 **Gemini (AI-M2, as built):** REST `generateContent` on `v1beta`, with the key in the `x-goog-api-key` header. Its own HTTP client, without the app-wide retry handler. Structured output uses `responseJsonSchema`. No embeddings. The full error mapping and the reasons for these choices are in docs/IMPLEMENTATION_STATUS.md, "AI-M2 verification log".
 

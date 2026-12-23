@@ -5,6 +5,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- AI-M5 Grok adapter, switched off. It costs money, so it can only run with a key, a monthly budget and a deliberate change to three more settings. Each call sets its worst-case cost aside in the database first and is refused when that no longer fits.
 - M6 AI trip planner: choose a place, dates, budget, pace and interests and get a day-by-day plan with estimated costs. Ask for changes in a chat or edit by hand; the page shows exactly what changed, with undo. Save the plan to My trips.
 - M6 works without AI too: a plan from catalogue sights, by choice or when no AI service can answer, and it always says which one you got.
 - M6 consent: nothing goes to an AI provider until an adult accepts a notice saying what is sent. It can be withdrawn in Settings. Each person gets 30 AI requests in 24 hours.

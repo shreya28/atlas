@@ -56,6 +56,13 @@
         "ContextWindow": 8192, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
         "FreeTierEligible": true, "Status": "Active", "LastVerified": "2026-12-23",
         "Notes": "Local, Apache 2.0, 2.1 GB. The model allows 131,072 tokens; Atlas runs it with 8,192 to save memory, so it serves the private-summary and classify tasks, not itineraries (which need 32,000)."
+      },
+      {
+        "Provider": "Grok", "ModelId": "grok-4.20-0309-non-reasoning", "Priority": 10,
+        "ContextWindow": 1000000, "StructuredOutput": "NativeSchema", "FunctionCalling": true,
+        "InputUsdPerMillion": 1.25, "OutputUsdPerMillion": 2.50,
+        "FreeTierEligible": false, "Status": "Active", "LastVerified": "2026-12-23",
+        "Notes": "PAID. From docs.grok.com on 2026-12-23; never called live. Prices double from 200,000 prompt tokens. Only a non-reasoning model may be listed: the output limit does not cover reasoning tokens, so their cost cannot be limited."
       }
     ],
     "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10, "OverallSeconds": 60 }

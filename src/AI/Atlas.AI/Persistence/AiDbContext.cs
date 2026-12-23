@@ -1,15 +1,18 @@
 using Atlas.AI.Configuration;
 using Atlas.AI.Registry;
+using Atlas.AI.Spending;
 using Microsoft.EntityFrameworkCore;
 
 namespace Atlas.AI.Persistence;
 
-/// <summary>Owns the <c>ai</c> schema. AI-M1 adds the model registry; usage records follow in AI-M9.</summary>
+/// <summary>Owns the <c>ai</c> schema. AI-M1 adds the model registry, AI-M5 the spend ledger; usage records follow in AI-M9.</summary>
 public sealed class AiDbContext(DbContextOptions<AiDbContext> options) : DbContext(options)
 {
     public const string Schema = "ai";
 
     public DbSet<ModelRecord> Models => Set<ModelRecord>();
+
+    public DbSet<ProviderSpend> Spend => Set<ProviderSpend>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +35,14 @@ public sealed class AiDbContext(DbContextOptions<AiDbContext> options) : DbConte
             e.Property(m => m.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(m => m.Notes).HasMaxLength(500);
             e.HasIndex(m => new { m.Provider, m.ModelId }).IsUnique();
+        });
+
+        modelBuilder.Entity<ProviderSpend>(e =>
+        {
+            e.ToTable("provider_spend", t => t.HasCheckConstraint("ck_provider_spend_amount", "spent_usd >= 0"));
+            e.HasKey(s => new { s.Provider, s.Month });
+            e.Property(s => s.Provider).HasMaxLength(40);
+            e.Property(s => s.SpentUsd).HasPrecision(19, 10);
         });
     }
 }

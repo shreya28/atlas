@@ -112,6 +112,12 @@ public sealed class AiModelSeed
 
     public bool FreeTierEligible { get; init; }
 
+    /// <summary>List price in US dollars for a million input tokens. Needed for paid providers, to limit what a call can cost.</summary>
+    public decimal? InputUsdPerMillion { get; init; }
+
+    /// <summary>List price in US dollars for a million output tokens.</summary>
+    public decimal? OutputUsdPerMillion { get; init; }
+
     public int? RequestsPerMinute { get; init; }
 
     public int? RequestsPerDay { get; init; }

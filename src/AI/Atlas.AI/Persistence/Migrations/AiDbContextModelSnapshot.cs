@@ -121,6 +121,35 @@ namespace Atlas.AI.Persistence.Migrations
                             t.HasCheckConstraint("ck_model_registry_structured_output", "structured_output IN ('None','JsonMode','NativeSchema')");
                         });
                 });
+
+            modelBuilder.Entity("Atlas.AI.Spending.ProviderSpend", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("provider");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date")
+                        .HasColumnName("month");
+
+                    b.Property<decimal>("SpentUsd")
+                        .HasPrecision(19, 10)
+                        .HasColumnType("numeric(19,10)")
+                        .HasColumnName("spent_usd");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Provider", "Month")
+                        .HasName("pk_provider_spend");
+
+                    b.ToTable("provider_spend", "ai", t =>
+                        {
+                            t.HasCheckConstraint("ck_provider_spend_amount", "spent_usd >= 0");
+                        });
+                });
 #pragma warning restore 612, 618
         }
     }

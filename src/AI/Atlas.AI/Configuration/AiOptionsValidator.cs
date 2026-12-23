@@ -26,6 +26,8 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"Ai:Providers:{provider}:EmbeddingTimeoutSeconds must be between 1 and 120.");
             if (p.RequestsPerMinute is < 1 || p.RequestsPerDay is < 1)
                 errors.Add($"Ai:Providers:{provider}: RequestsPerMinute and RequestsPerDay must be at least 1 when set.");
+            if (string.Equals(provider, Atlas.AI.Providers.Grok.GrokProvider.ProviderName, StringComparison.OrdinalIgnoreCase) && !p.RequiresBudget)
+                errors.Add($"Ai:Providers:{provider} costs money, so RequiresBudget must stay true.");
             if (p.MonthlyBudgetUsd < 0)
                 errors.Add($"Ai:Providers:{provider}:MonthlyBudgetUsd cannot be negative.");
             if (p.Endpoint is { } endpoint && endpoint.Scheme is not ("http" or "https"))
@@ -59,6 +61,13 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"{where}: RequestsPerMinute and RequestsPerDay must be at least 1 when set.");
             if (model.EmbeddingDimension is <= 0)
                 errors.Add($"{where}: EmbeddingDimension must be positive when set.");
+            if (options.Providers.TryGetValue(model.Provider, out var paid) && paid.RequiresBudget)
+            {
+                if (model.FreeTierEligible)
+                    errors.Add($"{where}: is marked free, but its provider charges for every call.");
+                if (model.InputUsdPerMillion is not > 0 || model.OutputUsdPerMillion is not > 0)
+                    errors.Add($"{where}: needs InputUsdPerMillion and OutputUsdPerMillion, so that its cost can be limited.");
+            }
             // Ollama serves its cloud models through the same local address, so "local" private data would leave the machine.
             if (string.Equals(model.Provider, Atlas.AI.Providers.Ollama.OllamaProvider.ProviderName, StringComparison.OrdinalIgnoreCase)
                 && Atlas.AI.Providers.Ollama.OllamaProvider.IsCloudName(model.ModelId))

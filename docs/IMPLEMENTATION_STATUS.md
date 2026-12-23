@@ -16,7 +16,48 @@ _Last updated: 2026-12-22_
 | AI-M4 Ollama adapter and local embeddings | ✅ Complete | "AI-M4 verification log" |
 | AI-M6 Routing, fallback, circuit breaker, quotas, sharing | ✅ Complete | "AI-M6 verification log" |
 | M6 AI trip planner | ✅ Complete | "M6 verification log" |
-| M7 – M14, AI-M5, AI-M7 – AI-M9 | ⏳ Not started | – |
+| AI-M5 Grok adapter | ✅ Complete; switched off, never called live | "AI-M5 verification log" |
+| M7 – M14, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## AI-M5 verification log (2026-12-23)
+
+**Status: complete and switched off.** Nothing was sent to xAI and nothing was spent. The adapter is tested against replies written from the documentation, so its first real call still has to be checked.
+
+### What must change before Grok can run
+
+All of these, by a person with an approved budget: `Enabled: true`, an API key, `MonthlyBudgetUsd` above 0, `FreeModelsOnly: false`, and Grok added to a route. The app does not start if `RequiresBudget` is turned off for Grok, if a Grok model is marked free, or if it has no price.
+
+### How the budget is kept
+
+1. The most a call can cost is worked out first: the size of the request in bytes (a token is at least one byte), the output limit, and xAI's $0.05 fee for a refused request. From 200,000 prompt tokens xAI charges double, and so does the estimate.
+2. That amount is set aside in `ai.provider_spend` in one database statement. If it does not fit in the month's budget, or the database cannot be asked, nothing is sent.
+3. Afterwards it is replaced by the billed amount xAI reports, or by the tokens at list price.
+4. If the cost never becomes known (a timeout, a crash, a server error), the worst case stays counted. The ledger may count too much, never too little.
+
+### Decisions (taken here, recorded for review)
+
+1. **Only a non-reasoning model is listed** (`grok-4.20-0309-non-reasoning`, $1.25 and $2.50 per million tokens). xAI's output limit does not cover reasoning tokens, so a reasoning model has no worst case.
+2. **A confirmed free allowance alone does not open the adapter.** The documentation mentions none. If one is ever confirmed, set a budget of that size.
+3. **The Responses endpoint is used, with `store: false`.** xAI marks Chat Completions as deprecated. xAI still keeps requests for 30 days to look for abuse.
+4. **No streaming**, because the cost is known only at the end.
+
+### Known limits
+
+- Prices are typed into `ai.json` from the documentation of 2026-12-23. A price rise is noticed only through the billed amounts.
+- The documentation does not say how it answers when an account has no credit. Atlas's own budget is the guard; also set a limit in xAI's console.
+- xAI's minimum age and regions were not found in the documentation. [CONFIRM before enabling.]
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **338 and 28 passed**, 30 of them for the Grok adapter |
+| Spend ledger, real PostgreSQL | Local, `*AiSpendLedgerTests` | **3 passed**: of 25 calls at once, exactly the 10 that fit were allowed; the limit is exact to the last digit |
+| Shipped settings with a key added | `GrokAdapterTests` | Grok is never a candidate |
+| Full integration suite, Release build, EF drift | CI | See the pull request |
+
+This milestone has no user interface, so Playwright and axe were not extended.
 
 ## M6 verification log (2026-12-23)
 
@@ -53,7 +94,8 @@ _Last updated: 2026-12-22_
 | Build | Local, Debug | 0 warnings, 0 errors |
 | Unit and architecture tests | Local | **305 and 28 passed** |
 | Planner API scenarios, real PostgreSQL | Local, `*PlannerTests` | **14 passed** |
-| Full integration suite, Release build, EF drift (six contexts) | CI | See the pull request run below |
+| Full integration suite, Release build, EF drift | CI on PR #5 | Run 51244255304: backend job passed with 0 failures, no drift in six contexts |
+| Frontend job | CI on PR #5 | 166 browser checks passed, 186 skipped. CI has no API, so the planner journeys below ran only on the development machine |
 | Frontend lint, types, unit | Local | Clean; **55 passed** |
 | Bugs found by tests and fixed | `PlannerTests` | A plan edited elsewhere while the AI answered gave a 500; now `409 planner.changed`. A question and its answer could swap order; fixed |
 | Bug from AI-M6 found by CI and fixed | `AiResilienceTests` | The overall time limit could fire a fraction of a millisecond early, and the gateway then asked one more provider. The first CI run failed on it; a new test makes timers fire early on purpose, and fails without the fix |

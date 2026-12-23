@@ -15,4 +15,4 @@ Implement ingestion, chunking, embedding (Ollama nomic-embed-text, 768-d), hybri
 - **No HNSW index.** Rows are filtered by owner before ranking, so an exact comparison is fast enough and never misses a passage. An approximate index filters afterwards and can.
 - **No Microsoft.Extensions.VectorData.** The search is one SQL statement that joins ownership, words and vectors; the abstraction can't express it.
 - **Vectors in a table of their own**, keyed by passage and model, so that a model can be replaced without a gap.
-- **Reranking and context assembly** move to AI-M8, their first user.
+- **Reranking and context assembly** move to AI-M8, their first user. There, sights are ordered by interests and grouped by area without a model, and look-ups carry source ids (AI_ARCHITECTURE, section 8).

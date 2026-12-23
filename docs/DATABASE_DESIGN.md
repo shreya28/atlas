@@ -107,6 +107,7 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 - `plan_messages` (id, plan_id, from_person, text varchar(1000), created_at), cascade
 - `ai_uses` (id, user_id, task, at, outcome, provider, model, was_fallback, latency_ms, input_tokens, output_tokens). Index (user_id, at). Counts the daily limit; holds no prompt or answer
 - `ai_consents` (user_id, feature, notice_version, accepted_at, withdrawn_at null). Withdrawal keeps the row as proof; erasing the account removes it
+- **AI-M8:** `plans.steps` jsonb null (how the first version was made). `assistant_messages` (id, user_id, trip_id, from_person, text, sources, created_at), index (user_id, trip_id, created_at) and (trip_id). `assistant_proposals` (id, message_id → `assistant_messages` cascade, user_id, trip_id, item_id and item_version of the item as the assistant saw it, before and after jsonb, status [pending/applied/dismissed/failed], decided_at). They go with the trip and with the account.
 
 ### `ai` (AI-M1…M9)
 

@@ -36,7 +36,7 @@ internal sealed class CreatePlanValidator : AbstractValidator<CreatePlanCommand>
     private static DateOnly Today(IClock clock) => DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
 }
 
-internal sealed class CreatePlanHandler(PlannerDbContext db, PlanStore store, PlannerAi ai, IPlaceDirectory places) : IRequestHandler<CreatePlanCommand, PlanResponse>
+internal sealed class CreatePlanHandler(PlannerDbContext db, PlanStore store, PlanWorkflow workflow, IPlaceDirectory places) : IRequestHandler<CreatePlanCommand, PlanResponse>
 {
     public const string FellBack =
         "No AI service could make a plan just now, so I built this one from sights in the Atlas catalogue. It doesn’t use your notes or budget. Ask me for changes in a few minutes, or edit it yourself.";
@@ -66,9 +66,10 @@ internal sealed class CreatePlanHandler(PlannerDbContext db, PlanStore store, Pl
         Itinerary? itinerary = null;
         if (body.UseAi)
         {
-            var answer = await ai.GenerateAsync(plan, guide, cancellationToken).ConfigureAwait(false);
+            var answer = await workflow.RunAsync(plan, guide, cancellationToken).ConfigureAwait(false);
             if (!answer.IsSuccess) return answer.Error;
-            itinerary = answer.Value;
+            itinerary = answer.Value.Itinerary;
+            if (itinerary is not null) plan.Steps = PlanStore.Write(answer.Value.Steps);
         }
 
         db.Plans.Add(plan);

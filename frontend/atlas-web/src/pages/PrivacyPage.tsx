@@ -106,11 +106,17 @@ export function PrivacyPage() {
               </p>
             </section>
             <section id="ai">
-              <h2>AI in the trip planner</h2>
+              <h2>AI in the trip planner and assistant</h2>
               <p>
                 If you agree, the planner sends your destination, dates, number of travellers, budget, interests, notes, plan and chat messages
                 to outside AI companies, only to make or change your plan. Their servers may be outside India. They may keep what we send, use
                 it to improve their services, and have people read it. We don’t send your name, email address or account.
+              </p>
+              <p>
+                If you ask the assistant about a saved trip, we send your question, your last few messages, and that trip’s name, dates, places
+                and planned items with their times and costs. We don’t send its notes, booking references, stays, journeys, documents or
+                expenses. The assistant doesn’t work on trips with other people, because they haven’t agreed. It can’t change anything
+                itself: you confirm each change it suggests. Your conversation is kept until you clear it or delete the trip.
               </p>
               <p>
                 This is for people aged 18 or over, and it’s your choice: without it you can still make plans from our own catalogue. You can

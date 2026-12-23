@@ -109,7 +109,7 @@ public sealed class AiConfigurationTests
     [Fact]
     public void Every_task_in_the_catalogue_is_a_known_task_name()
     {
-        AiTaskCatalog.All.Keys.Should().BeEquivalentTo(AiTasks.ItineraryGenerate, AiTasks.ItineraryEdit, AiTasks.SummarisePrivate, AiTasks.ClassifyReport, AiTasks.Embed);
+        AiTaskCatalog.All.Keys.Should().BeEquivalentTo(AiTasks.ItineraryGenerate, AiTasks.ItineraryEdit, AiTasks.TripAssist, AiTasks.SummarisePrivate, AiTasks.ClassifyReport, AiTasks.Embed);
         AiTaskCatalog.All[AiTasks.Embed].EmbeddingDimension.Should().Be(768);
         AiTaskCatalog.All[AiTasks.ItineraryGenerate].Should().Be(new TaskRequirement(TaskKind.Chat, StructuredOutput: true, MinContextWindow: 32_000));
     }

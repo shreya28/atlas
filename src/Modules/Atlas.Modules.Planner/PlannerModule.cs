@@ -2,8 +2,10 @@ using System.Threading.RateLimiting;
 using Atlas.AI.Contracts;
 using Atlas.Infrastructure.Http;
 using Atlas.Infrastructure.Persistence;
+using Atlas.Modules.Planner.Assistant;
 using Atlas.Modules.Planner.Features;
 using Atlas.Modules.Planner.Persistence;
+using Atlas.SharedKernel.Contracts;
 using Atlas.SharedKernel.Privacy;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
@@ -22,7 +24,10 @@ public static class PlannerModule
             .UsePlannerPostgres(connectionString)
             .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
         services.AddScoped<PlannerAi>();
+        services.AddScoped<PlanWorkflow>();
         services.AddScoped<PlanStore>();
+        services.AddScoped<TripAssistant>();
+        services.AddScoped<ITripDataOwner, PlannerTripData>();
         services.AddSingleton<IAiConsentReader, PlannerConsentReader>();
         services.AddScoped<IPersonalDataContributor, PlannerPersonalData>();
 

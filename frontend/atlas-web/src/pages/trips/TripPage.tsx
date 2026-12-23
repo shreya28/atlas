@@ -39,11 +39,13 @@ const PeopleTab = lazy(() => import('./PeopleTab'))
 const ExpensesTab = lazy(() => import('./ExpensesTab'))
 const RemindersTab = lazy(() => import('./RemindersTab'))
 const OutlookTab = lazy(() => import('./OutlookTab'))
+const AssistantTab = lazy(() => import('./AssistantTab'))
 
 const tabs = [
   { key: 'plan', label: 'Day by day' },
   { key: 'bookings', label: 'Stays & travel' },
   { key: 'outlook', label: 'Before you go' },
+  { key: 'assistant', label: 'Assistant' },
   { key: 'documents', label: 'Documents' },
   { key: 'packing', label: 'Packing' },
   { key: 'reminders', label: 'Reminders' },
@@ -178,6 +180,7 @@ function TripView({ trip }: { trip: TripDetail }) {
           {tab === 'plan' && <PlanTab trip={trip} canEdit={canEdit} />}
           {tab === 'bookings' && <BookingsTab trip={trip} canEdit={canEdit} />}
           {tab === 'outlook' && <OutlookTab trip={trip} />}
+          {tab === 'assistant' && <AssistantTab trip={trip} />}
           {tab === 'documents' && <DocumentsTab trip={trip} canEdit={canEdit} />}
           {tab === 'packing' && <PackingTab trip={trip} canEdit={canEdit} />}
           {tab === 'expenses' && <ExpensesTab trip={trip} />}

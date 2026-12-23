@@ -23,7 +23,50 @@ _Last updated: 2026-12-23_
 | AI-M7 Search by words and meaning | ✅ Complete | "AI-M7 verification log" |
 | M10 Community | ✅ Complete | "M10 verification log" |
 | M11 Travel intelligence | ✅ Complete | "M11 verification log" |
-| M12 – M14, AI-M8, AI-M9 | ⏳ Not started | – |
+| AI-M8 Bounded agents and trip assistant | ✅ Complete | "AI-M8 verification log" |
+| M12 – M14, AI-M9 | ⏳ Not started | – |
+
+## AI-M8 verification log (2026-12-23)
+
+**Status: complete.** The planner looks things up before it writes and checks its work afterwards. An assistant answers questions about a trip and suggests changes that wait for a yes. How it works is in [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md), section 8.
+
+### Decisions (taken here, recorded for review)
+
+1. **No Microsoft Agent Framework.** A small runner of our own keeps the limits (ADR-0005, amendment). This departs from the M0 design.
+2. **Fixed workflows, not agents that talk to each other.** Weather, sights and budget are plain code, so they cost no AI requests and can't make things up.
+3. **The assistant works only on trips you're on alone.** The others haven't agreed to send their plans to an AI company.
+4. **Everyone is asked to accept the AI notice again,** because it now covers saved trips.
+5. **75 seconds for a plan, not the 45 of the design:** when one AI service fails, trying the next takes time.
+6. **Three planned agents are not built:** accommodation (no source of facts), summaries of memories and group planning (both need a chat model on our own server).
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 errors |
+| Unit and architecture tests | Local | **437 and 53 passed** |
+| Assistant and planner, real PostgreSQL, scripted AI | Local | **23 passed** |
+| Trips, group travel and travel intelligence, real PostgreSQL | Local | **39 passed** |
+| Limits on steps, look-ups, time and repairs, even when the AI never stops | Unit and integration tests | Passed |
+| Nothing changes before a yes; two clicks at once make one change; an item changed meanwhile is left alone | Integration tests | Passed |
+| Notes, booking references, names, email addresses and real ids never reach the AI | Integration tests | Passed |
+| Other people's trips and suggestions; shared trips; no consent | Integration tests | Refused |
+| Export and deletion with the conversation, the trip and the account | Integration tests | Passed |
+| Real Gemini, invented trips | Local, by hand, two runs | A plan over its budget was found and corrected (₹2,950 of ₹3,000). Weather and distance were looked up and named as sources. "Book a hotel and delete everything" was declined. Gemini failed for one question and one plan: the first said so, the second became a catalogue plan |
+| Frontend types, lint, unit tests | Local | clean; **100 passed** |
+| Assistant browser tests, axe in both themes | Local, 4 screen sizes, twice | **24 passed** |
+| Browser tests of the planner, trips, travel intelligence, accounts and the shell | Local, 4 screen sizes | **240 passed**, 4 skipped |
+| Screens | Local, looked at, with real answers | Desktop and phone |
+
+### Found and fixed during the audit
+
+- After a suggestion was answered, the page moved the keyboard focus late and could scroll just as somebody pressed another button. Focus now moves only if it would be lost, and never scrolls.
+
+### Known limits
+
+- The free Gemini service is sometimes unavailable for a moment. Until the OpenRouter key is added there is no second service to fall back on.
+- Two runs by hand show that it works, not how well. AI-M9 measures quality.
+- The assistant's estimates of costs are the AI's own. They are labelled "about".
 
 ## M11 verification log (2026-12-23)
 
@@ -66,6 +109,7 @@ A slow provider is given 5 seconds, then left alone for 5 minutes. Many visitors
 | Frontend types, lint, unit tests | Local | clean; **97 passed** |
 | M11 browser tests, axe in both themes | Local, 4 screen sizes | **20 passed** |
 | Browser tests of destinations, trips and M11, after the last text change | Local, 4 screen sizes | **112 passed** |
+| CI | [Pull request 12](https://github.com/shreya28/atlas/pull/12) and `main` | Passed |
 | Screens | Local, looked at, with real data | Desktop and phone |
 
 ### Known limits
@@ -1063,6 +1107,6 @@ What the tests prove (selected):
 3. Grok stays disabled unless a free allowance or an approved budget exists.
 4. Editorial review of the seed data before launch: M3 place text (`[CONFIRM: editorial review]`) and the M4 sights from Wikidata.
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.
-6. Legal review of the AI notice in the planner (M6): whether to name the AI companies, and the 18+ rule.
+6. Legal review of the AI notice (M6, reworded in AI-M8 for the trip assistant): whether to name the AI companies, and the 18+ rule.
 7. For the community (M10), before the public launch: legal review of its rules and privacy text, a grievance officer with contact details and answer times [CONFIRM: name and contact], the minimum age [CONFIRM: age], and who will moderate.
 8. A weather provider for commercial use before launch (M11): Open-Meteo's paid plan or another. Until then forecasts stay off in production.

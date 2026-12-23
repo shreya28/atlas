@@ -36,6 +36,9 @@ internal sealed record PlanDayResponse(int Number, DateOnly Date, string? Title,
 
 internal sealed record PlanMessageResponse(Guid Id, bool FromPerson, string Text, DateTimeOffset CreatedAt);
 
+/// <summary>What was looked up or checked for the first version of a plan by AI. Outcome: done, skipped, failed or timedOut.</summary>
+internal sealed record PlanStepResponse(string Name, string Outcome, string? Detail);
+
 internal sealed record PlanResponse(
     Guid Id,
     string PlaceSlug,
@@ -58,7 +61,8 @@ internal sealed record PlanResponse(
     IReadOnlyList<PlanChange> Changes,
     IReadOnlyList<PlanMessageResponse> Messages,
     Guid? TripId,
-    bool TripIsCurrent);
+    bool TripIsCurrent,
+    IReadOnlyList<PlanStepResponse> Steps);
 
 internal static class PlannerErrors
 {

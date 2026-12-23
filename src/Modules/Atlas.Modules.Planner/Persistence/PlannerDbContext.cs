@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Atlas.Modules.Planner.Persistence;
 
-/// <summary>Owns the <c>planner</c> schema: AI plans with their revisions and chat, AI consent and AI use.</summary>
+/// <summary>Owns the <c>planner</c> schema: AI plans with their revisions and chat, AI consent and AI use, and the trip assistant's conversations.</summary>
 public sealed class PlannerDbContext(DbContextOptions<PlannerDbContext> options) : DbContext(options)
 {
     public const string Schema = "planner";
@@ -14,6 +14,10 @@ public sealed class PlannerDbContext(DbContextOptions<PlannerDbContext> options)
     internal DbSet<PlanRevision> Revisions => Set<PlanRevision>();
 
     internal DbSet<PlanMessage> Messages => Set<PlanMessage>();
+
+    internal DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();
+
+    internal DbSet<AssistantProposal> AssistantProposals => Set<AssistantProposal>();
 
     internal DbSet<AiUse> AiUses => Set<AiUse>();
 
@@ -42,6 +46,7 @@ public sealed class PlannerDbContext(DbContextOptions<PlannerDbContext> options)
             e.Property(p => p.Currency).HasMaxLength(3).IsFixedLength();
             e.Property(p => p.Pace).HasMaxLength(10);
             e.Property(p => p.Notes).HasMaxLength(Plan.MaxNotes);
+            e.Property(p => p.Steps).HasColumnType("jsonb");
             e.Property(p => p.Version).IsRowVersion();
             e.HasIndex(p => new { p.UserId, p.UpdatedAt });
             e.HasMany(p => p.Revisions).WithOne().HasForeignKey(r => r.PlanId).OnDelete(DeleteBehavior.Cascade);
@@ -63,6 +68,33 @@ public sealed class PlannerDbContext(DbContextOptions<PlannerDbContext> options)
             e.Property(m => m.Id).ValueGeneratedNever();
             e.Property(m => m.Text).HasMaxLength(PlanMessage.MaxText);
             e.HasIndex(m => new { m.PlanId, m.CreatedAt });
+        });
+
+        modelBuilder.Entity<AssistantMessage>(e =>
+        {
+            e.ToTable("assistant_messages");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Id).ValueGeneratedNever();
+            e.Property(m => m.Text).HasMaxLength(AssistantMessage.MaxText);
+            e.Property(m => m.Sources).HasColumnType("jsonb");
+            e.HasIndex(m => new { m.UserId, m.TripId, m.CreatedAt });
+            e.HasIndex(m => m.TripId);
+            e.HasMany(m => m.Proposals).WithOne().HasForeignKey(p => p.MessageId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AssistantProposal>(e =>
+        {
+            e.ToTable("assistant_proposals", t =>
+            {
+                t.HasCheckConstraint("ck_assistant_proposals_status", "status IN ('pending','applied','dismissed','failed')");
+                // Adding has no item, and everything else has one.
+                t.HasCheckConstraint("ck_assistant_proposals_shape", "(item_id IS NULL) = (before IS NULL) AND (item_id IS NULL) = (item_version IS NULL) AND (before IS NOT NULL OR after IS NOT NULL)");
+            });
+            e.HasKey(p => p.Id);
+            e.Property(p => p.Id).ValueGeneratedNever();
+            e.Property(p => p.Before).HasColumnType("jsonb");
+            e.Property(p => p.After).HasColumnType("jsonb");
+            e.Property(p => p.Status).HasMaxLength(10);
         });
 
         modelBuilder.Entity<AiUse>(e =>

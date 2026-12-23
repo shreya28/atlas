@@ -39,6 +39,9 @@ internal sealed class Plan : Entity<Guid>, IAuditable
 
     public string? Notes { get; set; }
 
+    /// <summary>For a plan by AI: what was looked up and checked while it was made, as JSON.</summary>
+    public string? Steps { get; set; }
+
     public int CurrentRevision { get; set; }
 
     public Guid? SavedTripId { get; set; }
@@ -140,7 +143,7 @@ internal sealed class AiUse : Entity<Guid>
 internal sealed class AiConsentRecord
 {
     /// <summary>Raise this whenever the notice changes; everyone is then asked again.</summary>
-    public const string CurrentNotice = "2026-12-23";
+    public const string CurrentNotice = "2026-12-23.2";
 
     public const string PlannerFeature = "planner";
 

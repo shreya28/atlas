@@ -165,14 +165,14 @@ function AiSection() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...plannerKey, 'status'] }),
   })
   return (
-    <Section id="ai" title="AI and your trips" intro="Whether the trip planner may send your trip details to outside AI companies.">
+    <Section id="ai" title="AI and your trips" intro="Whether the trip planner and assistant may send your trip details to outside AI companies.">
       {status.isError || withdraw.isError ? (
         <div className="mb-4">
           <FormMessage tone="error">{describeError(withdraw.error ?? status.error)}</FormMessage>
         </div>
       ) : null}
       <p role="status" className="text-ink">
-        {status.data ? (status.data.hasConsent ? 'You allow this. You can stop it now; your plans stay.' : 'Off. Nothing is sent. The planner asks you before it uses AI.') : ''}
+        {status.data ? (status.data.hasConsent ? 'You allow this. You can stop it now; your plans stay.' : 'Off. Nothing is sent. You’re asked before AI is used.') : ''}
       </p>
       {status.data?.hasConsent && (
         <Button variant="secondary" className="mt-4" onClick={() => withdraw.mutate()} disabled={withdraw.isPending}>

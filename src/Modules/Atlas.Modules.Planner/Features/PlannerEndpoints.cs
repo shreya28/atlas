@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Atlas.Infrastructure.Http;
+using Atlas.Modules.Planner.Assistant;
 using Atlas.SharedKernel.Messaging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -48,5 +49,23 @@ internal static class PlannerEndpoints
         plans.MapPost("/{id:guid}/trip", async (Guid id, SaveTripRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new SaveTripCommand(user.GetUserId(), id, body), ct).ConfigureAwait(false)).ToHttpResult())
             .WithSummary("Saves the plan to My Trips. An unchanged plan returns the trip it already made.");
+
+        var assistant = planner.MapGroup("/trips/{tripId:guid}/assistant");
+        assistant.MapGet("/", async (Guid tripId, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new AssistantQuery(user.GetUserId(), tripId), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Your own conversation with the assistant about a trip, with the changes it suggested.");
+        assistant.MapPost("/", async (Guid tripId, AskRequest body, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new AskCommand(user.GetUserId(), tripId, body), ct).ConfigureAwait(false)).ToHttpResult())
+            .RequireRateLimiting(AiRateLimitPolicy)
+            .WithSummary("Asks about a trip that you are on alone. The answer may suggest changes; none is made until you confirm it.");
+        assistant.MapDelete("/", async (Guid tripId, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new ClearConversationCommand(user.GetUserId(), tripId), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()))
+            .WithSummary("Deletes the conversation. Changes you confirmed stay.");
+        assistant.MapPost("/suggestions/{id:guid}/confirm", async (Guid tripId, Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new DecideCommand(user.GetUserId(), tripId, id, true), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Makes one suggested change, exactly as it was shown. No AI is involved.");
+        assistant.MapPost("/suggestions/{id:guid}/dismiss", async (Guid tripId, Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+                (await sender.Send(new DecideCommand(user.GetUserId(), tripId, id, false), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Turns one down.");
     }
 }

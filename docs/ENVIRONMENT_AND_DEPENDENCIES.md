@@ -35,7 +35,7 @@ Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so t
 | Microsoft.AspNetCore.OpenApi | 10.0.16 | Built-in OpenAPI document generation; UI through Scalar or Swagger UI |
 | Aspire (AppHost / hosting packages) | 17.0.x | Version numbers are no longer tied to .NET. Compatibility with net10 is confirmed at M1 install. The default Postgres image is 18; **pin our own PostGIS image** |
 | Microsoft.Extensions.AI | 11.1.0 | Provider-neutral `IChatClient` / `IEmbeddingGenerator` (works on net10) |
-| Microsoft Agent Framework (`Microsoft.Agents.AI`) | 1.29.0 | Orchestration for the agents. Replaces Semantic Kernel (ADR-0005) |
+| Microsoft Agent Framework (`Microsoft.Agents.AI`) | not used | Planned, then replaced by a small runner of our own (ADR-0005, amendment) |
 | FluentValidation | 12.2.0 | |
 | Serilog.AspNetCore | 10.0.0 | Use the 10.x line that matches the runtime |
 | xunit.v3 | 4.0.4 | |
@@ -63,7 +63,7 @@ Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so t
 
 | Brief said | Proposal | Why | ADR |
 |---|---|---|---|
-| Microsoft Semantic Kernel | **Microsoft.Extensions.AI + Microsoft Agent Framework** | Microsoft names Agent Framework as the successor to Semantic Kernel and AutoGen. Semantic Kernel is in maintenance. M.E.AI gives one `IChatClient` interface for every provider | 0005 |
+| Microsoft Semantic Kernel | **Microsoft.Extensions.AI** and our own bounded workflows (Agent Framework was planned; ADR-0005) | Microsoft names Agent Framework as the successor to Semantic Kernel and AutoGen. Semantic Kernel is in maintenance. M.E.AI gives one `IChatClient` interface for every provider | 0005 |
 | LlamaIndex | **.NET retrieval pipeline** (Postgres full-text search + pgvector, hybrid with reciprocal-rank fusion) | LlamaIndex is Python/TS. Adding a second backend runtime for one pipeline would break the "no premature distribution" rule. The pipeline stays provider-independent as the brief requires | 0006 |
 | FluentAssertions | **AwesomeAssertions** (Apache-2.0 fork, same API) | FluentAssertions v8 moved to a paid commercial licence | 0010 |
 | CQRS (implied MediatR) | **Small in-house dispatcher**, no MediatR | MediatR moved to a commercial licence in 2025. Our needs are a handler interface plus pipeline behaviours (validation, logging, transactions) | 0004 |

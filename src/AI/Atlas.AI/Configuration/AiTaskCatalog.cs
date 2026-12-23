@@ -18,6 +18,7 @@ public static class AiTaskCatalog
     {
         [AiTasks.ItineraryGenerate] = new(TaskKind.Chat, StructuredOutput: true, MinContextWindow: 32_000),
         [AiTasks.ItineraryEdit] = new(TaskKind.Chat, StructuredOutput: true, MinContextWindow: 32_000),
+        [AiTasks.TripAssist] = new(TaskKind.Chat, StructuredOutput: true, MinContextWindow: 32_000),
         [AiTasks.SummarisePrivate] = new(TaskKind.Chat, MinContextWindow: 8_000),
         [AiTasks.ClassifyReport] = new(TaskKind.Chat, MinContextWindow: 4_000),
         [AiTasks.Embed] = new(TaskKind.Embedding, EmbeddingDimension: 768),

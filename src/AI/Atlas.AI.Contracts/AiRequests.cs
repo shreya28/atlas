@@ -21,6 +21,7 @@ public static class AiTasks
 {
     public const string ItineraryGenerate = "itinerary.generate";
     public const string ItineraryEdit = "itinerary.edit";
+    public const string TripAssist = "trip.assist";
     public const string SummarisePrivate = "summarise.private";
     public const string ClassifyReport = "classify.report";
     public const string Embed = "embed";

@@ -10,6 +10,7 @@
     "Routing": {
       "itinerary.generate": [ "Gemini", "OpenRouter", "Ollama" ],
       "itinerary.edit": [ "Gemini", "OpenRouter", "Ollama" ],
+      "trip.assist": [ "Gemini", "OpenRouter", "Ollama" ],
       "summarise.private": [ "Ollama" ],
       "classify.report": [ "Gemini", "OpenRouter", "Ollama" ],
       "embed": [ "Ollama" ]

@@ -24,7 +24,6 @@ internal sealed class PlannerAi(PlannerDbContext db, IAiGateway gateway, IClock 
 {
     public const int MaxOperations = 60;
     private const int MaxOutputTokens = 16_384;
-    private const int MaxSights = 40;
     private const int HistoryMessages = 6;
 
     private static readonly CompositeFormat GeneratePrompt = CompositeFormat.Parse(
@@ -33,7 +32,8 @@ internal sealed class PlannerAi(PlannerDbContext db, IAiGateway gateway, IClock 
         {0}
         Rules:
         - Exactly {1} days, in order. {2} activities a day, in time order, with meals where they fit.
-        - Prefer the sights in the catalogue data, and use their names exactly as written. Put places that are close together on the same day.
+        - Prefer the sights in the catalogue data, and use their names exactly as written. Put places of the same area on the same day.
+        - If there is a forecast, keep outdoor places away from the wettest and hottest hours and days.
         - Only suggest places you are confident exist. Do not claim to know opening hours, availability or live prices, and never say that anything is booked.
         - kind is one of: sight, food, experience, travel, rest, other. Times are 24-hour HH:mm.
         - estimatedCost is a rough total for the whole group in {3}, a plain number, 0 if free, null if you cannot tell. If there is a budget, keep the sum of all costs within it.
@@ -76,14 +76,14 @@ internal sealed class PlannerAi(PlannerDbContext db, IAiGateway gateway, IClock 
             is { IsCurrent: true };
 
     /// <summary>A checked plan, or null when no AI could give a usable one. An error means the person must act first.</summary>
-    public async Task<Result<Itinerary?>> GenerateAsync(Plan plan, PlaceGuide guide, CancellationToken cancellationToken)
+    public async Task<Result<Itinerary?>> GenerateAsync(Plan plan, PlaceGuide guide, string context, CancellationToken cancellationToken)
     {
         var request = new AiChatRequest(
             AiTasks.ItineraryGenerate,
             DataClass.UserContentLow,
             new AiCaller(plan.UserId, AiConsentRecord.PlannerFeature),
             string.Format(CultureInfo.InvariantCulture, GeneratePrompt, UntrustedContent.Instruction, plan.DayCount, PerDayCount(plan.Pace), plan.Currency),
-            [new AiMessage(AiRole.User, $"{Describe(plan, guide)}\n\n{Catalogue(guide)}\n\nWrite the plan.")],
+            [new AiMessage(AiRole.User, $"{Describe(plan, guide)}\n\n{UntrustedContent.Wrap("about the place", guide.Summary)}\n\n{context}\n\nWrite the plan.")],
             MaxOutputTokens,
             0.6f);
         Itinerary? itinerary = null;
@@ -117,7 +117,7 @@ internal sealed class PlannerAi(PlannerDbContext db, IAiGateway gateway, IClock 
     }
 
     /// <summary>One counted request. A null value: no usable answer. The outcome is recorded even if the person leaves meanwhile.</summary>
-    private async Task<Result<T?>> AskAsync<T>(AiChatRequest request, Guid userId, Func<T, bool> usable, CancellationToken cancellationToken)
+    public async Task<Result<T?>> AskAsync<T>(AiChatRequest request, Guid userId, Func<T, bool> usable, CancellationToken cancellationToken)
         where T : class
     {
         if (!await HasConsentAsync(userId, cancellationToken).ConfigureAwait(false)) return PlannerErrors.ConsentNeeded;
@@ -189,5 +189,5 @@ internal sealed class PlannerAi(PlannerDbContext db, IAiGateway gateway, IClock 
     /// <summary>Names and descriptions come from Wikidata, which anyone can edit, so they are data like any other text.</summary>
     private static string Catalogue(PlaceGuide guide) => UntrustedContent.Wrap(
         "catalogue",
-        $"{guide.Summary}\nSights:\n{string.Join('\n', guide.Sights.Take(MaxSights).Select(s => $"- {s.Name} ({s.Kind})"))}");
+        $"{guide.Summary}\nSights:\n{string.Join('\n', guide.Sights.Take(SightAreas.MaxSights).Select(s => $"- {s.Name} ({s.Kind})"))}");
 }

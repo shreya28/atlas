@@ -116,6 +116,113 @@ namespace Atlas.Modules.Planner.Persistence.Migrations
                     b.ToTable("ai_uses", "planner");
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Planner.Domain.AssistantMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("FromPerson")
+                        .HasColumnType("boolean")
+                        .HasColumnName("from_person");
+
+                    b.Property<string>("Sources")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("sources");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assistant_messages");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_assistant_messages_trip_id");
+
+                    b.HasIndex("UserId", "TripId", "CreatedAt")
+                        .HasDatabaseName("ix_assistant_messages_user_id_trip_id_created_at");
+
+                    b.ToTable("assistant_messages", "planner");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Planner.Domain.AssistantProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("After")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("after");
+
+                    b.Property<string>("Before")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<long?>("ItemVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_version");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assistant_proposals");
+
+                    b.HasIndex("MessageId")
+                        .HasDatabaseName("ix_assistant_proposals_message_id");
+
+                    b.ToTable("assistant_proposals", "planner", t =>
+                        {
+                            t.HasCheckConstraint("ck_assistant_proposals_shape", "(item_id IS NULL) = (before IS NULL) AND (item_id IS NULL) = (item_version IS NULL) AND (before IS NOT NULL OR after IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_assistant_proposals_status", "status IN ('pending','applied','dismissed','failed')");
+                        });
+                });
+
             modelBuilder.Entity("Atlas.Modules.Planner.Domain.Plan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -192,6 +299,10 @@ namespace Atlas.Modules.Planner.Persistence.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date")
                         .HasColumnName("start_date");
+
+                    b.Property<string>("Steps")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("steps");
 
                     b.Property<int>("Travellers")
                         .HasColumnType("integer")
@@ -306,6 +417,16 @@ namespace Atlas.Modules.Planner.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Atlas.Modules.Planner.Domain.AssistantProposal", b =>
+                {
+                    b.HasOne("Atlas.Modules.Planner.Domain.AssistantMessage", null)
+                        .WithMany("Proposals")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_assistant_proposals_assistant_messages_message_id");
+                });
+
             modelBuilder.Entity("Atlas.Modules.Planner.Domain.PlanMessage", b =>
                 {
                     b.HasOne("Atlas.Modules.Planner.Domain.Plan", null)
@@ -324,6 +445,11 @@ namespace Atlas.Modules.Planner.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_plan_revisions_plans_plan_id");
+                });
+
+            modelBuilder.Entity("Atlas.Modules.Planner.Domain.AssistantMessage", b =>
+                {
+                    b.Navigation("Proposals");
                 });
 
             modelBuilder.Entity("Atlas.Modules.Planner.Domain.Plan", b =>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Atlas.AI.Contracts;
 using Atlas.Modules.Planner.Domain;
 using Atlas.Modules.Planner.Persistence;
 using Atlas.SharedKernel.Contracts;
@@ -17,7 +18,11 @@ internal sealed class PlanStore(PlannerDbContext db, ITripDrafts trips, IClock c
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    private static readonly JsonSerializerOptions StepJson = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
+
     public PlannerDbContext Db => db;
+
+    public static string Write(IReadOnlyList<WorkflowStep> steps) => JsonSerializer.Serialize(steps, StepJson);
 
     /// <summary>The person's own plan, if it is still at the revision they were looking at.</summary>
     public async Task<Result<Plan>> LoadAsync(Guid userId, Guid planId, int revision, CancellationToken cancellationToken)
@@ -120,6 +125,7 @@ internal sealed class PlanStore(PlannerDbContext db, ITripDrafts trips, IClock c
             before is null ? [] : ItineraryRules.Compare(before, now),
             messages,
             trip,
-            trip is not null && plan.SavedRevision == plan.CurrentRevision);
+            trip is not null && plan.SavedRevision == plan.CurrentRevision,
+            plan.Steps is null ? [] : [.. (JsonSerializer.Deserialize<IReadOnlyList<WorkflowStep>>(plan.Steps, StepJson) ?? []).Select(s => new PlanStepResponse(s.Name, JsonNamingPolicy.CamelCase.ConvertName(s.Outcome.ToString()), s.Detail))]);
     }
 }

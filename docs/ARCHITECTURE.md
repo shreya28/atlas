@@ -154,7 +154,7 @@ NuGet versions are managed centrally in `Directory.Packages.props`. `global.json
 | [0002](adr/0002-one-project-per-module.md) | One project per module, `internal` by default |
 | [0003](adr/0003-postgres-schemas-and-outbox.md) | One database, one schema and one DbContext per module, plus an outbox |
 | [0004](adr/0004-in-house-dispatcher.md) | Small in-house CQRS dispatcher instead of MediatR |
-| [0005](adr/0005-ai-stack.md) | Microsoft.Extensions.AI + Agent Framework behind our own AI Gateway |
+| [0005](adr/0005-ai-stack.md) | Microsoft.Extensions.AI behind our own AI Gateway; own bounded workflows instead of Agent Framework |
 | [0006](adr/0006-dotnet-rag-pipeline.md) | Retrieval pipeline in .NET on Postgres (FTS + pgvector) |
 | [0007](adr/0007-maplibre.md) | MapLibre GL + free vector tiles |
 | [0008](adr/0008-cookie-auth.md) | ASP.NET Core Identity with HttpOnly cookie sessions |

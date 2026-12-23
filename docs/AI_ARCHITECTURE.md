@@ -11,7 +11,7 @@ flowchart TB
     EXP[Expenses insights]
     MEMS[Memories summaries]
   end
-  ORC[Agent Orchestrator<br/>Microsoft Agent Framework]
+  ORC[Bounded workflows<br/>WorkflowRun + ToolBox]
   subgraph GW["AI Gateway (Atlas.AI)"]
     API[IAiGateway<br/>CompleteStructured / Chat / Embed]
     POL[Policy: data class, consent, task → capability]
@@ -147,25 +147,36 @@ As built. It serves two features: "Search your memories" (one's own journal entr
 - **No vector index (HNSW), on purpose.** The owner filter leaves at most a few thousand passages, and an exact comparison of those can't miss one. Add an index if published texts become very many.
 - **Languages.** The model is mainly for English, and so is the word index's handling of endings. Text in other languages is found by its exact words.
 - **Quality.** `SearchTests.Golden_set*`: 32 invented memories and 32 questions. `ollama.yml` runs it with the real model whenever AI code changes, and it fails below recall@5 0.90 or MRR 0.85.
-- **Left for AI-M8,** which will be the first to use them: reranking, and assembling context with source IDs for a language model.
+- **Not passed to a language model.** Private texts may only go to a local one. Section 8 says how the planner and the assistant choose and name their sources.
 
 ## 8. Agents (AI-M8)
 
-Built on Microsoft Agent Framework. Each agent has a contract:
+As built. An "agent" here is a fixed workflow in ordinary code that asks the AI at set points. Every request goes through the gateway, so consent, privacy class, routing, fallback and usage records apply as everywhere else.
 
-| Agent | Responsibility | Tools (allow-list) | Limits |
-|---|---|---|---|
-| Travel Planner | draft and edit itineraries | search destinations, get attractions, weather outlook, cost estimates | ≤ 6 tool calls, 45 s |
-| Destination Research | facts about a place, with sources | RAG search, destination DB | read-only |
-| Budget Intelligence | estimates and spending insights | FX rates, expense aggregates (own trips only) | read-only |
-| Route Optimisation | order stops, travel times | PostGIS distance, routing provider | read-only |
-| Weather Intelligence | forecast and seasonality notes | weather provider | read-only |
-| Accommodation Discovery | area and style suggestions (no booking) | destination DB, RAG | read-only |
-| Travel Assistant | Q&A about the user's trip | trip read model (membership-checked) | read-only |
-| Memory | summarise journals, "search my memories" | own journal RAG, **local models only** | read-only |
-| Group Planning | merge member preferences and votes into proposals | trip votes and preferences | proposes; writes need confirmation |
+**The runner** (`Atlas.AI.Contracts/Workflows.cs`). `WorkflowRun` keeps the limits of one run: how many steps, how many look-ups, how much time. Steps may run side by side. One that fails or is too slow is recorded and the run goes on without it. `ToolBox` runs only the tools it was given, and a refused call uses up the allowance too. The record of a step holds its name, outcome and duration, never what was asked or answered.
 
-The orchestrator runs a **bounded plan**: a fixed workflow per task (sequential, or parallel fan-out such as weather + research + budget at the same time), not open-ended agent-to-agent chat. Maximum depth 2, no agent may call itself, and global step and time budgets apply.
+| Workflow | Steps | Limits |
+|---|---|---|
+| **Travel Planner** (`PlanWorkflow`) | Forecast, sights by area, and budget for each day at the same time (no AI) → draft (AI) → check for costs over the budget, overlapping times and repeated sights (no AI) → at most one repair (AI) | 6 steps, 75 s; 8 s for a look-up; a repair only with 20 s left |
+| **Travel Assistant** (`TripAssistant`) | Question → look-ups the AI asks for → answer, sources and suggested changes | 3 AI requests, 6 look-ups, 5 changes, 12 steps, 45 s |
+
+The assistant's tools only read: `forecast`, `sights` (catalogue) and `distance`.
+
+**Changes need a yes.** The assistant can't change a trip. Its suggestions are checked against the trip, stored, and shown in full. Confirming one makes exactly the stored change without asking the AI again, through the same commands and access checks as the trip page. If the item has changed since, nothing happens. Each suggestion can be decided once.
+
+**What the assistant sees.** The trip's name, dates, currency, places, day titles and planned items (title, kind, times, place, estimated cost), with short ids made up for the request. Not its notes, booking references, stays, journeys, documents, expenses or people. It works only on trips with one person, because other people's plans are `UserContentPrivate`.
+
+**Sources.** Every look-up gets an id, and the answer names the ids it used. Only ids that exist are shown, in our words, not the AI's.
+
+**From the first design**
+
+| Planned agent | Now |
+|---|---|
+| Destination Research, Weather, Budget, Route | Steps without AI in the planner's workflow, and look-ups of the assistant |
+| Reranking for a language model | Sights are ordered by the person's interests, then by how well known they are, and grouped by area |
+| Accommodation Discovery | Not built: we have no source of facts about stays |
+| Memory summaries | Not built: they are private, so they need a chat model on our own server. Searching memories exists (section 7) |
+| Group Planning | Not built, for the same reason |
 
 ## 9. Observability & evaluation (AI-M9)
 

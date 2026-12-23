@@ -22,6 +22,7 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | AI-M7 | `memories/search`, `destinations/suggestions` (below) |
 | M10 | `community/*`, `moderation/*` (below) |
 | M11 | `outlook` (below) |
+| AI-M8 | `planner/trips/{id}/assistant*` (below) |
 | M12+ | *added as implemented* |
 
 ## M1 endpoints
@@ -190,7 +191,21 @@ All under `/api/v1/planner`, for signed-in people only. State-changing calls nee
 | `POST plans/{id}/undo` | global | `{ revision }` | `Plan`; `planner.nothing_to_undo` |
 | `POST plans/{id}/trip` | global | `{ revision, title?, timeZone? }` | `{ tripId }`; the same trip while the plan is unchanged |
 
-`Plan` = `{ id, placeSlug, place, country, startDate, travellers, budget, currency, pace, interests, notes, revision, startedAs, usesAi, canUndo, summary, estimatedTotal, days: [{ number, date, title, items: [{ id, title, kind, startTime, endTime, place, estimatedCost, notes, verified }] }], changes: [{ type: added|removed|changed|moved|retitled, itemId, title, day }], messages: [{ id, fromPerson, text, createdAt }], tripId, tripIsCurrent }`. `changes` compares with the revision before. An old `revision` answers `409 planner.changed` and changes nothing.
+`Plan` = `{ id, placeSlug, place, country, startDate, travellers, budget, currency, pace, interests, notes, revision, startedAs, usesAi, canUndo, summary, estimatedTotal, days: [{ number, date, title, items: [{ id, title, kind, startTime, endTime, place, estimatedCost, notes, verified }] }], changes: [{ type: added|removed|changed|moved|retitled, itemId, title, day }], messages: [{ id, fromPerson, text, createdAt }], tripId, tripIsCurrent, steps: [{ name, outcome: done|skipped|failed|timedOut|refused, detail }] }`. `steps` says how the first version by AI was made (empty for a catalogue plan). `changes` compares with the revision before. An old `revision` answers `409 planner.changed` and changes nothing.
+
+### Trip assistant (AI-M8)
+
+Under `/api/v1/planner/trips/{tripId}/assistant`. A trip that isn't yours answers `404 trips.not_found`.
+
+| Method and path | Limit | Body | Response |
+|---|---|---|---|
+| `GET` | global | – | `Conversation` |
+| `POST` | AI limit | `{ text ≤ 1000 }` | `Conversation`. `409 planner.consent_needed`, `planner.daily_limit` or `assistant.shared_trip` (others are on the trip); `503 assistant.unavailable`. After an error nothing is stored. A question uses up to 3 of the day's AI requests |
+| `DELETE` | global | – | `204` |
+| `POST suggestions/{id}/confirm` | global | – | Makes the change: `Conversation`. `404 assistant.proposal_not_found`; `409 assistant.decided`; `409 trips.changed` if the item has changed since |
+| `POST suggestions/{id}/dismiss` | global | – | `Conversation`; `404` and `409` as above |
+
+`Conversation` = `{ canAsk, messages: [{ id, fromPerson, text, createdAt, sources: [string], proposals: [{ id, before, after, status: pending|applied|dismissed|failed }] }] }`. `before` and `after` are `{ date, title, kind, startTime, endTime, place, estimatedCost }`; no `before` means a new item, no `after` a removal.
 
 ## M3 endpoints
 

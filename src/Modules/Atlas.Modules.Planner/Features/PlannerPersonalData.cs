@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Atlas.Modules.Planner.Assistant;
 using Atlas.Modules.Planner.Persistence;
 using Atlas.SharedKernel.Privacy;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,10 @@ internal sealed class PlannerPersonalData(PlannerDbContext db) : IPersonalDataCo
                 Itinerary = JsonSerializer.Deserialize<JsonElement>(x.Current),
                 x.Messages,
             }).ToList(),
+            TripAssistant = (await db.AssistantMessages.AsNoTracking().Where(m => m.UserId == userId).OrderBy(m => m.TripId).ThenBy(m => m.CreatedAt)
+                .Select(m => new { m.TripId, m.FromPerson, m.Text, m.CreatedAt, Suggestions = m.Proposals.OrderBy(p => p.Position).Select(p => new { p.Before, p.After, p.Status }).ToList() })
+                .ToListAsync(cancellationToken).ConfigureAwait(false))
+                .Select(m => new { m.TripId, m.FromPerson, m.Text, m.CreatedAt, Suggestions = m.Suggestions.Select(p => new { Before = Conversations.Read(p.Before), After = Conversations.Read(p.After), p.Status }) }).ToList(),
             AiConsents = await db.Consents.AsNoTracking().Where(c => c.UserId == userId)
                 .Select(c => new { c.Feature, c.NoticeVersion, c.AcceptedAt, c.WithdrawnAt }).ToListAsync(cancellationToken).ConfigureAwait(false),
             AiRequests = await db.AiUses.AsNoTracking().Where(u => u.UserId == userId).OrderBy(u => u.At)
@@ -48,6 +53,7 @@ internal sealed class PlannerPersonalData(PlannerDbContext db) : IPersonalDataCo
     public async Task EraseAsync(Guid userId, CancellationToken cancellationToken)
     {
         await db.Plans.Where(p => p.UserId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.AssistantMessages.Where(m => m.UserId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.AiUses.Where(u => u.UserId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Consents.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
     }

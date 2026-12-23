@@ -18,7 +18,7 @@ internal static class CataloguePlanner
     public static Itinerary Build(PlaceGuide guide, int days, string pace, IReadOnlyList<string> interests)
     {
         var slots = Slots[pace switch { "relaxed" => 0, "full" => 2, _ => 1 }];
-        var liked = interests.SelectMany(Kinds).ToHashSet();
+        var liked = LikedKinds(interests);
         // Kinds that suit the person's interests first, then the most notable; one visit each.
         var chosen = guide.Sights.DistinctBy(s => s.Name).OrderBy(s => liked.Count > 0 && !liked.Contains(s.Kind)).Take(slots.Length * days).ToList();
         var route = Route(chosen, guide.Place);
@@ -46,6 +46,9 @@ internal static class CataloguePlanner
         }
         return new Itinerary(guide.Summary, result, next);
     }
+
+    /// <summary>The kinds of sight that suit these interests; empty when they say nothing about sights.</summary>
+    internal static HashSet<string> LikedKinds(IEnumerable<string> interests) => [.. interests.SelectMany(Kinds)];
 
     /// <summary>Always goes on to the nearest sight not yet visited, starting near the centre, so each day stays in one area.</summary>
     private static List<SightRef> Route(List<SightRef> sights, PlaceRef start)

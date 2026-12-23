@@ -31,6 +31,7 @@ public static class TravelIntelligenceModule
         });
         services.AddScoped<ForecastBook>();
         services.AddScoped<TravelAdvice>();
+        services.AddScoped<ITravelFacts, TravelFacts>();
         services.AddScoped<WeatherNotices>();
         services.AddScoped<ITripDataOwner, IntelligenceTripData>();
         services.AddHostedService<IntelligenceWorker>();

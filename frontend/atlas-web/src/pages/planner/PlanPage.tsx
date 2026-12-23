@@ -10,7 +10,7 @@ import { Modal, ModalActions, ModalError } from '@/components/trips/Modal'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiSend } from '@/lib/api'
-import { describeChange, planUrl, plannerKey, useEditPlan, usePlan, usePlanChange, type Plan, type PlanDay, type PlanItem } from '@/lib/planner'
+import { describeChange, describeStep, planUrl, plannerKey, useEditPlan, usePlan, usePlanChange, type Plan, type PlanDay, type PlanItem } from '@/lib/planner'
 import { activityKinds, deviceTimeZone, formatDateRange, formatDayHeading, formatMoney, shortTime, tripsKey } from '@/lib/trips'
 
 export function PlanPage() {
@@ -72,6 +72,17 @@ function PlanView({ plan }: { plan: Plan }) {
           <BadgeCheck className="size-4 text-forest" aria-hidden /> marks sights in our catalogue.
         </span>
       </p>
+
+      {plan.steps.length > 0 && (
+        <details className="mt-3 text-sm text-ink-muted">
+          <summary className="cursor-pointer font-medium text-ink">How the first version was made</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            {plan.steps.map((s) => ({ name: s.name, text: describeStep(s) })).filter((s) => s.text).map((s) => (
+              <li key={s.name}>{s.text}</li>
+            ))}
+          </ol>
+        </details>
+      )}
 
       <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>

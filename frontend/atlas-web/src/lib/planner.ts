@@ -24,6 +24,9 @@ export type PlanChange = { type: 'added' | 'removed' | 'changed' | 'moved' | 're
 export type PlanMessage = { id: string; fromPerson: boolean; text: string; createdAt: string }
 export type PlanSummary = { id: string; place: string; country: string; startDate: string; days: number; usesAi: boolean; saved: boolean; updatedAt: string }
 
+/** What was looked up or checked for the first version by AI. */
+export type PlanStep = { name: string; outcome: 'done' | 'skipped' | 'failed' | 'timedOut' | 'refused'; detail: string | null }
+
 export type Plan = {
   id: string
   placeSlug: string
@@ -47,6 +50,7 @@ export type Plan = {
   messages: PlanMessage[]
   tripId: string | null
   tripIsCurrent: boolean
+  steps: PlanStep[]
 }
 
 export const paces = { relaxed: 'Relaxed', balanced: 'Balanced', full: 'Full days' } as const
@@ -103,6 +107,30 @@ export function describeChange(c: PlanChange): string {
       return `Changed ${c.title} on day ${c.day}`
     case 'retitled':
       return c.title ? `Renamed day ${c.day} to ${c.title}` : `Removed the name of day ${c.day}`
+  }
+}
+
+/** How a plan by AI was made, in words. Steps from a newer API that this page doesn't know are left out. */
+export function describeStep({ name, outcome, detail }: PlanStep): string | null {
+  const done = outcome === 'done'
+  const n = Number(detail)
+  switch (name) {
+    case 'weather':
+      if (done) return `Used the forecast for ${n} ${n === 1 ? 'day' : 'days'} of the trip (weather data by Open-Meteo.com)`
+      return outcome === 'skipped' ? 'No forecast yet: the trip is too far ahead' : 'Couldn’t get a forecast, so the weather isn’t considered'
+    case 'sights':
+      return done ? `Grouped ${n} ${n === 1 ? 'sight' : 'sights'} from our catalogue by area` : 'No sights in our catalogue to start from'
+    case 'budget':
+      return done ? 'Worked out your budget for each day' : null
+    case 'draft':
+      return done ? 'AI wrote a draft' : null
+    case 'check':
+      return n === 0 ? 'Checked costs, times and repeated visits: nothing to correct' : `Checked costs, times and repeated visits: ${n} ${n === 1 ? 'problem' : 'problems'}`
+    case 'repair':
+      if (!done) return 'AI couldn’t correct that, so look at it yourself'
+      return n === 0 ? 'AI corrected it' : `AI corrected some of it: ${n} left`
+    default:
+      return null
   }
 }
 

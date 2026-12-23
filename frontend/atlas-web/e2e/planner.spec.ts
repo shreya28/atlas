@@ -99,7 +99,7 @@ test.describe('trip planner', () => {
       return route.continue({ postData: JSON.stringify({ ...body, useAi: false }) })
     })
     await page.goto('/planner?place=jaipur')
-    await expect(page.getByRole('region', { name: 'Before AI helps with your plan' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Before AI helps with your trips' })).toBeVisible()
     await page.getByRole('button', { name: 'Make my plan' }).click()
     await expect(page.getByText('Tick this to plan with AI')).toBeVisible()
     expect(made).toBe(0)
@@ -113,7 +113,7 @@ test.describe('trip planner', () => {
     await page.getByRole('button', { name: 'Stop using AI for my trips' }).click()
     await expect(page.getByText('Off. Nothing is sent.')).toBeVisible()
     await page.goto('/planner?place=jaipur')
-    await expect(page.getByRole('region', { name: 'Before AI helps with your plan' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Before AI helps with your trips' })).toBeVisible()
   })
 
   test('chat shows the question, the answer and exactly what changed', async ({ page }) => {
@@ -175,7 +175,7 @@ test.describe('trip planner', () => {
       test.slow()
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
       await page.goto('/planner?place=jaipur')
-      await expect(page.getByRole('region', { name: 'Before AI helps with your plan' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Before AI helps with your trips' })).toBeVisible()
       await noIssues(page)
       expect(await fits(page)).toBe(true)
       await makePlan(page)

@@ -5,6 +5,7 @@ using Atlas.AI.Contracts;
 using Atlas.Modules.Planner.Domain;
 using Atlas.Modules.Planner.Features;
 using Atlas.Modules.Planner.Persistence;
+using Atlas.SharedKernel.Contracts;
 using Atlas.SharedKernel.Privacy;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -61,10 +62,14 @@ public sealed class PlannerTests(AtlasApiFactory factory)
         useAi,
     };
 
-    private WebApplicationFactory<Program> With(IAiGateway ai, int perDay = 30) => factory.WithWebHostBuilder(b =>
+    private WebApplicationFactory<Program> With(IAiGateway ai, int perDay = 30, ITravelFacts? facts = null) => factory.WithWebHostBuilder(b =>
     {
         b.UseSetting("Planner:AiRequestsPerDay", perDay.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        b.ConfigureTestServices(s => s.AddSingleton(ai));
+        b.ConfigureTestServices(s =>
+        {
+            s.AddSingleton(ai);
+            if (facts is not null) s.AddSingleton(facts);
+        });
     });
 
     /// <summary>A new person, signed in to the given host, who has accepted the AI notice unless told otherwise.</summary>
@@ -322,6 +327,51 @@ public sealed class PlannerTests(AtlasApiFactory factory)
         (await client.GetJsonAsync("/api/v1/planner/status")).GetProperty("aiRequestsLeft").GetInt32().Should().Be(0);
         ai.Requests.Should().HaveCount(2);
         await CreateAsync(client, Request(false));
+    }
+
+    /// <summary>Rain on the first day; every distance is one kilometre.</summary>
+    private sealed class Rain : ITravelFacts
+    {
+        public Task<PlaceWeather?> WeatherAsync(PlaceRef place, DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+            Task.FromResult<PlaceWeather?>(new(DateTimeOffset.UtcNow, "Test", [new(from, "rain", 18, 24, 90)]));
+
+        public TravelDistance Between(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude) => new(1, 0.5, 0.5, null, null);
+    }
+
+    private static List<(string Name, string Outcome, string? Detail)> Steps(JsonElement plan) =>
+        [.. plan.GetProperty("steps").EnumerateArray().Select(s => (s.GetProperty("name").GetString()!, s.GetProperty("outcome").GetString()!, s.GetProperty("detail").GetString()))];
+
+    [Fact]
+    public async Task A_plan_is_researched_drafted_checked_and_repaired_once()
+    {
+        var expensive = TwoDays() with { Days = [TwoDays().Days![0], new DraftDay("Shopping", [new DraftItem("Jewellery", "other", "11:00", "12:00", null, 90000, null), new DraftItem("Tea", "food", "16:00", null, null, 100, null)])] };
+        var ai = new ScriptedAi(_ => expensive, _ => new DraftEdit("Done.", [new PlanOperation("update", "a3", EstimatedCost: 1), new PlanOperation("remove", "a3")]));
+        await using var host = With(ai, facts: new Rain());
+        var (client, userId, _) = await PersonAsync(host);
+        var plan = await CreateAsync(client, Request(true));
+
+        Steps(plan).Should().Equal(("weather", "done", "1"), ("sights", "done", Steps(plan)[1].Detail), ("budget", "done", null), ("draft", "done", null), ("check", "done", "1"), ("repair", "done", "0"));
+        Titles(plan, 2).Should().Equal("Tea");
+        plan.GetProperty("revision").GetInt32().Should().Be(1, "the person sees one finished plan, not its repair");
+        plan.GetProperty("messages").GetArrayLength().Should().Be(0);
+        var asked = ai.Requests[0].Messages[0].Text;
+        asked.Should().Contain("Day 1 (").And.Contain("90% chance of rain").And.Contain("Area 1:").And.Contain("10000 INR a day for the group, or 5000");
+        ai.Requests[1].Messages[^1].Text.Should().Contain("but the budget is 20000");
+        (await UsesAsync(userId)).Should().HaveCount(2, "a repair counts as a request");
+        Steps(await client.GetJsonAsync(Url(plan))).Should().HaveCount(6);
+    }
+
+    [Fact]
+    public async Task A_repair_that_only_lowers_prices_or_fails_leaves_the_draft()
+    {
+        var expensive = TwoDays() with { Days = [TwoDays().Days![0], new DraftDay(null, [new DraftItem("Jewellery", "other", null, null, null, 90000, null)])] };
+        var ai = new ScriptedAi(_ => expensive, _ => new DraftEdit("Cheaper!", [new PlanOperation("update", "a3", EstimatedCost: 1)]));
+        await using var host = With(ai);
+        var (client, _, _) = await PersonAsync(host);
+        var plan = await CreateAsync(client, Request(true));
+        plan.GetProperty("estimatedTotal").GetDecimal().Should().Be(90300, "the page then says that this is over the budget");
+        Steps(plan)[^1].Should().Be(("repair", "failed", null));
+        ai.Requests.Should().HaveCount(2, "never a third try");
     }
 
     [Fact]

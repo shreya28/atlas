@@ -38,6 +38,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Short distances read in metres ("450 m") and one decimal under 10 km.
 
 ### Fixed
+- AI gateway: when the overall time limit ran out, one more provider could still be asked.
 - New sign-ups recorded the 2026-12-20 privacy-notice version instead of 2026-12-22, because a stale setting overrode the new version.
 - Picking a filter straight after clearing the search box could restore the old search (Destinations).
 

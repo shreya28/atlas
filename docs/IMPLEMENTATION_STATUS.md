@@ -51,11 +51,12 @@ _Last updated: 2026-12-22_
 | Check | Where | Result |
 |---|---|---|
 | Build | Local, Debug | 0 warnings, 0 errors |
-| Unit and architecture tests | Local | **304 and 28 passed** |
+| Unit and architecture tests | Local | **305 and 28 passed** |
 | Planner API scenarios, real PostgreSQL | Local, `*PlannerTests` | **14 passed** |
 | Full integration suite, Release build, EF drift (six contexts) | CI | See the pull request run below |
 | Frontend lint, types, unit | Local | Clean; **55 passed** |
 | Bugs found by tests and fixed | `PlannerTests` | A plan edited elsewhere while the AI answered gave a 500; now `409 planner.changed`. A question and its answer could swap order; fixed |
+| Bug from AI-M6 found by CI and fixed | `AiResilienceTests` | The overall time limit could fire a fraction of a millisecond early, and the gateway then asked one more provider. The first CI run failed on it; a new test makes timers fire early on purpose, and fails without the fix |
 | Live Gemini, made-up trips | Local | Jaipur 3 days 7.7 s, Kyoto 14 days 14.1 s, Goa 1 day 1.5 s, all within budget; chat 3 to 4 s; a Tamil request answered in Tamil; two prompt-injection attempts had no effect. Single runs, not a benchmark |
 | Privacy | Review and tests | Prompts hold trip details only, never name, email or account. Prompts, plans and chat are not logged. Export and erasure cover plans, chat, AI use and consent |
 | Access | Tests | Every route needs sign-in; another person's plan looks like it does not exist |

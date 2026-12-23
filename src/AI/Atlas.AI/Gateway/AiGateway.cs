@@ -163,6 +163,12 @@ internal sealed partial class AiGateway(
         var began = clock.GetTimestamp();
         var budget = TimeSpan.FromSeconds(Math.Max(options.CurrentValue.Timeouts.OverallSeconds, timeoutSeconds(plan.Candidates[0])));
 
+        AiResult<T> OutOfTime()
+        {
+            LogOutOfTime(logger, task, (long)budget.TotalSeconds);
+            return AiResult<T>.Fail(new(last ?? AiErrorCategory.Transient, "The AI took too long. Try again in a moment.", attempts));
+        }
+
         for (var i = 0; i < plan.Candidates.Count; i++)
         {
             var candidate = plan.Candidates[i];
@@ -171,8 +177,7 @@ internal sealed partial class AiGateway(
                 var remaining = budget - clock.GetElapsedTime(began);
                 if (remaining <= TimeSpan.Zero)
                 {
-                    LogOutOfTime(logger, task, (long)budget.TotalSeconds);
-                    return AiResult<T>.Fail(new(last ?? AiErrorCategory.Transient, "The AI took too long. Try again in a moment.", attempts));
+                    return OutOfTime();
                 }
                 // Things may have changed since the plan was made, for example another request used the last of the quota.
                 if (health.TryStart(candidate.Provider, candidate.Record) is not null)
@@ -234,6 +239,8 @@ internal sealed partial class AiGateway(
                 attempts.Add(new(candidate.Provider, candidate.Model, outcome, elapsed));
                 LogFailure(logger, task, candidate.Provider, candidate.Model, outcome, elapsed);
                 last = outcome;
+                // Timers can fire a fraction of a millisecond early, so do not ask the clock whether time is left.
+                if (timedOut && cutShort) return OutOfTime();
                 if (!FallsThrough(outcome))
                     return AiResult<T>.Fail(new(outcome, MessageFor(outcome), attempts));
 

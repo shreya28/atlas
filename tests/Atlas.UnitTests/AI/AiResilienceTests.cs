@@ -23,6 +23,11 @@ public sealed class AiResilienceTests
         private DateTimeOffset now = new(2026, 12, 23, 10, 0, 0, TimeSpan.Zero);
         public override DateTimeOffset GetUtcNow() => now;
         public void Advance(TimeSpan by) => now += by;
+
+        /// <summary>Below 1, timers fire early. Real ones do too, by a fraction of a millisecond.</summary>
+        public double TimerScale { get; set; } = 1;
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            base.CreateTimer(callback, state, dueTime > TimeSpan.Zero ? dueTime * TimerScale : dueTime, period);
     }
 
     private sealed record Harness(IAiGateway Gateway, ProviderHealth Health, ManualClock Clock, FakeProvider Gemini, FakeProvider OpenRouter, FakeProvider Ollama)
@@ -313,6 +318,20 @@ public sealed class AiResilienceTests
         }
         h.Health.Unavailable("Gemini", TestModels.Chat("Gemini", "g")).Should().Be(ExclusionReason.CircuitOpen);
         h.Health.Unavailable("OpenRouter", TestModels.Chat("OpenRouter", "o:free")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_time_limit_that_fires_a_little_early_does_not_start_another_provider()
+    {
+        var h = Build(new() { ["Ai:Timeouts:OverallSeconds"] = "2", ["Ai:Providers:OpenRouter:ChatTimeoutSeconds"] = "5" });
+        h.Clock.TimerScale = 0.8;
+        h.Gemini.Hangs();
+        h.OpenRouter.Hangs();
+
+        var result = await h.Ask();
+
+        result.Failure!.Message.Should().Contain("too long");
+        h.Ollama.Calls.Should().BeEmpty();
     }
 
     [Fact]

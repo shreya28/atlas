@@ -1,7 +1,8 @@
-using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Atlas.AI.Configuration;
 using Atlas.AI.Contracts;
+using Atlas.AI.Resilience;
 using Atlas.AI.Routing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -13,11 +14,14 @@ namespace Atlas.AI.Gateway;
 /// The AI Gateway (AI-M1): checks the request, reads consent, asks the router for allowed candidates, and tries
 /// them in order. A candidate that fails in a way another provider could fix (Transient, RateLimited,
 /// QuotaExhausted, MalformedOutput) passes the request on; one that fails because of the request itself
-/// (InvalidRequest, Auth, ContentFiltered) ends it. Retries, circuit breakers, quotas and de-duplication arrive in
-/// AI-M6. Prompts and answers are never logged.
+/// (InvalidRequest, Auth, ContentFiltered) ends it. Only the last candidate is retried, once, because trying
+/// another provider is better than repeating a failing one. Identical requests running at the same time share one
+/// call. Prompts and answers are never logged.
 /// </summary>
 internal sealed partial class AiGateway(
     AiRouter router,
+    ProviderHealth health,
+    InFlightRequests inFlight,
     IAiConsentReader consent,
     IOptionsMonitor<AiOptions> options,
     TimeProvider clock,
@@ -44,8 +48,8 @@ internal sealed partial class AiGateway(
 
         var inputs = request.Inputs!;
         var dimension = AiTaskCatalog.All[request.Task].EmbeddingDimension;
-        return await RunAsync<IReadOnlyList<ReadOnlyMemory<float>>>(
-            request.Task, request.DataClass, request.Caller,
+        return await RunSharedAsync<IReadOnlyList<ReadOnlyMemory<float>>>(
+            request.Task, request.DataClass, request.Caller, new { inputs, request.Purpose },
             candidate => ProviderOptions(candidate)?.EmbeddingTimeoutSeconds ?? options.CurrentValue.Timeouts.EmbeddingSeconds,
             async (candidate, ct) =>
             {
@@ -79,8 +83,9 @@ internal sealed partial class AiGateway(
         messages.AddRange(request.Messages!.Select(m => new ChatMessage(m.Role == AiRole.Assistant ? ChatRole.Assistant : ChatRole.User, m.Text)));
         var schema = structuredFor is null ? (JsonElement?)null : AIJsonUtilities.CreateJsonSchema(structuredFor, serializerOptions: Json);
 
-        return await RunAsync<T>(
+        return await RunSharedAsync<T>(
             request.Task, request.DataClass, request.Caller,
+            new { structured = structuredFor is not null, request.SystemPrompt, request.Messages, request.MaxOutputTokens, request.Temperature },
             candidate => ProviderOptions(candidate)?.ChatTimeoutSeconds ?? options.CurrentValue.Timeouts.ChatSeconds,
             async (candidate, ct) =>
             {
@@ -106,6 +111,26 @@ internal sealed partial class AiGateway(
 
     private AiProviderOptions? ProviderOptions(RouteCandidate candidate) => options.CurrentValue.Providers.GetValueOrDefault(candidate.Provider);
 
+    /// <summary>
+    /// Shares one call between identical requests that overlap. Only public requests are shared between people;
+    /// a guest's own data has no owner to compare, so it is never shared.
+    /// </summary>
+    private Task<AiResult<T>> RunSharedAsync<T>(
+        string task,
+        DataClass dataClass,
+        AiCaller caller,
+        object content,
+        Func<RouteCandidate, int> timeoutSeconds,
+        Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
+        CancellationToken cancellationToken)
+    {
+        if (dataClass != DataClass.Public && caller.UserId is null)
+            return RunAsync(task, dataClass, caller, timeoutSeconds, call, cancellationToken);
+        var owner = dataClass == DataClass.Public ? null : caller.UserId;
+        var key = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { task, dataClass, owner, caller.Feature, content }, Json)));
+        return inFlight.RunAsync(key, ct => RunAsync(task, dataClass, caller, timeoutSeconds, call, ct), cancellationToken);
+    }
+
     private async Task<AiResult<T>> RunAsync<T>(
         string task,
         DataClass dataClass,
@@ -121,7 +146,7 @@ internal sealed partial class AiGateway(
 
         if (plan.Candidates.Count == 0)
         {
-            var blocked = plan.Exclusions.Any(e => e.Reason == ExclusionReason.Policy);
+            var blocked = !plan.AnyTemporarilyOut && plan.Exclusions.Any(e => e.Reason == ExclusionReason.Policy);
             if (logger.IsEnabled(LogLevel.Warning))
             {
                 var summary = string.Join("; ", plan.Exclusions.Select(e => $"{e.Provider}: {e.Reason}"));
@@ -133,54 +158,94 @@ internal sealed partial class AiGateway(
         }
 
         var attempts = new List<AiAttempt>();
-        AiErrorCategory last = AiErrorCategory.Transient;
-        foreach (var candidate in plan.Candidates)
-        {
-            var started = clock.GetTimestamp();
-            using var timer = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds(candidate)), clock);
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
-            AiErrorCategory outcome;
-            try
-            {
-                var (value, inputTokens, outputTokens) = await call(candidate, linked.Token).ConfigureAwait(false);
-                var latency = (long)clock.GetElapsedTime(started).TotalMilliseconds;
-                attempts.Add(new(candidate.Provider, candidate.Model, null, latency));
-                LogSuccess(logger, task, candidate.Provider, candidate.Model, latency);
-                var meta = new AiResponseMeta(candidate.Provider, candidate.Model, WasFallback: attempts.Count > 1, IsDeterministicFallback: false, latency, inputTokens, outputTokens);
-                return AiResult<T>.Success(value, meta, attempts);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (OperationCanceledException)
-            {
-                outcome = AiErrorCategory.Transient; // Our own timeout.
-            }
-            catch (AiProviderException ex)
-            {
-                outcome = ex.Category;
-            }
-            catch (JsonException)
-            {
-                outcome = AiErrorCategory.MalformedOutput;
-            }
-#pragma warning disable CA1031 // An adapter bug or network fault must not take the caller down; it counts as Transient.
-            catch (Exception)
-#pragma warning restore CA1031
-            {
-                outcome = AiErrorCategory.Transient;
-            }
+        AiErrorCategory? last = null;
+        var skipped = false;
+        var began = clock.GetTimestamp();
+        var budget = TimeSpan.FromSeconds(Math.Max(options.CurrentValue.Timeouts.OverallSeconds, timeoutSeconds(plan.Candidates[0])));
 
-            var elapsed = (long)clock.GetElapsedTime(started).TotalMilliseconds;
-            attempts.Add(new(candidate.Provider, candidate.Model, outcome, elapsed));
-            LogFailure(logger, task, candidate.Provider, candidate.Model, outcome, elapsed);
-            last = outcome;
-            if (!FallsThrough(outcome))
-                return AiResult<T>.Fail(new(outcome, MessageFor(outcome), attempts));
+        for (var i = 0; i < plan.Candidates.Count; i++)
+        {
+            var candidate = plan.Candidates[i];
+            for (var retried = false; ; retried = true)
+            {
+                var remaining = budget - clock.GetElapsedTime(began);
+                if (remaining <= TimeSpan.Zero)
+                {
+                    LogOutOfTime(logger, task, (long)budget.TotalSeconds);
+                    return AiResult<T>.Fail(new(last ?? AiErrorCategory.Transient, "The AI took too long. Try again in a moment.", attempts));
+                }
+                // Things may have changed since the plan was made, for example another request used the last of the quota.
+                if (health.TryStart(candidate.Provider, candidate.Record) is not null)
+                {
+                    skipped = true;
+                    break;
+                }
+
+                var ownTimeout = TimeSpan.FromSeconds(timeoutSeconds(candidate));
+                var cutShort = remaining < ownTimeout;
+                var started = clock.GetTimestamp();
+                using var timer = new CancellationTokenSource(cutShort ? remaining : ownTimeout, clock);
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
+                AiErrorCategory outcome;
+                TimeSpan? retryAfter = null;
+                var timedOut = false;
+                try
+                {
+                    var (value, inputTokens, outputTokens) = await call(candidate, linked.Token).ConfigureAwait(false);
+                    health.Report(candidate.Provider, candidate.Model, null);
+                    var latency = (long)clock.GetElapsedTime(started).TotalMilliseconds;
+                    var fallback = skipped || candidate.AfterSkipped || attempts.Any(a => a.Provider != candidate.Provider || a.Model != candidate.Model);
+                    attempts.Add(new(candidate.Provider, candidate.Model, null, latency));
+                    LogSuccess(logger, task, candidate.Provider, candidate.Model, latency);
+                    var meta = new AiResponseMeta(candidate.Provider, candidate.Model, fallback, IsDeterministicFallback: false, latency, inputTokens, outputTokens);
+                    return AiResult<T>.Success(value, meta, attempts);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    health.Abandon(candidate.Provider, candidate.Model);
+                    throw;
+                }
+                catch (OperationCanceledException)
+                {
+                    outcome = AiErrorCategory.Transient; // Our own timeout.
+                    timedOut = timer.IsCancellationRequested;
+                }
+                catch (AiProviderException ex)
+                {
+                    outcome = ex.Category;
+                    retryAfter = ex.RetryAfter;
+                }
+                catch (JsonException)
+                {
+                    outcome = AiErrorCategory.MalformedOutput;
+                }
+#pragma warning disable CA1031 // An adapter bug or network fault must not take the caller down; it counts as Transient.
+                catch (Exception)
+#pragma warning restore CA1031
+                {
+                    outcome = AiErrorCategory.Transient;
+                }
+
+                // Running out of the overall time is not the provider's fault.
+                if (timedOut && cutShort) health.Abandon(candidate.Provider, candidate.Model);
+                else health.Report(candidate.Provider, candidate.Model, outcome, retryAfter);
+
+                var elapsed = (long)clock.GetElapsedTime(started).TotalMilliseconds;
+                attempts.Add(new(candidate.Provider, candidate.Model, outcome, elapsed));
+                LogFailure(logger, task, candidate.Provider, candidate.Model, outcome, elapsed);
+                last = outcome;
+                if (!FallsThrough(outcome))
+                    return AiResult<T>.Fail(new(outcome, MessageFor(outcome), attempts));
+
+                var worthRepeating = outcome is AiErrorCategory.Transient or AiErrorCategory.MalformedOutput && !timedOut;
+                if (retried || !worthRepeating || i < plan.Candidates.Count - 1) break;
+                await Task.Delay(TimeSpan.FromMilliseconds(Random.Shared.Next(200, 500)), clock, cancellationToken).ConfigureAwait(false);
+            }
         }
 
-        return AiResult<T>.Fail(new(last, "Every AI provider that could answer failed. Try again in a moment.", attempts));
+        return last is { } category
+            ? AiResult<T>.Fail(new(category, "Every AI provider that could answer failed. Try again in a moment.", attempts))
+            : AiResult<T>.Fail(new(AiErrorCategory.NoProviderAvailable, "No AI provider is available for this right now.", attempts));
     }
 
     /// <summary>Failures another provider might not have. The others are about the request itself and end it.</summary>
@@ -222,6 +287,9 @@ internal sealed partial class AiGateway(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "AI {Task} failed at {Provider}/{Model}: {Outcome} after {LatencyMs} ms")]
     private static partial void LogFailure(ILogger logger, string task, string provider, string model, AiErrorCategory outcome, long latencyMs);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "AI {Task} stopped: the {Seconds} s allowed for the whole request ran out")]
+    private static partial void LogOutOfTime(ILogger logger, string task, long seconds);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "AI {Task} ({DataClass}) has no provider to try: {Exclusions}")]
     private static partial void LogNoCandidate(ILogger logger, string task, DataClass dataClass, string exclusions);

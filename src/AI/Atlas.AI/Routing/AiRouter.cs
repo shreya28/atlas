@@ -3,6 +3,7 @@ using Atlas.AI.Contracts;
 using Atlas.AI.Gateway;
 using Atlas.AI.Policy;
 using Atlas.AI.Registry;
+using Atlas.AI.Resilience;
 using Microsoft.Extensions.Options;
 
 namespace Atlas.AI.Routing;
@@ -26,21 +27,36 @@ public enum ExclusionReason
 
     /// <summary>The provider has no model that can do the task (capabilities, status or the free-only rule).</summary>
     NoSuitableModel,
+
+    /// <summary>It has just failed several times in a row and is being left alone for a moment.</summary>
+    CircuitOpen,
+
+    /// <summary>It is at its limit for the minute, or asked us to wait.</summary>
+    CoolingDown,
+
+    /// <summary>Its daily or longer allowance is used up.</summary>
+    QuotaUsedUp,
 }
 
-public sealed record RouteCandidate(string Provider, string Model, IAiProvider Adapter, ModelRecord Record);
+/// <summary><paramref name="AfterSkipped"/>: a model that should have come first was left out because it is unwell or used up.</summary>
+public sealed record RouteCandidate(string Provider, string Model, IAiProvider Adapter, ModelRecord Record, bool AfterSkipped = false);
 
 public sealed record RouteExclusion(string Provider, ExclusionReason Reason, string Detail);
 
 /// <summary>Who will be tried, in order, and why everyone else was left out.</summary>
-public sealed record RoutePlan(IReadOnlyList<RouteCandidate> Candidates, IReadOnlyList<RouteExclusion> Exclusions);
+public sealed record RoutePlan(IReadOnlyList<RouteCandidate> Candidates, IReadOnlyList<RouteExclusion> Exclusions)
+{
+    /// <summary>Somebody could have answered, but is unwell or used up at the moment.</summary>
+    public bool AnyTemporarilyOut => Exclusions.Any(e => e.Reason is ExclusionReason.CircuitOpen or ExclusionReason.CoolingDown or ExclusionReason.QuotaUsedUp);
+}
 
 /// <summary>
 /// Turns a task into an ordered list of provider and model pairs: the configured provider order, minus providers
-/// that are off, unpaid-for, not allowed to see the data, or without a capable model. Within a provider, Active
-/// models come before Degraded ones. Health and remaining quota join the ordering in AI-M6.
+/// that are off, unpaid-for, not allowed to see the data, or without a capable model, and minus models that
+/// <see cref="ProviderHealth"/> says to leave alone for now. Within a provider, Active
+/// models come before Degraded ones.
 /// </summary>
-public sealed class AiRouter(IOptionsMonitor<AiOptions> options, IModelRegistry registry, IEnumerable<IAiProvider> adapters)
+public sealed class AiRouter(IOptionsMonitor<AiOptions> options, IModelRegistry registry, IEnumerable<IAiProvider> adapters, ProviderHealth health)
 {
     public async Task<RoutePlan> PlanAsync(string task, DataClass dataClass, AiConsent consent, CancellationToken cancellationToken)
     {
@@ -51,6 +67,7 @@ public sealed class AiRouter(IOptionsMonitor<AiOptions> options, IModelRegistry 
         var models = await registry.GetModelsAsync(cancellationToken).ConfigureAwait(false);
         var candidates = new List<RouteCandidate>();
         var exclusions = new List<RouteExclusion>();
+        var skipped = false;
         var route = config.Routing.TryGetValue(task, out var order) ? order : [];
 
         foreach (var providerName in route)
@@ -97,7 +114,16 @@ public sealed class AiRouter(IOptionsMonitor<AiOptions> options, IModelRegistry 
                 exclusions.Add(new(providerName, ExclusionReason.NoSuitableModel, "No active model meets the task's needs" + (provider.FreeModelsOnly ? " among free-tier models." : ".")));
                 continue;
             }
-            candidates.AddRange(suitable.Select(m => new RouteCandidate(adapter.Name, m.ModelId, adapter, m)));
+            foreach (var model in suitable)
+            {
+                if (health.Unavailable(adapter.Name, model) is { } reason)
+                {
+                    exclusions.Add(new(providerName, reason, $"{model.ModelId} is being left alone for now."));
+                    skipped = true;
+                    continue;
+                }
+                candidates.Add(new(adapter.Name, model.ModelId, adapter, model, skipped));
+            }
         }
 
         return new RoutePlan(candidates, exclusions);

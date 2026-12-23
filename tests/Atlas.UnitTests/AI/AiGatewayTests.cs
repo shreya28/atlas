@@ -198,13 +198,13 @@ public sealed class AiGatewayTests
         var h = Build();
         h["Gemini"].Fails(AiErrorCategory.RateLimited);
         h["OpenRouter"].Fails(AiErrorCategory.QuotaExhausted);
-        h["Ollama"].Fails(AiErrorCategory.Transient);
+        h["Ollama"].Fails(AiErrorCategory.Transient).Fails(AiErrorCategory.Transient);
 
         var result = await h.Gateway.CompleteAsync(Itinerary(), Ct);
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Category.Should().Be(AiErrorCategory.Transient);
-        result.Attempts.Select(a => a.Provider).Should().Equal("Gemini", "OpenRouter", "Ollama");
+        result.Attempts.Select(a => a.Provider).Should().Equal(["Gemini", "OpenRouter", "Ollama", "Ollama"], "the last provider gets one retry");
     }
 
     // ---------- Data-class policy ----------

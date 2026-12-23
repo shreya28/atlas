@@ -3,7 +3,7 @@
   "Ai": {
     "Providers": {
       "Gemini": { "Enabled": true, "FreeModelsOnly": true },
-      "OpenRouter": { "Enabled": true, "FreeModelsOnly": true },
+      "OpenRouter": { "Enabled": true, "FreeModelsOnly": true, "SharedQuota": true, "RequestsPerMinute": 20, "RequestsPerDay": 50 },
       "Ollama": { "Enabled": true, "IsLocal": true, "Endpoint": "http://127.0.0.1:11434", "ChatTimeoutSeconds": 120, "EmbeddingTimeoutSeconds": 30 },
       "Grok": { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
     },
@@ -58,6 +58,6 @@
         "Notes": "Local, Apache 2.0, 2.1 GB. The model allows 131,072 tokens; Atlas runs it with 8,192 to save memory, so it serves the private-summary and classify tasks, not itineraries (which need 32,000)."
       }
     ],
-    "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }
+    "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10, "OverallSeconds": 60 }
   }
 }

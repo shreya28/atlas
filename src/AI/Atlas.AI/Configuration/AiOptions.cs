@@ -53,6 +53,15 @@ public sealed class AiProviderOptions
 
     /// <summary>Overrides Ai:Timeouts:EmbeddingSeconds for this provider.</summary>
     public int? EmbeddingTimeoutSeconds { get; init; }
+
+    /// <summary>Requests a minute allowed across all of this provider's models. Limits for one model go in Ai:Models.</summary>
+    public int? RequestsPerMinute { get; init; }
+
+    /// <summary>Requests a day (UTC) allowed across all of this provider's models.</summary>
+    public int? RequestsPerDay { get; init; }
+
+    /// <summary>All of this provider's models draw on one allowance, so when one reports it used up, all of them wait.</summary>
+    public bool SharedQuota { get; init; }
 }
 
 public sealed class AiTimeoutOptions
@@ -60,6 +69,12 @@ public sealed class AiTimeoutOptions
     public int ChatSeconds { get; init; } = 30;
 
     public int EmbeddingSeconds { get; init; } = 10;
+
+    /// <summary>
+    /// The longest one request may take across every provider tried. If the first provider alone is allowed
+    /// longer (a local model), its own timeout is the limit instead.
+    /// </summary>
+    public int OverallSeconds { get; init; } = 60;
 }
 
 public enum StructuredOutputSupport

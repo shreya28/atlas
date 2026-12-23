@@ -24,6 +24,8 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"Ai:Providers:{provider}:ChatTimeoutSeconds must be between 1 and 300.");
             if (p.EmbeddingTimeoutSeconds is < 1 or > 120)
                 errors.Add($"Ai:Providers:{provider}:EmbeddingTimeoutSeconds must be between 1 and 120.");
+            if (p.RequestsPerMinute is < 1 || p.RequestsPerDay is < 1)
+                errors.Add($"Ai:Providers:{provider}: RequestsPerMinute and RequestsPerDay must be at least 1 when set.");
             if (p.MonthlyBudgetUsd < 0)
                 errors.Add($"Ai:Providers:{provider}:MonthlyBudgetUsd cannot be negative.");
             if (p.Endpoint is { } endpoint && endpoint.Scheme is not ("http" or "https"))
@@ -53,6 +55,8 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 errors.Add($"{where}: ModelId is longer than 200 characters.");
             if (model.ContextWindow < 0)
                 errors.Add($"{where}: ContextWindow cannot be negative.");
+            if (model.RequestsPerMinute is < 1 || model.RequestsPerDay is < 1)
+                errors.Add($"{where}: RequestsPerMinute and RequestsPerDay must be at least 1 when set.");
             if (model.EmbeddingDimension is <= 0)
                 errors.Add($"{where}: EmbeddingDimension must be positive when set.");
             // Ollama serves its cloud models through the same local address, so "local" private data would leave the machine.
@@ -69,6 +73,8 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
 
         if (options.Timeouts.ChatSeconds is < 1 or > 300)
             errors.Add("Ai:Timeouts:ChatSeconds must be between 1 and 300.");
+        if (options.Timeouts.OverallSeconds is < 1 or > 600)
+            errors.Add("Ai:Timeouts:OverallSeconds must be between 1 and 600.");
         if (options.Timeouts.EmbeddingSeconds is < 1 or > 120)
             errors.Add("Ai:Timeouts:EmbeddingSeconds must be between 1 and 120.");
 

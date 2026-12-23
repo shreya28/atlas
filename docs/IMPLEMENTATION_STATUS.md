@@ -14,7 +14,60 @@ _Last updated: 2026-12-22_
 | AI-M2 Gemini adapter | ✅ Complete (live check passed) | Technical audit and live check under "AI-M2 verification log" |
 | AI-M3 OpenRouter adapter | 🟡 Merged; the live check is still pending (needs an OpenRouter key) | "AI-M3 verification log" |
 | AI-M4 Ollama adapter and local embeddings | ✅ Complete | "AI-M4 verification log" |
-| M6 – M14, AI-M5 – AI-M9 | ⏳ Not started | – |
+| AI-M6 Routing, fallback, circuit breaker, quotas, sharing | ✅ Complete | "AI-M6 verification log" |
+| M6 – M14, AI-M5, AI-M7 – AI-M9 | ⏳ Not started | – |
+
+## AI-M6 verification log (2026-12-23)
+
+**Status: @@STATUS@@**
+
+### What was built
+
+- `Resilience/ProviderHealth`: circuit breakers, rate-limit pauses and request counts for each provider and model.
+- `Resilience/InFlightRequests`: identical requests that overlap share one call, so a double click costs one request.
+- The router leaves out models that are unwell or used up, with the reason (`CircuitOpen`, `CoolingDown`, `QuotaUsedUp`). The gateway checks again just before each call.
+- An overall time limit for each request, and one retry for the last provider in the chain.
+
+| Rule | Value |
+|---|---|
+| Circuit opens | 5 `Transient` failures in a row within 60 s (timeouts count) |
+| Circuit stays open | 30 s, then one trial call at a time; success closes it, failure reopens it |
+| Pause after `RateLimited` | What the provider asks for (1 s to 1 h), or 30 s |
+| Pause after `QuotaExhausted` | What the provider asks for (up to 24 h), or 1 h; all of the provider's models when `SharedQuota` is on |
+| OpenRouter limits | 20 requests a minute and 50 a day across all free models |
+| Overall time | 60 s (`Ai:Timeouts:OverallSeconds`), or the first provider's own timeout if that is longer |
+| Retry | Once, after 0.2 to 0.5 s, only for the last candidate and only for `Transient` (not a timeout) or `MalformedOutput` |
+
+### Decisions (taken here, recorded for review)
+
+1. **Health is kept in memory, not in the database.** The planned `ai.provider_quota_state` table was not built. After a restart, or with several app instances, counts start again and Atlas may send a request the provider refuses. That refusal starts the pause again, so the cost is one failed call. Revisit in M13, when Redis arrives.
+2. **Asking another provider comes before retrying.** A retry only happens when nobody else is left to ask.
+3. **Bad output never opens a circuit.** `MalformedOutput` can be caused by one person's request, and it should not block everybody else.
+4. **People's own data is never shared between accounts.** Only `Public` requests are shared between people. A guest's own data is never shared at all.
+5. **Finished answers are not cached.** The design allowed it for deterministic tasks, but the only one so far is local embedding, which is cheap, and a cache would hold private text in memory.
+6. **A local model that is down is not a policy refusal.** Private requests then fail with `NoProviderAvailable` ("right now") and still never go to the cloud.
+
+### Known limits
+
+- `TokensPerMinute` is stored but not enforced. No shipped model sets it.
+- Gemini's free limits are not published, so only its own 429 answers pause it.
+- The day count resets at midnight UTC, which may differ from a provider's own reset time.
+- The non-AI fallback (a plan built from the catalogue) belongs to M6. Until then a total outage gives a clear failure.
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 warnings, 0 errors |
+| Unit and architecture tests | Local | **277 and 23 passed**, 33 of them the new fault-injection suite |
+| Integration tests, Release build, EF drift | CI on PR #4 | @@CI@@ |
+| Real providers through the new gateway | Local | Gemini passed; Ollama embeddings passed (3) |
+| Shipped local models in a real container | `Ollama` workflow on PR #4 | @@OLLAMA@@ |
+| Tests can fail | Mutation check | Removing each of four guards (single trial, no blame for our own cut-off, no sharing across accounts, outage is not a policy refusal) failed its test; restored |
+| Flaky tests | Suite run 4 times at once | One flaky test found and fixed, then 4 of 4 runs passed |
+| Secrets | Grep of the change for key patterns | Clean |
+
+This milestone has no user interface, so Playwright and axe were not extended.
 
 ## AI-M4 verification log (2026-12-23)
 

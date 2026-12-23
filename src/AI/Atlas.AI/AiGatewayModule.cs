@@ -3,6 +3,7 @@ using Atlas.AI.Contracts;
 using Atlas.AI.Gateway;
 using Atlas.AI.Persistence;
 using Atlas.AI.Registry;
+using Atlas.AI.Resilience;
 using Atlas.AI.Routing;
 using Atlas.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,8 @@ public static class AiGatewayModule
     {
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IAiConsentReader, NoConsentReader>();
+        services.AddSingleton<ProviderHealth>();
+        services.AddSingleton<InFlightRequests>();
         services.AddSingleton<AiRouter>();
         services.AddSingleton<IAiGateway, AiGateway>();
         return services;

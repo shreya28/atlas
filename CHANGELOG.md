@@ -5,6 +5,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- AI-M6 AI resilience: a failing AI provider is skipped for a while instead of slowing every request, rate limits and daily quotas are respected, identical requests share one call, and each request has an overall time limit.
 - AI-M4 Ollama adapter: private summaries, report sorting and search embeddings run on a local model (`granite4.1:3b` and `nomic-embed-text:v1.5`), with no key. Ollama's cloud models are refused, so local-only data stays on the machine.
 - AI-M4: embedding requests must say whether a text is a document or a search query; providers can have their own timeouts; AI adapters no longer follow redirects.
 - AI-M3 OpenRouter adapter: free (`:free`) models only (`nvidia/nemotron-3.5-super-vl:free`, `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`). A paid model is refused at start-up and before sending, and every request is capped at a price of zero and skips providers that keep prompts. Rate limits, outages and used-up daily allowances fall through to the next provider.

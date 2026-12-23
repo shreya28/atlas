@@ -44,7 +44,7 @@ Each adapter implements `Microsoft.Extensions.AI.IChatClient` (and `IEmbeddingGe
 |---|---|---|---|
 | `Transient` | 5xx, timeouts, connection reset | Yes, ≤ 2 with exponential backoff + jitter, same provider | then fall through to the next provider |
 | `RateLimited` | 429 with `Retry-After` | No retry now | mark the provider cooling-down until `Retry-After`, next provider |
-| `QuotaExhausted` | daily cap reached | **Never** | mark exhausted until the quota window resets (e.g. UTC midnight), next provider |
+| `QuotaExhausted` | daily cap reached | **Never** | pause for as long as the provider says (1 h if it does not say, 24 h at most), next provider |
 | `InvalidRequest` | 400, schema rejected, context too long | **Never** | try a provider whose model has a larger context *only* for context-length errors; otherwise fail fast |
 | `Auth` | 401/403 | Never | disable the provider and raise an admin alert |
 | `ContentFiltered` | safety block | Never | return a user-safe message; no fallback that would get around the safety block |
@@ -56,7 +56,7 @@ Configuration lives in `src/AI/Atlas.AI/ai.json`, which is copied next to the AP
 "Ai": {
   "Providers": {
     "Gemini":     { "Enabled": true,  "FreeModelsOnly": true },
-    "OpenRouter": { "Enabled": true,  "FreeModelsOnly": true },
+    "OpenRouter": { "Enabled": true,  "FreeModelsOnly": true, "SharedQuota": true, "RequestsPerMinute": 20, "RequestsPerDay": 50 },
     "Ollama":     { "Enabled": true,  "IsLocal": true, "Endpoint": "http://127.0.0.1:11434", "ChatTimeoutSeconds": 120, "EmbeddingTimeoutSeconds": 30 },
     "Grok":       { "Enabled": false, "RequiresBudget": true, "MonthlyBudgetUsd": 0, "FreeAllowanceVerified": false }
   },
@@ -68,7 +68,7 @@ Configuration lives in `src/AI/Atlas.AI/ai.json`, which is copied next to the AP
     "embed":              ["Ollama"]
   },
   "Models": [],
-  "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10 }
+  "Timeouts": { "ChatSeconds": 30, "EmbeddingSeconds": 10, "OverallSeconds": 60 }
 }
 ```
 
@@ -91,6 +91,8 @@ The router selects by **task requirements**. For example, `itinerary.generate` n
 **As built (AI-M1):** the table is kept in line with `Ai:Models` in `src/AI/Atlas.AI/ai.json` and is cached for one minute. Ordering is currently configured priority, then Active before Degraded; health and quota join in AI-M6. The registry ships with no models: each adapter milestone adds its own, checked against the provider's documentation. Every provider exclusion has a recorded reason (`Disabled`, `MissingCredentials`, `NeedsBudget`, `NoAdapter`, `Policy`, `NoSuitableModel`), which the admin view (AI-M9) will show. See docs/IMPLEMENTATION_STATUS.md, "AI-M1 verification log", for the decisions taken.
 
 ## 4. Routing, fallback and resilience (AI-M6)
+
+This section is the design. What was built, with the exact limits and the differences (one retry for the last candidate only, health kept in memory, no cache of finished answers, non-AI fallback left to M6), is in docs/IMPLEMENTATION_STATUS.md, "AI-M6 verification log".
 
 ```
 for candidate in router.Candidates(task):          # excludes: disabled, circuit-open, quota-exhausted, cooling-down,

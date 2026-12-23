@@ -74,6 +74,9 @@ public sealed class AiConfigurationTests
     [InlineData("Ai:Models:2:ModelId", "nvidia/nemotron-3.5-super-vl", "without it the model is billed")]
     [InlineData("Ai:Models:6:ModelId", "gpt-oss:120b-cloud", "off this machine")]
     [InlineData("Ai:Providers:Ollama:ChatTimeoutSeconds", "301", "ChatTimeoutSeconds")]
+    [InlineData("Ai:Timeouts:OverallSeconds", "0", "OverallSeconds")]
+    [InlineData("Ai:Providers:OpenRouter:RequestsPerDay", "0", "RequestsPerDay")]
+    [InlineData("Ai:Models:0:RequestsPerMinute", "-1", "RequestsPerMinute")]
     [InlineData("Ai:Providers:Ollama:EmbeddingTimeoutSeconds", "0", "EmbeddingTimeoutSeconds")]
     public void Dangerous_or_broken_settings_stop_the_app_at_start_up(string key, string value, string message)
     {

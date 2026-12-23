@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, Luggage } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Luggage, Sparkles } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { CollectionPicker } from '@/components/destinations/CollectionPicker'
 import { PlaceCard, PlaceGrid } from '@/components/destinations/PlaceCard'
@@ -65,6 +65,11 @@ export function DestinationPage() {
             <Button asChild variant="secondary">
               <Link to={`/trips/new?place=${encodeURIComponent(place.slug)}`}>
                 <Luggage aria-hidden /> Plan a trip here
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link to={`/planner?place=${encodeURIComponent(place.slug)}`}>
+                <Sparkles aria-hidden /> Get a day-by-day plan
               </Link>
             </Button>
           </div>

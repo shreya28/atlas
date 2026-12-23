@@ -19,6 +19,7 @@ public static class TripsModule
             .UseTripsPostgres(connectionString)
             .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
         services.AddScoped<DocumentStore>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.ITripDrafts, TripDrafts>();
         services.AddScoped<ReminderDispatcher>();
         services.AddHostedService<ReminderWorker>();
         services.AddScoped<IPersonalDataContributor, TripsPersonalData>();

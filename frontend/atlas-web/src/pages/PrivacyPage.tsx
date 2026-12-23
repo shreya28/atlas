@@ -30,7 +30,8 @@ export function PrivacyPage() {
                   Trips you plan: their dates, places, day plans, stays and journeys with any booking references, packing lists, reminders, and
                   documents you upload such as tickets or visas.
                 </li>
-                <li>When you agreed to these terms and this notice, and which version.</li>
+                <li>Plans you make in the trip planner: what you asked for, the plan and its changes, your chat about it, and when AI was used.</li>
+                <li>When you agreed to these terms and this notice, and to the use of AI, and which version.</li>
                 <li>Security records of sign-ins and account changes. We keep a scrambled code instead of your network address.</li>
               </ul>
             </section>
@@ -56,6 +57,18 @@ export function PrivacyPage() {
                 account, and your saved and visited places are drawn by your browser, not sent to them.
               </p>
             </section>
+            <section id="ai">
+              <h2>AI in the trip planner</h2>
+              <p>
+                If you agree, the planner sends your destination, dates, number of travellers, budget, interests, notes, plan and chat messages
+                to outside AI companies, only to make or change your plan. Their servers may be outside India. They may keep what we send, use
+                it to improve their services, and have people read it. We don’t send your name, email address or account.
+              </p>
+              <p>
+                This is for people aged 18 or over, and it’s your choice: without it you can still make plans from our own catalogue. You can
+                stop at any time in Settings. That ends any further sending, but we can’t call back what was already sent.
+              </p>
+            </section>
             <section>
               <h2>Trip documents</h2>
               <p>
@@ -74,7 +87,7 @@ export function PrivacyPage() {
               <h2>Your choices</h2>
               <ul>
                 <li>Download a copy of your data at any time from Settings.</li>
-                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, trips with their documents and reminders, and sign-in straight away.</li>
+                <li>Delete your account from Settings. This removes your profile, photo, preferences, saved and visited places, collections, plans, trips with their documents and reminders, and sign-in straight away.</li>
               </ul>
             </section>
             <section id="terms">

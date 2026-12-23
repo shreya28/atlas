@@ -71,6 +71,11 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
             await trips.Database.MigrateAsync();
         }
 
+        await using (var planner = new Atlas.Modules.Planner.Persistence.PlannerDbContext(Options<Atlas.Modules.Planner.Persistence.PlannerDbContext>(o => Atlas.Modules.Planner.PlannerModule.UsePlannerPostgres(o, ConnectionString))))
+        {
+            await planner.Database.MigrateAsync();
+        }
+
         await using (var ai = new Atlas.AI.Persistence.AiDbContext(Options<Atlas.AI.Persistence.AiDbContext>(o => Atlas.AI.AiGatewayModule.UseAiPostgres(o, ConnectionString))))
         {
             await ai.Database.MigrateAsync();
@@ -104,6 +109,7 @@ public sealed class AtlasApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // High enough that the suite never trips it; one test lowers it to prove the limit works.
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "10000");
         builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");
+        builder.UseSetting("RateLimiting:PlannerAiPermitPerMinute", "10000");
         // Check the session's security stamp on every request so revocation tests are deterministic.
         builder.UseSetting("Auth:SessionRevalidationInterval", "00:00:00");
         // Tests send due reminders themselves (ReminderDispatcher), so the timer stays off.

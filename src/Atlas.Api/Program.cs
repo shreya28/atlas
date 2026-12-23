@@ -8,6 +8,8 @@ using Atlas.Infrastructure.Persistence;
 using Atlas.Infrastructure.Persistence.Platform;
 using Atlas.Modules.Destinations;
 using Atlas.Modules.Destinations.Persistence;
+using Atlas.Modules.Planner;
+using Atlas.Modules.Planner.Persistence;
 using Atlas.Modules.Trips;
 using Atlas.Modules.Trips.Persistence;
 using Atlas.Modules.Identity;
@@ -44,14 +46,16 @@ builder.Services.AddDestinationsModule(connectionString);
 builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
 builder.Services.AddTripsModule(connectionString);
 builder.EnrichNpgsqlDbContext<TripsDbContext>();
+builder.Services.AddPlannerModule(builder.Configuration, connectionString);
+builder.EnrichNpgsqlDbContext<PlannerDbContext>();
 
-// ---- AI Gateway (AI-M1): no provider adapters yet, so every AI request ends in a clear "no provider" result ----
+// ---- AI Gateway: after the modules, so that the planner's consent reader is the one it uses ----
 builder.Configuration.AddAtlasAiSettings();
 builder.Services.AddAiGateway(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -129,6 +133,7 @@ v1.MapMetaEndpoints();
 v1.MapIdentityEndpoints();
 v1.MapDestinationsEndpoints();
 v1.MapTripsEndpoints();
+v1.MapPlannerEndpoints();
 
 app.MapDefaultEndpoints();
 

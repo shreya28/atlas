@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Download, LoaderCircle, LogOut, Trash2 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
@@ -10,6 +10,7 @@ import { FormMessage, SelectField, TextField } from '@/components/forms/fields'
 import { Button } from '@/components/ui/button'
 import { apiSend } from '@/lib/api'
 import { applyServerErrors, describeError, newPassword } from '@/lib/forms'
+import { plannerKey, usePlannerStatus } from '@/lib/planner'
 import { currencies, travelStyles, useSession, useSetSession, type DistanceUnit, type Me } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
@@ -43,6 +44,7 @@ export function AccountSettings() {
   return (
     <>
       <PreferencesSection me={me} key={`prefs-${me.id}`} />
+      <AiSection />
       <PasswordSection />
       <SessionsSection />
       <DataSection />
@@ -149,6 +151,34 @@ function PreferencesSection({ me }: { me: Me }) {
           </p>
         </div>
       </form>
+    </Section>
+  )
+}
+
+/* -------------------------------------- AI ------------------------------------ */
+
+function AiSection() {
+  const queryClient = useQueryClient()
+  const status = usePlannerStatus()
+  const withdraw = useMutation({
+    mutationFn: () => apiSend('DELETE', '/api/v1/planner/consent'),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...plannerKey, 'status'] }),
+  })
+  return (
+    <Section id="ai" title="AI and your trips" intro="Whether the trip planner may send your trip details to outside AI companies.">
+      {status.isError || withdraw.isError ? (
+        <div className="mb-4">
+          <FormMessage tone="error">{describeError(withdraw.error ?? status.error)}</FormMessage>
+        </div>
+      ) : null}
+      <p role="status" className="text-ink">
+        {status.data ? (status.data.hasConsent ? 'You allow this. You can stop it now; your plans stay.' : 'Off. Nothing is sent. The planner asks you before it uses AI.') : ''}
+      </p>
+      {status.data?.hasConsent && (
+        <Button variant="secondary" className="mt-4" onClick={() => withdraw.mutate()} disabled={withdraw.isPending}>
+          {withdraw.isPending && <Spinner />} Stop using AI for my trips
+        </Button>
+      )}
     </Section>
   )
 }

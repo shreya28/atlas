@@ -23,6 +23,8 @@ builder.Services.AddDbContext<DestinationsDbContext>(o => o.UseDestinationsPostg
 builder.EnrichNpgsqlDbContext<DestinationsDbContext>();
 builder.Services.AddDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>(o => Atlas.Modules.Trips.TripsModule.UseTripsPostgres(o, connectionString));
 builder.EnrichNpgsqlDbContext<Atlas.Modules.Trips.Persistence.TripsDbContext>();
+builder.Services.AddDbContext<Atlas.Modules.Planner.Persistence.PlannerDbContext>(o => Atlas.Modules.Planner.PlannerModule.UsePlannerPostgres(o, connectionString));
+builder.EnrichNpgsqlDbContext<Atlas.Modules.Planner.Persistence.PlannerDbContext>();
 builder.Configuration.AddAtlasAiSettings();
 builder.Services.AddAiRegistrySeeding(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();

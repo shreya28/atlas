@@ -1,0 +1,36 @@
+# Each alert is something a person has to act on. README.md says what to do about each.
+groups:
+  - name: atlas
+    rules:
+      - alert: AtlasNotRunning
+        expr: absent_over_time(atlas_health_status{job="atlas-api"}[5m])
+        for: 2m
+        annotations: { summary: "The Atlas API has sent no numbers for 5 minutes. It has probably stopped." }
+      - alert: AtlasUnhealthy
+        expr: min by (check) (atlas_health_status{job="atlas-api"}) < 1
+        for: 5m
+        annotations: { summary: "Atlas reports a problem with: {{ $labels.check }}" }
+      - alert: AtlasErrors
+        expr: >
+          sum(rate(http_server_request_duration_seconds_count{job="atlas-api",http_response_status_code=~"5.."}[10m]))
+          / sum(rate(http_server_request_duration_seconds_count{job="atlas-api"}[10m])) > 0.02
+          and sum(increase(http_server_request_duration_seconds_count{job="atlas-api",http_response_status_code=~"5.."}[10m])) > 5
+        for: 5m
+        annotations: { summary: "{{ $value | humanizePercentage }} of requests fail." }
+      - alert: AtlasSlow
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job="atlas-api",http_route!~".*(hubs|assistant|planner|plans|media).*"}[15m]))) > 2
+        for: 15m
+        annotations: { summary: "One request in twenty takes longer than {{ $value | humanizeDuration }}." }
+      - alert: BackupMissing
+        expr: time() - max(atlas_backup_last_success_timestamp_seconds) > 26 * 3600 or absent(atlas_backup_last_success_timestamp_seconds)
+        for: 30m
+        annotations: { summary: "There is no backup from the last 26 hours." }
+      - alert: DiskNearlyFull
+        expr: min by (device) (node_filesystem_avail_bytes{job="server",fstype=~"ext[234]|xfs|btrfs|zfs",mountpoint!~"/boot.*"} / node_filesystem_size_bytes{job="server",fstype=~"ext[234]|xfs|btrfs|zfs",mountpoint!~"/boot.*"}) < 0.15
+        for: 10m
+        annotations: { summary: "Only {{ $value | humanizePercentage }} of the disk {{ $labels.device }} is free." }
+      - alert: MemoryNearlyFull
+        expr: node_memory_MemAvailable_bytes{job="server"} / node_memory_MemTotal_bytes{job="server"} < 0.1
+        for: 15m
+        annotations: { summary: "Only {{ $value | humanizePercentage }} of the memory is free." }

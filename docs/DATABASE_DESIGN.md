@@ -115,7 +115,7 @@ Replaces the first design (`ai_conversations`, `ai_messages`, `generated_itinera
 - `provider_spend` (AI-M5, as built): provider varchar(40), month date (first day, UTC), spent_usd numeric(19,10) ≥ 0, updated_at; PK (provider, month). Holds settled costs plus the worst case of calls not settled yet
 - `usage_records` (AI-M9, as built, migration `UsageRecords`): id PK; request_id; at; task, feature; provider and model (both null, or neither); outcome; latency_ms; input_tokens, output_tokens null; cost_usd numeric(19,10) null (unknown); is_final, **unique (request_id) where is_final**; was_fallback. Index (at), (request_id). Nothing about the person. Deleted after 90 days, so there are no partitions
 - `evaluation_results` (AI-M9): id PK; run_id, scenario, unique together; suite, at (index); provider, model null; outcome; latency_ms; scores jsonb
-- `provider_quota_state`: **not built.** AI-M6 keeps limits in memory (see "AI-M6 verification log"); revisit in M13
+- `provider_quota_state`: **not built.** AI-M6 keeps limits in memory (see "AI-M6 verification log"); with one API process (ADR-0011) that is enough
 - Search index (AI-M7, as built, migration `AiSearchIndex`, extension `vector`). All of it can be rebuilt from the modules' own tables:
   - `documents`: id PK; source varchar(40), item_id, **unique (source, item_id)**; owner_id null (null means published); stamp varchar(100) (changes when the text does); indexed_at. Index (owner_id, source)
   - `chunks`: id PK; document_id → `documents` (cascade), ordinal, unique together; heading, text; words tsvector (title A, context B, text)
@@ -209,4 +209,6 @@ erDiagram
 
 ## 5. Backups (M13)
 
-Azure Flexible Server automated backups (point-in-time restore, 7–35 days), plus a weekly logical `pg_dump` to cold Blob storage. A restore drill is documented and run once before launch.
+A nightly `pg_dump` together with the uploaded files, encrypted with a key that need not stay on the server, kept for 14 days. `./atlas check-backup` restores one beside the real database and `./atlas restore` swaps it in, keeping what was there; both run in CI on every change. Up to a day of data can be lost, and all of it if the backups are not copied off the server. See [infrastructure/production](../infrastructure/production/README.md).
+
+In production the API signs in as `atlas_app`, which can read and change rows but not tables, accounts or server files. Only migrations and backups use the owner.

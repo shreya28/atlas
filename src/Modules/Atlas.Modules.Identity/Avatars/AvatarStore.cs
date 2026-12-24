@@ -1,55 +1,21 @@
 using Atlas.SharedKernel.Domain;
-using Azure;
-using Azure.Storage.Blobs;
-using Azure.Storage.Blobs.Models;
+using Atlas.SharedKernel.Files;
 
 namespace Atlas.Modules.Identity.Avatars;
 
-/// <summary>Avatars in a private blob container. They are only ever served through the API, after an access check.</summary>
-internal sealed class AvatarStore(BlobServiceClient blobs)
+/// <summary>Private profile pictures. They are only ever served through the API, after an access check.</summary>
+internal sealed class AvatarStore(IFileStore files)
 {
-    private const string ContainerName = "avatars";
-
-    private BlobContainerClient Container => blobs.GetBlobContainerClient(ContainerName);
+    private const string Area = "avatars";
 
     public async Task<string> SaveAsync(Guid userId, byte[] webp, CancellationToken ct)
     {
-        await Container.CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: ct).ConfigureAwait(false);
         var name = $"{userId}/{Ids.New()}.webp";
-        await Container.GetBlobClient(name).UploadAsync(
-            BinaryData.FromBytes(webp),
-            new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = "image/webp" } },
-            ct).ConfigureAwait(false);
+        await files.SaveAsync(Area, name, webp, "image/webp", ct).ConfigureAwait(false);
         return name;
     }
 
-    public async Task<byte[]?> ReadAsync(string name, CancellationToken ct)
-    {
-        try
-        {
-            var result = await Container.GetBlobClient(name).DownloadContentAsync(ct).ConfigureAwait(false);
-            return result.Value.Content.ToArray();
-        }
-        catch (RequestFailedException ex) when (ex.Status == 404)
-        {
-            return null;
-        }
-    }
+    public Task<byte[]?> ReadAsync(string name, CancellationToken ct) => files.ReadAsync(Area, name, ct);
 
-    public async Task DeleteAsync(string? name, CancellationToken ct)
-    {
-        if (name is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await Container.GetBlobClient(name).DeleteIfExistsAsync(cancellationToken: ct).ConfigureAwait(false);
-        }
-        catch (RequestFailedException ex) when (ex.Status == 404)
-        {
-            // Container never created: nothing to delete.
-        }
-    }
+    public Task DeleteAsync(string? name, CancellationToken ct) => name is null ? Task.CompletedTask : files.DeleteAsync(Area, name, ct);
 }

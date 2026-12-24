@@ -1,0 +1,21 @@
+# Only what the images need. Secrets and build output must never reach an image.
+**
+!Directory.Build.props
+!Directory.Packages.props
+!global.json
+!.editorconfig
+!src/**
+!frontend/atlas-web/**
+!infrastructure/production/Caddyfile
+!infrastructure/production/backup.sh
+!infrastructure/production/caddy/**
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+frontend/atlas-web/e2e
+**/.env*
+**/*.pfx
+**/appsettings.*.local.json

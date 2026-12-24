@@ -27,8 +27,7 @@ flowchart LR
     SK[SharedKernel / BuildingBlocks]
   end
   PG[(PostgreSQL 18<br/>PostGIS · pgvector)]
-  RD[(Redis)]
-  BL[(Blob storage<br/>Azurite / Azure)]
+  BL[(Uploaded files<br/>Azurite in dev, a folder in production)]
   EXT[External APIs<br/>weather · FX · geo · LLMs]
   WEB -- HTTPS + cookies --> EP
   WEB <-- WebSocket --> EP
@@ -37,7 +36,6 @@ flowchart LR
   GW --> EXT
   TI --> EXT
   Modules --> PG
-  Modules --> RD
   MEM --> BL
 ```
 
@@ -119,14 +117,14 @@ ATLAS/
       Atlas.Modules.Notifications/
   tests/
     Atlas.UnitTests/              domain + application logic (fast, no I/O)
-    Atlas.IntegrationTests/       API + real Postgres/Redis via Testcontainers
+    Atlas.IntegrationTests/       API + real Postgres via Testcontainers
     Atlas.ArchitectureTests/      boundary rules
   frontend/atlas-web/             React SPA
     src/app/ (router, providers)  src/features/<module>/  src/components/ui/ (shadcn, restyled)
     src/design/ (tokens, typography, motion presets)  src/lib/ (api client, query keys)  e2e/ (Playwright)
   infrastructure/
     docker/                       compose.yaml (profiles: core, ai, observability), Postgres init SQL
-    azure/                        Bicep / azd (M13)
+    production/                   One server with Docker: images, HTTPS, monitoring, backups (M13)
   docs/                           this documentation + adr/
   .github/workflows/              CI (M1 onward, full pipeline at M13)
   .env.example  Directory.Build.props  Directory.Packages.props  global.json  Atlas.slnx

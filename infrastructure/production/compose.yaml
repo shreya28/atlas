@@ -1,0 +1,234 @@
+# Atlas on one server (ADR-0011). Use it through ./atlas, which also makes the secrets; README.md explains everything.
+name: ${ATLAS_PROJECT:-atlas-production}
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+x-build: &build
+  context: ../..
+  dockerfile: infrastructure/production/Dockerfile
+  args: { UPDATES: "${UPDATES:-}" }
+
+services:
+  web:
+    <<: *common
+    image: atlas-web:${ATLAS_VERSION:-latest}
+    build: { <<: *build, target: web }
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?run ./atlas setup}
+    volumes: [caddy-data:/data, caddy-config:/config]
+    networks: [front]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "443"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    <<: *common
+    image: atlas-api:${ATLAS_VERSION:-latest}
+    build: { <<: *build, target: api }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: ${DOMAIN};localhost
+      App__PublicUrl: https://${DOMAIN}${PUBLIC_PORT_SUFFIX:-}
+      Proxy__Networks__0: ${FRONT_SUBNET:-172.31.250.0/24}
+      ConnectionStrings__atlas: Host=postgres;Database=atlas;Username=atlas_app;Password=${APP_DB_PASSWORD:?run ./atlas setup};Maximum Pool Size=50;GSS Encryption Mode=Disable
+      Files__Path: /files
+      DataProtection__CertificatePath: /run/secrets/data-protection.pfx
+      DataProtection__CertificatePassword: ${CERTIFICATE_PASSWORD:?run ./atlas setup}
+      Audit__IpHashKey: ${IP_HASH_KEY:?run ./atlas setup}
+      Email__Host: ${EMAIL_HOST:?fill in EMAIL_HOST in .env}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__From: ${EMAIL_FROM:?fill in EMAIL_FROM in .env}
+      Email__UseStartTls: ${EMAIL_TLS:-true}
+      Ai__Providers__Gemini__ApiKey: ${GEMINI_API_KEY:-}
+      Ai__Providers__OpenRouter__ApiKey: ${OPENROUTER_API_KEY:-}
+      # Search by meaning needs Ollama; without it Atlas searches by words.
+      Ai__Providers__Ollama__Enabled: ${OLLAMA_ENABLED:-false}
+      Ai__Providers__Ollama__Endpoint: ${OLLAMA_URL:-http://ollama:11434}
+      OTEL_SERVICE_NAME: atlas-api
+      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://prometheus:9090/api/v1/otlp/v1/metrics
+      # Memory the server can use elsewhere is worth more here than a little speed.
+      DOTNET_gcServer: "0"
+    volumes:
+      - files:/files
+      - ./secrets/data-protection.pfx:/run/secrets/data-protection.pfx:ro
+    networks: [front, data]
+    read_only: true
+    tmpfs: ["/tmp:size=512m"]
+    cap_drop: [ALL]
+    mem_limit: ${API_MEMORY:-1g}
+    stop_grace_period: 40s
+    healthcheck:
+      # The image has no curl; bash can open a connection itself.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrations: { condition: service_completed_successfully }
+
+  migrations:
+    <<: *common
+    restart: "no"
+    image: atlas-migrations:${ATLAS_VERSION:-latest}
+    build: { <<: *build, target: migrations }
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ConnectionStrings__atlas: Host=postgres;Database=atlas;Username=atlas;Password=${POSTGRES_PASSWORD:?run ./atlas setup};GSS Encryption Mode=Disable
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+      AppAccount__Name: atlas_app
+      AppAccount__Password: ${APP_DB_PASSWORD}
+    networks: [data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    <<: *common
+    image: atlas-postgres:18
+    build: ../docker/postgres
+    # See the note in infrastructure/docker/compose.yaml.
+    init: true
+    command: ["postgres", "-c", "shared_buffers=${POSTGRES_BUFFERS:-256MB}", "-c", "log_min_duration_statement=1000"]
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: atlas
+    volumes: [postgres:/var/lib/postgresql]
+    networks: [data]
+    mem_limit: ${POSTGRES_MEMORY:-1g}
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "atlas", "-d", "atlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+      start_interval: 2s
+
+  backup:
+    <<: *common
+    image: atlas-backup:${ATLAS_VERSION:-latest}
+    build: { <<: *build, target: backup }
+    init: true
+    environment:
+      PGHOST: postgres
+      PGUSER: atlas
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-21}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - files:/files
+      - ${BACKUP_FOLDER:-./backups}:/backups
+      - ./secrets/backup-recipient.txt:/run/secrets/backup-recipient.txt:ro
+      - metrics-files:/metrics
+    networks: [data]
+    mem_limit: 256m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  prometheus:
+    <<: *common
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    # Only this computer itself can open it: it has no sign-in.
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9091}:9090"]
+    networks: [data, monitoring]
+    cap_drop: [ALL]
+    mem_limit: 256m
+
+  alertmanager:
+    <<: *common
+    image: prom/alertmanager:v0.35.1
+    configs:
+      - { source: alertmanager, target: /etc/alertmanager/alertmanager.yml }
+    networks: [monitoring]
+    cap_drop: [ALL]
+    mem_limit: 64m
+
+  node-exporter:
+    <<: *common
+    image: prom/node-exporter:v1.13.1
+    command:
+      - --path.rootfs=/host
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.filesystem
+      - --collector.textfile
+      - --collector.textfile.directory=/metrics
+    volumes: ["/:/host:ro", "metrics-files:/metrics:ro"]
+    networks: [monitoring]
+    cap_drop: [ALL]
+    mem_limit: 64m
+
+configs:
+  alertmanager:
+    content: |
+      global:
+        smtp_smarthost: '${EMAIL_HOST}:${EMAIL_PORT:-587}'
+        smtp_from: '${EMAIL_FROM}'
+        smtp_auth_username: '${EMAIL_USERNAME:-}'
+        smtp_auth_password: '${EMAIL_PASSWORD:-}'
+        smtp_require_tls: ${EMAIL_TLS:-true}
+      route:
+        receiver: operator
+        group_by: [alertname]
+        group_wait: 30s
+        repeat_interval: 12h
+      receivers:
+        - name: operator
+          email_configs:
+            - to: '${ALERT_EMAIL:?fill in ALERT_EMAIL in .env}'
+              send_resolved: true
+
+networks:
+  # The API believes the visitor's address only from this network (Proxy__Networks), so its range is fixed.
+  front:
+    ipam:
+      config: [{ subnet: "${FRONT_SUBNET:-172.31.250.0/24}" }]
+  # No way to the internet.
+  data: { internal: true }
+  # For sending alerts by email.
+  monitoring:
+
+volumes:
+  postgres:
+  files:
+  caddy-data:
+  caddy-config:
+  prometheus:
+  metrics-files:

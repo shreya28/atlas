@@ -4,7 +4,7 @@ _Last updated: 2026-12-24_
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| M0 Discovery & architecture | ✅ Complete (approved) | Docs and 10 ADRs in `docs/` |
+| M0 Discovery & architecture | ✅ Complete (approved) | Docs and 10 ADRs in `docs/` (an eleventh came with M13) |
 | M1 Foundation & design system | ✅ Complete, with one open item (below) | Test runs listed under "M1 verification log" |
 | M2 Auth & profiles | ✅ Complete | Test runs listed under "M2 verification log" |
 | M3 Destinations | ✅ Complete | Technical and feature audits under "M3 verification log" |
@@ -26,7 +26,56 @@ _Last updated: 2026-12-24_
 | AI-M8 Bounded agents and trip assistant | ✅ Complete | "AI-M8 verification log" |
 | M12 Statistics and achievements | ✅ Complete | "M12 verification log" |
 | AI-M9 AI usage records, dashboard and evaluation | ✅ Complete | "AI-M9 verification log" |
-| M13 – M14 | ⏳ Not started | – |
+| M13 Production engineering | ✅ Complete; not deployed anywhere | "M13 verification log" |
+| M14 Performance and final quality | ⏳ Not started | – |
+
+## M13 verification log (2026-12-24)
+
+**Status: complete, not deployed anywhere.** Atlas can be started on any Linux server with Docker, with HTTPS, monitoring and encrypted backups. It has run so on the development machine and in CI, not yet on a real server. How it works is in [ADR-0011](adr/0011-one-server.md), how to use it in [infrastructure/production/README.md](../infrastructure/production/README.md).
+
+### Decisions (taken here, recorded for review)
+
+1. **One server and any host, not Azure.** Nothing was bought and no account is needed.
+2. **No Redis.** Nothing in the code used it.
+3. **Uploaded files are kept on the server's disk.** Azure's storage still works, and development uses it.
+4. **Emails wait in the database, encrypted,** and are tried for almost a day.
+5. **The API's database account can change rows but not tables.** Only the migrations use the owner's account.
+6. **Prometheus and Alertmanager without Grafana,** to save memory.
+7. **The web server is compiled here,** so that security fixes needn't wait for its next release.
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 errors |
+| Unit and architecture tests | Local | **477 and 57 passed** |
+| All integration tests, against real PostgreSQL, storage and mail | Local, in two halves | **229 passed**, 1 skipped (search with the local AI model; nothing changed there) |
+| Migrations match the model | `PlatformDbContext` | Yes |
+| Whole setup from nothing: website, what must not be reachable, sign-up by email, visitors' real addresses, restart, backup, check and restore, monitoring | `test-stack.sh`, local | Passed |
+| Browser tests against the production setup, with its security policy | Local, desktop and phone | **233 passed**, 8 skipped. The map's speed test failed, was corrected (below) and passed |
+| The same for the pages anybody can open, on the final images | CI, on each push | See CI |
+| The real map under the security policy | Local, desktop | 25 responses from the tile service, nothing blocked |
+| Serious known vulnerabilities with a fix, in the four images | Trivy, local | None, after the fixes below |
+| Frontend types, lint, unit tests | Local | clean; **109 passed** |
+| Known vulnerabilities in packages | `npm audit`, `dotnet list package --vulnerable` | None |
+
+### Found and fixed during the audit
+
+- **Every page logged an error in production only.** The build wrote one small font into the stylesheet, and the security policy refuses that. Fonts now always stay files. CI opens the pages of the production setup in a browser, so this can't come back unnoticed.
+- **Serious known vulnerabilities in the web server's image,** although it was the newest release. See decision 7. The backup image lost a helper program it never used, for the same reason.
+- **The API's figures never reached the monitoring.** The exporter ignored its setting without a word. The stack test now asks for them.
+- **A failed backup left unencrypted copies behind.** They are now removed whatever happens, and a test checks it.
+- **Security updates of the systems underneath would have stopped.** Docker reuses the result of an update step for ever. It now runs again every week.
+- **The images of the app were 1 GB each,** half of it libraries for Windows, macOS and others. They are now 0.4 GB.
+- **One of the new tests failed on a busy computer.** It opened a new database connection for every step. It now reuses them, as the app does.
+- **The map's speed test measured the recording of the test as well.** With it, 26 to 29 frames per second; without, 48 to 51, the same for the plain build and for production. The limit of 30 is unchanged.
+
+### Known limits
+
+- **Up to a day of data can be lost** with the server, and all of it if nobody copies the backups elsewhere. The copying is up to whoever runs the server.
+- One server means a short break at each update, and no takeover when it fails.
+- Nobody outside is told when the whole server is down. That needs a check from elsewhere.
+- The database's own image isn't scanned for vulnerabilities. Only the other containers can reach it.
 
 ## AI-M9 verification log (2026-12-24)
 
@@ -54,6 +103,7 @@ _Last updated: 2026-12-24_
 | Frontend types, lint, unit tests | Local | clean; **109 passed** |
 | Browser tests of the dashboard, community, planner and shell, axe in both themes | Local, 4 screen sizes | **172 passed**, 4 skipped. One needed a second run: two halves running at once picked up each other’s guide, so the test now opens its own |
 | Screens | Local, looked at, with invented records | Desktop and phone, light and dark |
+| CI | [Pull request 15](https://github.com/shreya28/atlas/pull/15) and `main` | Passed |
 
 ### Found and fixed during the audit
 
@@ -66,7 +116,7 @@ _Last updated: 2026-12-24_
 
 - **No prompt can rule out hidden orders for good.** What limits the harm: the AI can only suggest text for a plan its owner sees, unknown places aren't marked as verified, and the assistant's changes wait for a yes.
 - Six scenarios show large faults, not small differences between models. Scores vary from run to run.
-- State and calls today are those of the server that answers, since it started. With several servers they differ (M13).
+- State and calls today are those of the server that answers, since it started. With several servers they would differ; since M13 Atlas is planned for one.
 - The quality of search isn't on the dashboard. Its own test measures it (`ollama.yml`).
 
 ## M12 verification log (2026-12-23)
@@ -310,7 +360,7 @@ The limits were set with these same questions, so real use may do somewhat worse
 - The model is mainly for English. Text in Tamil, Hindi and other languages is found by its exact words.
 - Unrelated questions sometimes return something: "cricket world cup final score" found 3 of the 32 memories.
 - Without Ollama, search compares words only, and the page says so.
-- Azure's PostgreSQL needs the `vector` extension allowed before M13.
+- The database needs the `vector` extension. The production image has it (M13).
 - CI has no running API, so the browser tests for search run only locally.
 
 ### Technical audit
@@ -521,7 +571,7 @@ The four failures:
 
 ### Known limits
 
-- Presence and live messages know only one API instance. Running several needs a shared backplane (M13).
+- Presence and live messages know only one API instance. Running several needs a shared backplane. M13 plans for one (ADR-0011).
 - An open live connection lasts until its session cookie expires, even if the session is revoked elsewhere. It carries only trip ids and area names; reading anything needs a valid session.
 - The limits on people and messages are checked before writing, so simultaneous requests can pass them by a few.
 - Ownership can't be handed over, and packing items have no assignee.
@@ -1027,7 +1077,7 @@ Security review:
 - DPDP: visited places are in "Download my data" and erased with the account (tested). The privacy notice now lists saved, collected and visited places and explains the map tiles (below). Its version moved to 2026-12-21, so new sign-ups record consent to this text.
 - Third party at runtime: the browser fetches map tiles from OpenFreeMap. That shows them the visitor's network address and the map area, nothing about the account; saved and visited places are drawn locally. No key, no cost.
 - Wikidata is used only by the offline seed tool (`tools/seed/fetch-attractions.mjs`), which sends place coordinates and nothing personal.
-- For M13: the SPA needs a CSP allowing `https://tiles.openfreemap.org` (connect-src, img-src) and `worker-src 'self' blob:`, and must serve `.mjs` as JavaScript (recorded in ADR-0007).
+- Done in M13: the SPA needs a CSP allowing `https://tiles.openfreemap.org` (connect-src, img-src) and `worker-src 'self' blob:`, and must serve `.mjs` as JavaScript (recorded in ADR-0007).
 
 ### Feature audit
 
@@ -1144,7 +1194,7 @@ What the tests prove (selected):
 
 - Under the full parallel E2E load on this machine, one Azurite blob health check timed out (14.7 s) and was reported unhealthy once; no user request failed. Local emulator latency, kept on watch for M13 performance work.
 
-- Account emails are queued in memory with retries (1 s, 5 s, 20 s). An email queued when the API crashes is lost; the person can ask for another link. Durable delivery through the outbox arrives in M13.
+- Account emails are queued in memory with retries (1 s, 5 s, 20 s). An email queued when the API crashes is lost; the person can ask for another link. Solved in M13: emails now wait in the database.
 - `home_city` is free text until destinations exist (M3).
 - The privacy notice and terms are a **draft** marked as such on the page, with a `[CONFIRM: grievance officer]` placeholder. They need legal review before public launch.
 
@@ -1183,7 +1233,7 @@ What the tests prove (selected):
 ## Needed from the product owner later
 
 1. Gemini and OpenRouter API keys (AI-M2 / AI-M3). Store them in user-secrets, never in the repository.
-2. An Azure subscription and cost approval before any deployment (M13).
+2. A host for the public launch (M13): any Linux server with Docker, a domain name, an email service, and a place outside the server for copies of the backups. Nothing has been bought.
 3. Grok stays disabled unless a free allowance or an approved budget exists.
 4. Editorial review of the seed data before launch: M3 place text (`[CONFIRM: editorial review]`) and the M4 sights from Wikidata.
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.

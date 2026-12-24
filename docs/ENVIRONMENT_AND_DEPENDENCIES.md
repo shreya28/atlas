@@ -17,7 +17,7 @@ Checked on **2026-12-20**. Versions came from the live registries (NuGet flat-co
 | Docker / Compose | 29.9.2 / v5.6.1 | Installed, **but the Docker Desktop engine was not running.** Start it before M1 |
 | psql | not installed | Not needed; Postgres runs in Docker |
 | Ollama | not installed | Needed at AI-M4, not before |
-| Azure CLI | not installed | Needed at M13, not before |
+| Azure CLI | not installed | Not needed: production runs on one server without Azure (ADR-0011) |
 | Python | 3.14.6 | Not part of the runtime stack (ADR-0006) |
 
 Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so there is no existing work to protect (Rule 2). The sibling projects NOVA and PORTFOLIO are separate repositories and stay untouched.
@@ -69,7 +69,7 @@ Existing code: **none.** `ClaudeProjects/ATLAS` is a new, empty repository, so t
 | CQRS (implied MediatR) | **Small in-house dispatcher**, no MediatR | MediatR moved to a commercial licence in 2025. Our needs are a handler interface plus pipeline behaviours (validation, logging, transactions) | 0004 |
 | "Secure cookie auth" *and* "refresh-token rotation" | **HttpOnly SameSite cookie sessions** for the web app. Refresh-token rotation is added only if a mobile client is built | A browser SPA on the same site needs no tokens readable by JavaScript. The cookie ticket is renewed on a sliding window and invalidated through the security stamp | 0008 |
 | Mapbox *or* Google Maps | **MapLibre GL JS + free vector tiles** (OpenFreeMap; MapTiler free tier optional). Mapbox stays a swappable option | No per-load billing, no card on file, and no key exposed in the frontend | 0007 |
-| Terraform folder | **Bicep / `azd`** for Azure (decided at M13) | We deploy to Azure only, and Aspire integrates with `azd`. A Terraform folder is not created until it is needed | deferred |
+| Terraform folder | **None.** One server with Docker Compose (ADR-0011) | There is no cloud account to describe in code | decided at M13 |
 
 ## 4. External API dependency assessment
 
@@ -87,8 +87,8 @@ All external calls go through a provider interface in the Infrastructure layer a
 | Destination text and images | Wikipedia / Wikimedia Commons (licence and attribution stored per image) | Unsplash API (key, attribution and hot-linking rules) | No / Yes | Licence, author and source URL are stored with each image, so attribution is enforced |
 | Flight status | **Deferred.** Free tiers (e.g. AviationStack) are tiny and restrictive | n/a | Yes | Feature flag OFF until a provider is chosen |
 | Travel advisories / safety | Links to GOV.UK (Open Government Licence v3.0, list read once a day) and India's Ministry of External Affairs | n/a | No | Show the link, and the date where one is published. We do not write our own safety claims |
-| Email | **Mailpit** container (dev) | Azure Communication Services / Resend (prod) | Prod only | Prod provider chosen at M13 |
-| Object storage | **Azurite** (dev) | Azure Blob Storage (prod) | Prod only | |
+| Email | **Mailpit** container (dev) | Any SMTP server with TLS (prod) | Prod only | The operator chooses it; settings in `infrastructure/production/.env` |
+| Object storage | **Azurite** (dev) | A folder on the server (prod, `Files:Path`) | Prod only | |
 | LLMs | Gemini free tier → OpenRouter `:free` → Ollama → deterministic fallback | Grok (disabled by default) | Yes, except Ollama | See [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) §2 |
 | Embeddings | Ollama `nomic-embed-text` (local) | Gemini embeddings | No (local) | Private content is embedded locally only |
 

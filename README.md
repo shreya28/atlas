@@ -11,7 +11,7 @@ ATLAS is a travel platform for discovering destinations, planning trips with AI,
 Prerequisites: .NET SDK 10.0.405, Node 24, Docker Desktop.
 
 ```powershell
-# Everything at once (Postgres, Redis, Azurite, Mailpit, API, web) with the Aspire dashboard:
+# Everything at once (Postgres, Azurite, Mailpit, API, web) with the Aspire dashboard:
 dotnet run --project src/Atlas.AppHost
 
 # Or piece by piece:
@@ -43,7 +43,7 @@ Tests: `dotnet test --solution Atlas.slnx` (needs Docker), `npm test`, `npx play
 
 ## Stack (summary)
 
-.NET 10 LTS · ASP.NET Core · EF Core 10 · PostgreSQL 18 + PostGIS + pgvector · Redis · SignalR · Microsoft.Extensions.AI · React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + Motion · MapLibre GL · Docker · .NET Aspire · Azure · GitHub Actions.
+.NET 10 LTS · ASP.NET Core · EF Core 10 · PostgreSQL 18 + PostGIS + pgvector · SignalR · Microsoft.Extensions.AI · React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + Motion · MapLibre GL · Docker · .NET Aspire · Azure · GitHub Actions.
 
 Each choice is explained, and the places where it differs from the original brief, in [ENVIRONMENT_AND_DEPENDENCIES.md](docs/ENVIRONMENT_AND_DEPENDENCIES.md) and the ADRs.
 

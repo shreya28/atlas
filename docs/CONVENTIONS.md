@@ -28,5 +28,5 @@
 - Never commit `.env`, secrets, `bin/`, `obj/`, `node_modules/` or `dist/`.
 
 ## Secrets
-- Local: `dotnet user-secrets` for the API and `.env` for compose (copied from `.env.example`). Prod: Azure Key Vault via managed identity.
+- Local: `dotnet user-secrets` for the API and `.env` for compose (copied from `.env.example`). Production: `infrastructure/production/.env` and `secrets/`, made on the server by `./atlas setup` and ignored by git.
 - The frontend never holds a provider key. Map tiles use keyless OpenFreeMap. If a keyed tile provider is ever used, the key is domain-restricted.

@@ -10,13 +10,15 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
+    public DbSet<QueuedEmail> QueuedEmails => Set<QueuedEmail>();
+
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
 
     /// <summary>
     /// ASP.NET Core data-protection key ring (signs session cookies and account tokens). Kept in the database so
-    /// sessions survive restarts and work across instances. Encrypted at rest with Key Vault from M13.
+    /// sessions survive restarts. Encrypted with a certificate outside the database when one is configured (M13).
     /// </summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -33,6 +35,12 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             b.Property(x => x.Error).HasMaxLength(4000);
             // The dispatcher only scans unprocessed rows, oldest first.
             b.HasIndex(x => x.OccurredAt).HasFilter("processed_at IS NULL");
+        });
+
+        modelBuilder.Entity<QueuedEmail>(b =>
+        {
+            b.HasKey(x => x.Id);
+            b.HasIndex(x => x.NextAttemptAt);
         });
 
         modelBuilder.Entity<AuditLog>(b =>

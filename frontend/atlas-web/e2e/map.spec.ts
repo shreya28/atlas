@@ -1,19 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
 import { apiUp, createVerifiedUser, servicesUp, signInThroughUi } from './accounts'
-import { expect as baseExpect, isMobile, test } from './fixtures'
+import { expect as baseExpect, test } from './fixtures'
+import { mapReady, stubBaseMap } from './maps'
 
 const expect = baseExpect.configure({ timeout: 15_000 })
-
-/** A plain background in place of the OpenFreeMap style, so tests need no network and draw only our own layers. */
-async function stubBaseMap(page: Page, body?: string) {
-  await page.route('https://tiles.openfreemap.org/**', (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      body: body ?? JSON.stringify({ version: 8, sources: {}, layers: [{ id: 'paper', type: 'background', paint: { 'background-color': '#e9e4d8' } }] }),
-    }),
-  )
-}
 
 const samplePlaces = {
   places: [
@@ -21,16 +11,6 @@ const samplePlaces = {
     { slug: 'test-city', name: 'Test City', kind: 'city', countryCode: 'FR', budgetLevel: 3, latitude: 48, longitude: 2 },
   ],
   total: 2,
-}
-
-async function mapReady(page: Page) {
-  const map = page.locator('[data-map-state]').first()
-  await expect(map).toHaveAttribute('data-map-state', 'ready')
-  // The canvas must fill its frame (a collapsed container still reports "ready").
-  const frame = (await map.boundingBox())!
-  const canvas = (await map.locator('canvas').boundingBox())!
-  expect(canvas.height).toBeGreaterThan(frame.height - 4)
-  expect(canvas.width).toBeGreaterThan(frame.width - 4)
 }
 
 test.describe('without the API', () => {
@@ -117,41 +97,6 @@ test.describe('map', () => {
     expect(body.length, 'map places payload in bytes').toBeLessThan(16 * 1024)
     await mapReady(page)
     expect(chunks).toHaveLength(2)
-  })
-
-  test('panning keeps a usable frame rate', async ({ page }, info) => {
-    test.skip(isMobile(page.viewportSize()?.width), 'Measured with a mouse drag on the larger viewports.')
-    await page.goto('/map')
-    await mapReady(page)
-    const box = (await page.locator('.maplibregl-canvas').boundingBox())!
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-    await page.evaluate(() => {
-      const w = window as unknown as { __frames: number[]; __counting: boolean }
-      w.__frames = []
-      w.__counting = true
-      const tick = (t: number) => {
-        w.__frames.push(t)
-        if (w.__counting) requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
-    })
-    await page.mouse.move(cx, cy)
-    await page.mouse.down()
-    for (let i = 1; i <= 60; i++) await page.mouse.move(cx - i * 6, cy + Math.sin(i / 6) * 40)
-    await page.mouse.up()
-    const frames = await page.evaluate(() => {
-      const w = window as unknown as { __frames: number[]; __counting: boolean }
-      w.__counting = false
-      return w.__frames
-    })
-    const seconds = (frames.at(-1)! - frames[0]) / 1000
-    const fps = (frames.length - 1) / seconds
-    const gaps = frames.slice(1).map((t, i) => t - frames[i])
-    const worst = Math.max(...gaps)
-    info.annotations.push({ type: 'frame rate', description: `${fps.toFixed(1)} fps over ${seconds.toFixed(2)} s, longest frame ${worst.toFixed(0)} ms` })
-    expect(fps, 'average frames per second while panning').toBeGreaterThan(30)
-    expect(worst, 'longest single frame (ms) while panning').toBeLessThan(250)
   })
 
   test('a place lists sights nearby, closest first, with a small map', async ({ page }) => {

@@ -28,7 +28,7 @@ Every milestone ends at a **checkpoint**: builds green, tests run with the resul
 | **AI-M8** | Multi-agent orchestration | AI-M7, M11 | Bounded workflows; parallel fan-out; tool allow-lists; confirmation gates; limits enforced |
 | **M12** | Statistics & achievements | M5, M9 | Stats reconcile with source records (test); achievements engine; annual recap; timeline; analytics dashboard |
 | **AI-M9** | AI evaluation & observability dashboard | AI-M8 | Admin-only dashboard; metrics reconcile with usage records; nightly eval harness |
-| **M13** | Production engineering | all | Redis, background jobs, Docker images, Aspire, OTel, rate limits, GitHub Actions full pipeline, backup strategy, Azure deployment (cost estimate approved first) |
+| **M13** | Production engineering | all | Docker images, one-server setup for any host, HTTPS, durable email, monitoring and alerts, encrypted backups with a tested restore, vulnerability scan, all tested together in CI. No Azure and no Redis: [ADR-0011](adr/0011-one-server.md) |
 | **M14** | Performance & final quality | M13 | k6 load tests (measured P50/P95/P99, RPS), query and index review, Lighthouse + axe accessibility, responsive matrix, security review (OWASP ASVS L1 checklist), dependency audit, full E2E regression, final engineering report. **No fabricated numbers** |
 
 ## Milestone 1 detail (next, on approval)

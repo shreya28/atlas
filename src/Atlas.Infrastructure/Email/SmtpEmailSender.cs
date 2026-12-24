@@ -1,12 +1,9 @@
 using System.Data.Common;
-using System.Threading.Channels;
 using Atlas.SharedKernel.Email;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
@@ -27,7 +24,7 @@ public sealed class EmailOptions
 
     public string? Password { get; set; }
 
-    /// <summary>StartTLS when the server offers it. Production SMTP must use TLS.</summary>
+    /// <summary>Encrypts the connection (TLS from the start on port 465). Only a local mail catcher may do without.</summary>
     public bool UseStartTls { get; set; } = true;
 
     /// <summary>
@@ -51,51 +48,9 @@ public sealed class EmailOptions
     }
 }
 
-/// <summary>In-process queue drained by <see cref="EmailDeliveryService"/>. Not durable across a crash; durable delivery via the outbox arrives in M13.</summary>
-internal sealed class EmailChannel : IEmailSender
+internal sealed class SmtpMailer(IOptions<EmailOptions> options)
 {
-    private readonly Channel<EmailMessage> _channel = Channel.CreateBounded<EmailMessage>(new BoundedChannelOptions(1000) { FullMode = BoundedChannelFullMode.Wait });
-
-    public ChannelReader<EmailMessage> Reader => _channel.Reader;
-
-    public ValueTask SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-        return _channel.Writer.WriteAsync(message, cancellationToken);
-    }
-}
-
-internal sealed partial class EmailDeliveryService(EmailChannel queue, IOptions<EmailOptions> options, ILogger<EmailDeliveryService> logger) : BackgroundService
-{
-    private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(20)];
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        await foreach (var message in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
-        {
-            for (var attempt = 0; ; attempt++)
-            {
-                try
-                {
-                    await SendAsync(message, stoppingToken).ConfigureAwait(false);
-                    LogSent(logger, message.Subject);
-                    break;
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException && attempt < RetryDelays.Length)
-                {
-                    LogRetry(logger, ex, attempt + 1);
-                    await Task.Delay(RetryDelays[attempt], stoppingToken).ConfigureAwait(false);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    LogFailed(logger, ex, message.Subject);
-                    break;
-                }
-            }
-        }
-    }
-
-    private async Task SendAsync(EmailMessage message, CancellationToken ct)
+    public async Task SendAsync(EmailMessage message, CancellationToken ct)
     {
         var o = options.Value;
         var host = o.Host ?? throw new InvalidOperationException("SMTP host is not configured.");
@@ -106,7 +61,7 @@ internal sealed partial class EmailDeliveryService(EmailChannel queue, IOptions<
         mime.Body = new BodyBuilder { TextBody = message.TextBody, HtmlBody = message.HtmlBody }.ToMessageBody();
 
         using var client = new SmtpClient { Timeout = 15_000 };
-        await client.ConnectAsync(host, o.Port, o.UseStartTls ? SecureSocketOptions.StartTlsWhenAvailable : SecureSocketOptions.None, ct).ConfigureAwait(false);
+        await client.ConnectAsync(host, o.Port, SecurityFor(o), ct).ConfigureAwait(false);
         if (!string.IsNullOrEmpty(o.Username))
         {
             await client.AuthenticateAsync(o.Username, o.Password ?? string.Empty, ct).ConfigureAwait(false);
@@ -116,13 +71,7 @@ internal sealed partial class EmailDeliveryService(EmailChannel queue, IOptions<
         await client.DisconnectAsync(true, ct).ConfigureAwait(false);
     }
 
-    // Recipients are personal data, so only the subject is logged.
-    [LoggerMessage(Level = LogLevel.Information, Message = "Email sent: {Subject}")]
-    private static partial void LogSent(ILogger logger, string subject);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Email delivery attempt {Attempt} failed; retrying")]
-    private static partial void LogRetry(ILogger logger, Exception exception, int attempt);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Email could not be delivered: {Subject}")]
-    private static partial void LogFailed(ILogger logger, Exception exception, string subject);
+    /// <summary>With TLS on, a server that offers none is refused: account links and the password must not travel in the open.</summary>
+    internal static SecureSocketOptions SecurityFor(EmailOptions o) =>
+        !o.UseStartTls ? SecureSocketOptions.None : o.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
 }

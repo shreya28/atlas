@@ -1,0 +1,58 @@
+# The only part of Atlas that the internet can reach. Gets and renews its HTTPS certificate by itself.
+{
+	admin off
+	skip_install_trust
+}
+
+{$DOMAIN} {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	@app path /api/* /hubs/*
+	handle @app {
+		# The largest upload is a video; the API itself has the exact limit for each address.
+		request_body {
+			max_size 101MB
+		}
+		# Caddy replaces any X-Forwarded-For that a visitor sends with the visitor's real address.
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		encode {
+			zstd
+			gzip
+			minimum_length 1024
+		}
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy strict-origin-when-cross-origin
+			Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+			Cross-Origin-Opener-Policy same-origin
+			# The map's tiles are the only thing from elsewhere. Its worker is made from a blob (ADR-0007).
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		}
+
+		# These names change with their content, so browsers may keep them.
+		@assets path /assets/*
+		handle @assets {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+
+		handle {
+			header Cache-Control "no-cache"
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	handle_errors {
+		header Cache-Control "no-store"
+		respond "{err.status_code} {err.status_text}"
+	}
+}

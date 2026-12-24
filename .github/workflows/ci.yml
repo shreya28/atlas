@@ -100,3 +100,34 @@ jobs:
           name: playwright-report
           path: frontend/atlas-web/playwright-report
           retention-days: 7
+
+  production:
+    name: Production setup (images, whole stack, known vulnerabilities)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start everything as on a server and test it
+        run: ./infrastructure/production/test-stack.sh --keep
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The security policy exists only here, so only here can it block something a page needs.
+      - name: Open the pages in a browser
+        working-directory: frontend/atlas-web
+        env:
+          ATLAS_SITE: https://localhost:8543
+          MAILPIT_URL: http://localhost:8126
+          NODE_TLS_REJECT_UNAUTHORIZED: '0'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          # Without the tests that sign up: together they pass the limit on sign-ins, which is real here.
+          npx playwright test shell theme forms contrast map --project=desktop --grep-invert 'visited and routes|map pages pass axe'
+      # Only what has a fix, so that every failure here is something we can do.
+      - name: Look for serious known vulnerabilities in the images
+        run: |
+          for image in api migrations web backup; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy:/root/.cache aquasec/trivy:0.77.0 \
+              image --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --quiet "atlas-$image:$(git rev-parse --short=12 HEAD)"
+          done

@@ -33,3 +33,6 @@ Thumbs.db
 .data/
 *.log
 .shots/
+
+# whole-stack test
+infrastructure/.stack-test/

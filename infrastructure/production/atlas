@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Everything an operator does with Atlas on its server. README.md explains each.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+umask 077
+# compose.override.yaml is for additions of your own; git ignores it.
+extra=(); [ ! -e compose.override.yaml ] || extra=(-f compose.override.yaml)
+dc() { docker compose --env-file .env -f compose.yaml ${extra[@]+"${extra[@]}"} "$@"; }
+random() { openssl rand -hex 32; }
+
+setup() {
+  local name="${1:?usage: ./atlas setup DOMAIN}"
+  [ ! -e .env ] || { echo ".env exists already; change it by hand." >&2; exit 1; }
+  mkdir -p secrets backups
+  local certificate_password; certificate_password=$(random)
+  # Encrypts the keys that sign session cookies. Only its private key matters, so it may be self-signed and last long.
+  MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:3072 -sha256 -days 7300 -nodes -subj "/CN=Atlas data protection" \
+    -keyout secrets/key.pem -out secrets/certificate.pem 2> /dev/null
+  openssl pkcs12 -export -inkey secrets/key.pem -in secrets/certificate.pem -out secrets/data-protection.pfx -passout "pass:$certificate_password"
+  rm secrets/key.pem secrets/certificate.pem
+  # The API runs as its own user and must read this; the folder itself is closed to others and the file has a password.
+  chmod 644 secrets/data-protection.pfx
+  sed -e "s|^DOMAIN=.*|DOMAIN=$name|" -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(random)|" -e "s|^APP_DB_PASSWORD=.*|APP_DB_PASSWORD=$(random)|" \
+    -e "s|^CERTIFICATE_PASSWORD=.*|CERTIFICATE_PASSWORD=$certificate_password|" -e "s|^IP_HASH_KEY=.*|IP_HASH_KEY=$(random)|" .env.example > .env
+  echo "Made .env and secrets/. Now fill in the email settings in .env, then run: ./atlas deploy"
+}
+
+backup_key() {
+  [ -e secrets/backup-recipient.txt ] && return
+  docker run --rm --entrypoint age-keygen "atlas-backup:$ATLAS_VERSION" > secrets/backup-key.txt 2> /dev/null
+  sed -n 's/^# public key: //p' secrets/backup-key.txt > secrets/backup-recipient.txt
+  [ -s secrets/backup-recipient.txt ] || { rm -f secrets/backup-recipient.txt; echo "The backup key could not be made." >&2; exit 1; }
+  echo "Made secrets/backup-key.txt. COPY IT somewhere safe off this server: without it no backup can be read."
+}
+
+version() { git rev-parse --short=12 HEAD 2> /dev/null || echo latest; }
+
+start() {
+  # Migrations run again on each start: they do nothing when the database is up to date.
+  dc up -d --remove-orphans --wait --wait-timeout 300 web backup prometheus alertmanager node-exporter
+  echo "$ATLAS_VERSION" > .version
+}
+
+deploy() {
+  export ATLAS_VERSION; ATLAS_VERSION=$(version)
+  UPDATES="$(date +%G-%V)" COMPOSE_PARALLEL_LIMIT=1 dc build --pull postgres api migrations web backup
+  backup_key
+  if [ -e .version ] && [ -n "$(dc ps -q --status running postgres)" ]; then
+    dc run --rm backup run
+  fi
+  start
+  echo "Atlas $ATLAS_VERSION is running."
+}
+
+key() { [ -e "${ATLAS_BACKUP_KEY:-secrets/backup-key.txt}" ] || { echo "Put the backup key in secrets/backup-key.txt, or its path in ATLAS_BACKUP_KEY." >&2; exit 1; }; cat "${ATLAS_BACKUP_KEY:-secrets/backup-key.txt}"; }
+
+command="${1:-help}"; shift || true
+if [ -e .version ]; then export ATLAS_VERSION; ATLAS_VERSION=$(cat .version); fi
+case "$command" in
+  setup) setup "$@" ;;
+  deploy) deploy ;;
+  # The database only ever moves forward, so go back just to a version that knows the same tables.
+  rollback) export ATLAS_VERSION="${1:?which version? see: docker images atlas-api}"; docker image inspect "atlas-api:$ATLAS_VERSION" > /dev/null; start ;;
+  start) start ;;
+  stop) dc stop ;;
+  status) dc ps -a --format 'table {{.Service}}\t{{.Status}}'; docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}' $(dc ps -q) ;;
+  logs) dc logs --tail 200 "$@" ;;
+  backup) dc run --rm backup run ;;
+  check-backup) key | dc run --rm -T backup check "${1:?which backup? see the backups folder}" ;;
+  restore)
+    file="${1:?which backup? see the backups folder}"
+    if [ "${2:-}" != "--yes" ]; then
+      read -r -p "Put $file in place of the current data? Type yes: " answer
+      [ "$answer" = yes ] || exit 1
+    fi
+    dc stop web api
+    key | dc run --rm -T backup restore "$file" || { echo "Nothing was replaced unless it says so above. Starting Atlas again." >&2; start; exit 1; }
+    start ;;
+  role) dc run --rm migrations "--${1:?Admins or Moderators}:${2:?Grant or Revoke}=${3:?email address}" ;;
+  *) echo "usage: ./atlas setup DOMAIN | deploy | rollback VERSION | start | stop | status | logs [SERVICE] | backup | check-backup FILE | restore FILE | role Admins|Moderators Grant|Revoke EMAIL" ;;
+esac

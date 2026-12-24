@@ -4,9 +4,9 @@
 
 | Environment | Composition |
 |---|---|
-| Local dev | Aspire AppHost starts: Postgres 18 + PostGIS + pgvector (one pinned image), Redis, Azurite, Mailpit, Atlas.Api, Vite dev server. Ollama is optional (`ai` profile). Plain `docker compose` is also supported for people without Aspire |
+| Local dev | Aspire AppHost starts: Postgres 18 + PostGIS + pgvector (one pinned image), Azurite, Mailpit, Atlas.Api, Vite dev server. Ollama is optional (`ai` profile). Plain `docker compose` is also supported for people without Aspire |
 | CI | GitHub Actions: build + unit tests + architecture tests; integration tests on Testcontainers; frontend lint, typecheck, build and Playwright against a composed stack |
-| Production (M13) | Azure Container Apps (API) · Azure Database for PostgreSQL Flexible Server (PostGIS and pgvector extensions are allow-listed there) · Azure Cache for Redis · Azure Blob Storage · Azure Key Vault · the SPA served as static files by the API (same origin) or by Azure Static Web Apps behind the same domain. Final choice and cost estimate at M13 |
+| Production (M13) | One Linux server with Docker, on any host ([ADR-0011](adr/0011-one-server.md)): Caddy (HTTPS, the SPA as static files, proxy to the API) · Atlas.Api · PostgreSQL · uploaded files in a folder · a nightly encrypted backup · Prometheus, Alertmanager and node-exporter. How to run it: [infrastructure/production](../infrastructure/production/README.md) |
 
 Same-origin serving is deliberate: cookie auth then works with `SameSite=Lax/Strict` and no third-party cookie issues.
 
@@ -43,7 +43,7 @@ As built in M7:
 - One endpoint filter on the whole trips route group sends it after every successful write, so a new route cannot forget to.
 - After a reconnect, clients refresh everything they show.
 - **Concurrency:** Postgres `xmin` on trips, days, activities, stays, journeys and ideas. A stale edit gets `409 trips.changed`; nothing is merged automatically.
-- Scale-out: a Redis backplane and shared presence are needed before more than one API replica runs (M13).
+- Scale-out: a shared backplane and shared presence are needed before more than one API process runs. One process is the design for now (ADR-0011).
 
 ## 5. Files & media
 
@@ -61,9 +61,9 @@ As built in M5 (documents) and M9 (memories):
 
 | What | Where | TTL / invalidation |
 |---|---|---|
-| Public destination pages, catalogues | Output cache + Redis | 10 min; tag-evicted when the content is edited |
+| Public destination pages, catalogues | Not cached yet; M14 measures whether it is needed | 10 min; tag-evicted when the content is edited |
 | External API results | PostgreSQL, so that the last good answer survives an outage | Weather is fresh for 3 hours and usable, marked as old, for 48. Exchange rates are kept for good; the list of travel advice is read once a day |
-| AI responses for identical deterministic requests | Redis | 24 h, keyed by a hash of (task, model, normalised input) |
+| AI responses for identical deterministic requests | Not built (no Redis, ADR-0011) | 24 h, keyed by a hash of (task, model, normalised input) |
 | Per-user data | not cached server-side | TanStack Query handles client caching |
 
 ## 7. Background processing
@@ -95,9 +95,9 @@ The exact values are tuned at M1 against WCAG AA (body text ≥ 4.5:1) with an a
 
 ## 9. Observability
 
-- OpenTelemetry traces, metrics and logs through Aspire ServiceDefaults. The Aspire dashboard in dev, Azure Monitor / Application Insights in prod.
+- OpenTelemetry traces, metrics and logs through Aspire ServiceDefaults. The Aspire dashboard in dev, in production Prometheus takes the metrics, Alertmanager emails the operator, and logs stay in Docker.
 - Serilog structured logs with a redaction enricher (emails, tokens, prompt bodies and document text never logged; user IDs hashed in AI logs).
-- Health checks: `/health/live` (process) and `/health/ready` (Postgres, Redis, blob storage; AI providers reported as *degraded*, never *unhealthy*, because AI has fallbacks).
+- Health checks: `/health/live` (process) and `/health/ready` (Postgres, uploaded files, waiting emails; AI providers reported as *degraded*, never *unhealthy*, because AI has fallbacks). Each is also the metric `atlas.health.status`. In production the web server does not forward `/health`.
 - Custom metrics: request latency P50/P95/P99 per endpoint, cache hit ratio, AI calls by provider/model/outcome, fallback count, quota remaining.
 
 ## 10. Privacy

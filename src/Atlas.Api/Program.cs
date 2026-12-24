@@ -49,7 +49,11 @@ builder.Services.AddDbContext<PlatformDbContext>((sp, options) => options
     .UseAtlasPostgres(connectionString, PlatformDbContext.Schema)
     .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>()));
 builder.EnrichNpgsqlDbContext<PlatformDbContext>();
-builder.AddAzureBlobServiceClient("blobs");
+if (string.IsNullOrWhiteSpace(builder.Configuration[InfrastructureServiceCollectionExtensions.FilesPath]))
+{
+    builder.AddAzureBlobServiceClient("blobs");
+}
+
 builder.Services.AddAtlasWebInfrastructure(builder.Configuration);
 builder.Services.AddLiveUpdates();
 
@@ -144,6 +148,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigi
 
 var app = builder.Build();
 
+app.UseReverseProxy(builder.Configuration);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (!app.Environment.IsDevelopment())

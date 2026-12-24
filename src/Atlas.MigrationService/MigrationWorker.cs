@@ -39,6 +39,13 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
                 LogMigrated(logger, context.GetType().Name);
             }
 
+            if (configuration["AppAccount:Name"] is { Length: > 0 } account)
+            {
+                var password = configuration["AppAccount:Password"] is { Length: > 0 } p ? p : throw new InvalidOperationException("AppAccount:Password is missing.");
+                await AppAccount.ApplyAsync((PlatformDbContext)contexts[0], account, password, contexts.Select(c => c.Model.GetDefaultSchema()!), stoppingToken).ConfigureAwait(false);
+                LogAccount(logger, account);
+            }
+
             var seeder = scope.ServiceProvider.GetRequiredService<CatalogueSeeder>();
             var places = await seeder.SeedAsync(stoppingToken).ConfigureAwait(false);
             LogSeeded(logger, places);
@@ -74,6 +81,9 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied migrations for {Context}")]
     private static partial void LogMigrated(ILogger logger, string context);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Database account {Account} is up to date")]
+    private static partial void LogAccount(ILogger logger, string account);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Destination catalogue up to date: {Places} places")]
     private static partial void LogSeeded(ILogger logger, int places);

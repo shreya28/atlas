@@ -22,10 +22,6 @@ services:
       timeout: 3s
       retries: 20
 
-  redis:
-    image: redis:8.8.6-alpine
-    ports: ["${REDIS_PORT:-6379}:6379"]
-
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     command: azurite --blobHost 0.0.0.0 --skipApiVersionCheck --loose

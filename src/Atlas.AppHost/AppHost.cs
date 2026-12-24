@@ -9,8 +9,6 @@ var postgres = builder.AddPostgres("postgres")
     .WithLifetime(ContainerLifetime.Persistent);
 var atlasDb = postgres.AddDatabase("atlas");
 
-var redis = builder.AddRedis("redis").WithLifetime(ContainerLifetime.Persistent);
-
 var blobs = builder.AddAzureStorage("storage")
     .RunAsEmulator(e => e.WithDataVolume("atlas-azurite-data").WithLifetime(ContainerLifetime.Persistent))
     .AddBlobs("blobs");
@@ -23,7 +21,6 @@ var migrations = builder.AddDotnetProject("migrations", "../Atlas.MigrationServi
 
 var api = builder.AddDotnetProject("api", "../Atlas.Api/Atlas.Api.csproj")
     .WithReference(atlasDb)
-    .WithReference(redis)
     .WithReference(blobs)
     .WithReference(mail)
     .WaitForCompletion(migrations)

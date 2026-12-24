@@ -18,6 +18,21 @@ public sealed class OutboxMessage
     public string? Error { get; set; }
 }
 
+/// <summary>An email waiting to be sent, deleted once it is.</summary>
+public sealed class QueuedEmail
+{
+    public Guid Id { get; init; }
+
+    /// <summary>The whole message, encrypted with the data-protection keys.</summary>
+    public required string Content { get; init; }
+
+    public DateTimeOffset CreatedAt { get; init; }
+
+    public DateTimeOffset NextAttemptAt { get; init; }
+
+    public int Attempts { get; init; }
+}
+
 /// <summary>Append-only record of security-relevant actions. Before/after JSON must already be redacted.</summary>
 public sealed class AuditLog
 {

@@ -35,7 +35,8 @@ internal sealed class AccountEmails(IEmailSender sender, IOptions<AppUrlOptions>
 
     public ValueTask SendVerificationAsync(string to, string displayName, Guid userId, string token, CancellationToken ct)
     {
-        var link = $"{BaseUrl}/verify-email?user={userId}&token={EncodeToken(token)}";
+        // After the #, so that the code stays in the browser: servers and their logs never see it.
+        var link = $"{BaseUrl}/verify-email#user={userId}&token={EncodeToken(token)}";
         return Send(to, "Confirm your email for Atlas", displayName,
             "Confirm your email address to finish setting up your Atlas account.",
             link, "Confirm email",
@@ -50,7 +51,7 @@ internal sealed class AccountEmails(IEmailSender sender, IOptions<AppUrlOptions>
 
     public ValueTask SendPasswordResetAsync(string to, string displayName, Guid userId, string token, CancellationToken ct)
     {
-        var link = $"{BaseUrl}/reset-password?user={userId}&token={EncodeToken(token)}";
+        var link = $"{BaseUrl}/reset-password#user={userId}&token={EncodeToken(token)}";
         return Send(to, "Reset your Atlas password", displayName,
             "We received a request to reset the password for your Atlas account.",
             link, "Choose a new password",

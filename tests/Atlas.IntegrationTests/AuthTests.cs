@@ -29,7 +29,7 @@ public class AuthTests(AtlasApiFactory factory)
         (await early.ErrorCodeAsync()).Should().Be("auth.email_not_verified");
 
         var mail = await factory.Mail.WaitForAsync(email, "Confirm your email");
-        mail.Text.Should().Contain("Hello Meera Iyer").And.Contain("http://localhost:5173/verify-email?user=");
+        mail.Text.Should().Contain("Hello Meera Iyer").And.Contain("http://localhost:5173/verify-email#user=");
         var (userId, token) = mail.LinkParameters();
         (await client.PostAsync("/api/v1/auth/verify-email", new { userId, token })).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -232,6 +232,35 @@ public class AuthTests(AtlasApiFactory factory)
 
         (await laptop.GetAsync("/api/v1/me")).StatusCode.Should().Be(HttpStatusCode.OK);
         (await phone.GetAsync("/api/v1/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_copy_of_the_cookie_stops_working_at_sign_out_but_other_devices_stay_signed_in()
+    {
+        var (laptop, email, _) = await TestUsers.SignedInAsync(factory);
+        var phone = await TestUsers.AnonymousAsync(factory);
+        await phone.PostAsync("/api/v1/auth/sign-in", new { email, password = TestUsers.Password, rememberMe = true });
+        async Task<HttpStatusCode> With(string cookie)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/me");
+            request.Headers.Add("Cookie", cookie);
+            using var plain = factory.CreateDefaultClient();
+            return (await plain.SendAsync(request, Ct)).StatusCode;
+        }
+
+        string Copy(ApiClient c) => c.Cookies.GetCookieHeader(new Uri("http://localhost/"));
+        var first = Copy(laptop);
+        (await With(first)).Should().Be(HttpStatusCode.OK);
+
+        // Signing in again in the same browser replaces the session.
+        await laptop.PostAsync("/api/v1/auth/sign-in", new { email, password = TestUsers.Password, rememberMe = true });
+        var second = Copy(laptop);
+        (await With(first)).Should().Be(HttpStatusCode.Unauthorized);
+        (await With(second)).Should().Be(HttpStatusCode.OK);
+
+        await laptop.PostAsync("/api/v1/auth/sign-out");
+        (await With(second)).Should().Be(HttpStatusCode.Unauthorized);
+        (await phone.GetAsync("/api/v1/me")).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]

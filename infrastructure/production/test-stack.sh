@@ -94,7 +94,7 @@ signed_in() { visit $site/api/v1/auth/session | grep -q "$email"; }
 step "Sign up, confirm by email and sign in"
 code=$(json auth/register "{\"email\":\"$email\",\"password\":\"$password\",\"displayName\":\"Visitor\",\"acceptTerms\":true}")
 [[ "$code" = 20? ]] || fail "sign-up answered $code"
-link=$(letter "$email" "Confirm" | grep -oE 'https://localhost:8543/verify-email\?[^[:space:]]+' | head -n 1) || fail "no confirmation email"
+link=$(letter "$email" "Confirm" | grep -oE 'https://localhost:8543/verify-email#[^[:space:]]+' | head -n 1) || fail "no confirmation email"
 user=$(sed -E 's/.*user=([^&]+).*/\1/' <<< "$link"); code=$(sed -E 's/.*token=([^&]+).*/\1/' <<< "$link")
 code=$(json auth/verify-email "{\"userId\":\"$user\",\"token\":\"$code\"}"); [[ "$code" = 20? ]] || fail "confirming answered $code"
 code=$(json auth/sign-in "{\"email\":\"$email\",\"password\":\"$password\",\"rememberMe\":true}"); [[ "$code" = 20? ]] || fail "sign-in answered $code"

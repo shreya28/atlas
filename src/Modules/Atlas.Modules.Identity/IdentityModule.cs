@@ -69,6 +69,19 @@ public static class IdentityModule
             o.Cookie.Path = "/";
             o.ExpireTimeSpan = TimeSpan.FromDays(14);
             o.SlidingExpiration = true;
+            o.Events.OnSigningIn = ctx => ctx.HttpContext.RequestServices.GetRequiredService<EndedSessions>().StartAsync(ctx);
+            o.Events.OnSigningOut = ctx => ctx.HttpContext.RequestServices.GetRequiredService<EndedSessions>().EndCurrentAsync(ctx.HttpContext);
+            o.Events.OnValidatePrincipal = async ctx =>
+            {
+                var sessions = ctx.HttpContext.RequestServices.GetRequiredService<EndedSessions>();
+                if (await sessions.HasEndedAsync(ctx.Properties, ctx.HttpContext.RequestAborted).ConfigureAwait(false))
+                {
+                    ctx.RejectPrincipal();
+                    return;
+                }
+
+                await SecurityStampValidator.ValidatePrincipalAsync(ctx).ConfigureAwait(false);
+            };
             // An API answers 401/403; it never redirects to a login page.
             o.Events.OnRedirectToLogin = ctx => WriteProblem(ctx.HttpContext, StatusCodes.Status401Unauthorized, "auth.required", "Sign in to continue.");
             o.Events.OnRedirectToAccessDenied = ctx => WriteProblem(ctx.HttpContext, StatusCodes.Status403Forbidden, "auth.forbidden", "You don’t have access to this.");
@@ -101,6 +114,8 @@ public static class IdentityModule
             .ValidateOnStart();
         services.AddOptions<ConsentOptions>().Bind(configuration.GetSection("Consent"));
 
+        services.AddMemoryCache();
+        services.AddSingleton<EndedSessions>();
         services.AddScoped<AccountEmails>();
         services.AddScoped<AvatarStore>();
         services.AddScoped<MeReader>();

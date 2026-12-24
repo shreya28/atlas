@@ -75,6 +75,6 @@ public sealed partial class Mailpit(Uri baseAddress) : IDisposable
         }
     }
 
-    [GeneratedRegex(@"/(verify-email|reset-password)\?user=(?<user>[0-9a-f-]{36})&token=(?<token>[A-Za-z0-9_-]+)")]
+    [GeneratedRegex(@"/(verify-email|reset-password)#user=(?<user>[0-9a-f-]{36})&token=(?<token>[A-Za-z0-9_-]+)")]
     private static partial Regex LinkPattern();
 }

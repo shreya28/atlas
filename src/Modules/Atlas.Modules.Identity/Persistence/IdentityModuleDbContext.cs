@@ -1,4 +1,5 @@
 using Atlas.Modules.Identity.Domain;
+using Atlas.Modules.Identity.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,8 @@ public sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbCon
 
     public DbSet<UserConsent> Consents => Set<UserConsent>();
 
+    public DbSet<EndedSession> EndedSessions => Set<EndedSession>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -49,6 +52,13 @@ public sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbCon
         builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
         builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
         builder.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
+
+        builder.Entity<EndedSession>(e =>
+        {
+            e.ToTable("ended_sessions");
+            e.Property(s => s.Id).ValueGeneratedNever();
+            e.HasIndex(s => s.EndedAt);
+        });
 
         builder.Entity<UserProfile>(e =>
         {

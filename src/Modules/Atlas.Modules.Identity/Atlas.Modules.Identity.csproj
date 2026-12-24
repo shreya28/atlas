@@ -15,6 +15,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Security\common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Atlas.IntegrationTests" />
     <InternalsVisibleTo Include="Atlas.UnitTests" />
   </ItemGroup>

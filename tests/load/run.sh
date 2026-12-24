@@ -19,7 +19,7 @@ services:
       RateLimiting__CommunityPermitPerMinute: 1000000
       RateLimiting__SearchPermitPerMinute: 1000000
   postgres:
-    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "jit=${JIT:-on}"]
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on"]
 Y
 dc() { docker compose --env-file .env -f compose.yaml -f compose.override.yaml -f load.override.yaml "$@"; }
 dc up -d --wait web > "$out/up.log" 2>&1 || { tail -n 30 "$out/up.log"; exit 1; }

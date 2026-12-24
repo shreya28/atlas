@@ -242,8 +242,14 @@ export function CheckEmailPage() {
 
 /* -------------------------------- Verify email ------------------------------- */
 
+/** Links in emails carry their code after the #, which browsers don't send to any server. */
+function useEmailLink() {
+  const { hash } = useLocation()
+  return new URLSearchParams(hash.slice(1))
+}
+
 export function VerifyEmailPage() {
-  const [params] = useSearchParams()
+  const params = useEmailLink()
   const userId = params.get('user')
   const token = params.get('token')
   const verify = useMutation({ mutationFn: () => apiSend('POST', '/api/v1/auth/verify-email', { userId, token }) })
@@ -346,7 +352,7 @@ const resetSchema = z
 type ResetValues = z.infer<typeof resetSchema>
 
 export function ResetPasswordPage() {
-  const [params] = useSearchParams()
+  const params = useEmailLink()
   const navigate = useNavigate()
   const userId = params.get('user')
   const token = params.get('token')

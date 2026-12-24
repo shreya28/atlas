@@ -10,15 +10,11 @@ namespace Atlas.Modules.Identity.Security;
 /// </summary>
 internal sealed class CommonPasswordValidator : IPasswordValidator<AtlasUser>
 {
-    // Frequently breached passwords of 10+ characters (the shorter ones already fail the length rule).
-    private static readonly FrozenSet<string> Common = FrozenSet.Create(StringComparer.OrdinalIgnoreCase,
-        "1234567890", "12345678910", "0123456789", "0987654321", "1111111111", "1234512345", "1q2w3e4r5t",
-        "1qaz2wsx3edc", "password123", "password1234", "passw0rd123", "qwertyuiop", "qwerty12345", "qwerty123456",
-        "iloveyou123", "abcdefghij", "abc1234567", "letmein123", "welcome123", "football123", "baseball123",
-        "princess123", "sunshine123", "starwars123", "superman123", "trustno1234", "changeme123", "administrator",
-        "asdfghjkl1", "zxcvbnm123", "1q2w3e4r5t6y", "q1w2e3r4t5", "monkey12345", "dragon12345", "michael123",
-        "password!", "password1!", "Password123!", "atlasatlas", "travel1234", "travel12345", "wanderlust",
-        "wanderlust1", "passport123", "holiday123", "vacation123");
+    // The 10,000 most used passwords of 10+ characters (shorter ones already fail the length rule), from SecLists'
+    // "xato-net-10-million-passwords" list, MIT licence, © Daniel Miessler. Below: likely ones for this site.
+    private static readonly FrozenSet<string> Common = Read().Concat(["atlasatlas", "travel1234", "travel12345", "wanderlust",
+        "wanderlust1", "passport123", "holiday123", "vacation123", "password1234", "passw0rd123", "changeme123", "administrator"])
+        .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     public Task<IdentityResult> ValidateAsync(UserManager<AtlasUser> manager, AtlasUser user, string? password)
     {
@@ -39,6 +35,12 @@ internal sealed class CommonPasswordValidator : IPasswordValidator<AtlasUser>
         }
 
         return Task.FromResult(IdentityResult.Success);
+    }
+
+    private static string[] Read()
+    {
+        using var reader = new StreamReader(typeof(CommonPasswordValidator).Assembly.GetManifestResourceStream("common-passwords.txt")!);
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
     private static IdentityResult Fail(string message) =>

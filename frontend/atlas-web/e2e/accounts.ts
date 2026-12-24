@@ -28,7 +28,7 @@ export async function mailLink(to: string, subject: string): Promise<string> {
     const hit = search.messages.find((m) => m.Subject.includes(subject))
     if (hit) {
       const message = (await (await fetch(`${MAILPIT}/api/v1/message/${hit.ID}`)).json()) as { Text: string }
-      const path = /\/(verify-email|reset-password)\?user=[0-9a-f-]{36}&token=[A-Za-z0-9_-]+/.exec(message.Text)?.[0]
+      const path = /\/(verify-email|reset-password)#user=[0-9a-f-]{36}&token=[A-Za-z0-9_-]+/.exec(message.Text)?.[0]
       if (!path) throw new Error(`No account link in "${hit.Subject}"`)
       return path
     }
@@ -46,7 +46,7 @@ export async function createVerifiedUser(request: APIRequestContext, displayName
     data: { email, password: PASSWORD, displayName, acceptTerms: true },
   })
   expect(register.status()).toBe(202)
-  const params = new URL(await mailLink(email, 'Confirm your email'), 'http://x').searchParams
+  const params = new URLSearchParams((await mailLink(email, 'Confirm your email')).split('#')[1])
   const verify = await request.post('/api/v1/auth/verify-email', {
     headers: { 'X-XSRF-TOKEN': await csrf() },
     data: { userId: params.get('user'), token: params.get('token') },

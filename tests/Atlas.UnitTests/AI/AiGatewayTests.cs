@@ -4,6 +4,7 @@ using Atlas.AI.Contracts;
 using Atlas.AI.Gateway;
 using Atlas.AI.Registry;
 using Atlas.AI.Routing;
+using Atlas.AI.Usage;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,9 +20,16 @@ public sealed class AiGatewayTests
     private static readonly AiCaller Guest = new(null, "planner");
     private static readonly AiCaller Member = new(Guid.CreateVersion7(), "planner");
 
-    private sealed record Harness(IAiGateway Gateway, AiRouter Router, FixedConsent Consent, IReadOnlyDictionary<string, FakeProvider> Providers)
+    private sealed record Harness(IAiGateway Gateway, AiRouter Router, FixedConsent Consent, IReadOnlyDictionary<string, FakeProvider> Providers, Notes Usage)
     {
         public FakeProvider this[string name] => Providers[name];
+    }
+
+    private sealed class Notes : IUsageLog
+    {
+        public List<IReadOnlyList<UsageRecord>> Requests { get; } = [];
+
+        public void Add(IReadOnlyList<UsageRecord> request) => Requests.Add(request);
     }
 
     /// <summary>The routing in ai.json, with keys present and test models, unless a test changes it.</summary>
@@ -64,9 +72,11 @@ public sealed class AiGatewayTests
         services.AddSingleton<IModelRegistry>(new StaticModelRegistry([.. models ?? DefaultModels()]));
         services.AddSingleton<IAiConsentReader>(reader);
         foreach (var fake in fakes.Values) services.AddSingleton<IAiProvider>(fake);
+        var notes = new Notes();
+        services.AddSingleton<IUsageLog>(notes);
         services.AddAiGatewayCore();
         var provider = services.BuildServiceProvider();
-        return new Harness(provider.GetRequiredService<IAiGateway>(), provider.GetRequiredService<AiRouter>(), reader, fakes);
+        return new Harness(provider.GetRequiredService<IAiGateway>(), provider.GetRequiredService<AiRouter>(), reader, fakes, notes);
     }
 
     private static IEnumerable<ModelRecord> DefaultModels() =>
@@ -80,6 +90,85 @@ public sealed class AiGatewayTests
 
     private static AiChatRequest Itinerary(DataClass dataClass = DataClass.Public, AiCaller? caller = null) =>
         new(AiTasks.ItineraryGenerate, dataClass, caller ?? Guest, "You plan trips.", [new(AiRole.User, "Three days in Madurai")]);
+
+    // ---------- Usage records (AI-M9) ----------
+
+    [Fact]
+    public async Task Every_try_is_recorded_and_the_last_one_decides()
+    {
+        var h = Build();
+        h["Gemini"].Fails(AiErrorCategory.RateLimited);
+        h["OpenRouter"].Answers("plan");
+
+        await h.Gateway.CompleteAsync(Itinerary(), Ct);
+
+        var rows = h.Usage.Requests.Should().ContainSingle().Subject;
+        rows.Select(r => (r.Provider, r.Outcome, r.IsFinal, r.WasFallback, r.InputTokens, r.CostUsd)).Should().Equal(
+            ("Gemini", "RateLimited", false, false, null, 0m),
+            ("OpenRouter", "Success", true, true, 10L, 0m));
+        rows.Select(r => r.RequestId).Distinct().Should().ContainSingle();
+        rows.Should().OnlyContain(r => r.Task == AiTasks.ItineraryGenerate && r.Feature == "planner");
+    }
+
+    [Fact]
+    public async Task A_request_nobody_may_answer_is_recorded_without_a_model()
+    {
+        var h = Build(adapters: ["Gemini"]);
+
+        await h.Gateway.CompleteAsync(Itinerary(DataClass.UserContentLow, Member), Ct);
+
+        var row = h.Usage.Requests.Single().Should().ContainSingle().Subject;
+        (row.Provider, row.Model, row.Outcome, row.IsFinal).Should().Be((null, null, "PolicyBlocked", true));
+    }
+
+    [Fact]
+    public async Task An_answer_that_is_no_use_still_counts_its_tokens()
+    {
+        var h = Build(adapters: ["Gemini"]);
+        h["Gemini"].Answers("not json").Answers("not json");
+
+        await h.Gateway.CompleteStructuredAsync<Dictionary<string, string>>(Itinerary(), Ct);
+
+        var rows = h.Usage.Requests.Single();
+        rows.Should().HaveCount(2).And.OnlyContain(r => r.Outcome == "MalformedOutput" && r.OutputTokens == 5);
+        rows.Select(r => r.IsFinal).Should().Equal(false, true);
+    }
+
+    [Fact]
+    public async Task A_caller_who_leaves_is_recorded_as_cancelled()
+    {
+        var h = Build(adapters: ["Gemini"]);
+        h["Gemini"].Hangs();
+        using var leaving = new CancellationTokenSource(100);
+
+        var asking = () => h.Gateway.CompleteAsync(Itinerary(), leaving.Token);
+
+        await asking.Should().ThrowAsync<OperationCanceledException>();
+        for (var i = 0; i < 100 && h.Usage.Requests.Count == 0; i++) await Task.Delay(20, Ct); // The shared call ends just after its caller.
+        h.Usage.Requests.Single().Select(r => (r.Outcome, r.IsFinal)).Should().Equal(("Cancelled", true));
+    }
+
+    [Theory]
+    [InlineData("2", "10", 0.00007)] // 10 tokens in at 2 dollars a million, 5 out at 10.
+    [InlineData(null, null, null)]
+    public async Task A_paid_call_costs_its_list_price_or_is_unknown(string? input, string? output, double? expected)
+    {
+        var h = Build(adapters: ["Grok"], overrides: new()
+        {
+            ["Ai:Providers:Grok:Enabled"] = "true",
+            ["Ai:Providers:Grok:MonthlyBudgetUsd"] = "5",
+            ["Ai:Providers:Grok:FreeModelsOnly"] = "false",
+            ["Ai:Models:0:Provider"] = "Grok",
+            ["Ai:Models:0:ModelId"] = input is null ? "another" : "grok-test",
+            ["Ai:Models:0:ContextWindow"] = "1000",
+            ["Ai:Models:0:InputUsdPerMillion"] = input ?? "1",
+            ["Ai:Models:0:OutputUsdPerMillion"] = output ?? "1",
+        });
+
+        await h.Gateway.CompleteAsync(Itinerary() with { Task = AiTasks.ClassifyReport }, Ct);
+
+        h.Usage.Requests.Single().Single().CostUsd.Should().Be((decimal?)expected);
+    }
 
     // ---------- Routing order and fall-through ----------
 

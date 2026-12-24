@@ -4,6 +4,7 @@ using Atlas.AI.Configuration;
 using Atlas.AI.Contracts;
 using Atlas.AI.Resilience;
 using Atlas.AI.Routing;
+using Atlas.AI.Usage;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,7 +17,7 @@ namespace Atlas.AI.Gateway;
 /// QuotaExhausted, MalformedOutput) passes the request on; one that fails because of the request itself
 /// (InvalidRequest, Auth, ContentFiltered) ends it. Only the last candidate is retried, once, because trying
 /// another provider is better than repeating a failing one. Identical requests running at the same time share one
-/// call. Prompts and answers are never logged.
+/// call. Prompts and answers are never logged. Every try is noted in ai.usage_records (AI-M9), without saying who asked.
 /// </summary>
 internal sealed partial class AiGateway(
     AiRouter router,
@@ -24,6 +25,7 @@ internal sealed partial class AiGateway(
     InFlightRequests inFlight,
     IAiConsentReader consent,
     IOptionsMonitor<AiOptions> options,
+    IUsageLog usage,
     TimeProvider clock,
     ILogger<AiGateway> logger) : IAiGateway
 {
@@ -59,7 +61,7 @@ internal sealed partial class AiGateway(
         return await RunSharedAsync<IReadOnlyList<ReadOnlyMemory<float>>>(
             request.Task, request.DataClass, request.Caller, new { inputs, request.Purpose, request.Model },
             candidate => ProviderOptions(candidate)?.EmbeddingTimeoutSeconds ?? options.CurrentValue.Timeouts.EmbeddingSeconds,
-            async (candidate, ct) =>
+            async (candidate, tokens, ct) =>
             {
                 var embedOptions = new EmbeddingGenerationOptions
                 {
@@ -68,10 +70,10 @@ internal sealed partial class AiGateway(
                 };
                 var generator = candidate.Adapter.GetEmbeddingGenerator(candidate.Model);
                 var embeddings = await generator.GenerateAsync(inputs, embedOptions, ct).ConfigureAwait(false);
+                tokens.Input = embeddings.Usage?.InputTokenCount;
                 if (embeddings.Count != inputs.Count || embeddings.Any(e => e.Vector.Length != dimension))
                     throw new AiProviderException(AiErrorCategory.MalformedOutput, "The embeddings had the wrong count or dimension.");
-                IReadOnlyList<ReadOnlyMemory<float>> vectors = [.. embeddings.Select(e => e.Vector)];
-                return (vectors, embeddings.Usage?.InputTokenCount, null);
+                return [.. embeddings.Select(e => e.Vector)];
             },
             cancellationToken,
             request.Model).ConfigureAwait(false);
@@ -96,7 +98,7 @@ internal sealed partial class AiGateway(
             request.Task, request.DataClass, request.Caller,
             new { structured = structuredFor is not null, request.SystemPrompt, request.Messages, request.MaxOutputTokens, request.Temperature },
             candidate => ProviderOptions(candidate)?.ChatTimeoutSeconds ?? options.CurrentValue.Timeouts.ChatSeconds,
-            async (candidate, ct) =>
+            async (candidate, tokens, ct) =>
             {
                 var chatOptions = new ChatOptions
                 {
@@ -109,11 +111,13 @@ internal sealed partial class AiGateway(
                             : ChatResponseFormat.Json,
                 };
                 var response = await candidate.Adapter.GetChatClient(candidate.Model).GetResponseAsync(messages, chatOptions, ct).ConfigureAwait(false);
+                // Noted before the answer is checked: an answer that is no use was paid for all the same.
+                (tokens.Input, tokens.Output) = (response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);
                 if (response.FinishReason == ChatFinishReason.ContentFilter)
                     throw new AiProviderException(AiErrorCategory.ContentFiltered, "The provider's safety filter blocked this request.");
                 if (string.IsNullOrWhiteSpace(response.Text))
                     throw new AiProviderException(AiErrorCategory.MalformedOutput, "The provider returned an empty answer.");
-                return (parse(response.Text), response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);
+                return parse(response.Text);
             },
             cancellationToken).ConfigureAwait(false);
     }
@@ -130,7 +134,7 @@ internal sealed partial class AiGateway(
         AiCaller caller,
         object content,
         Func<RouteCandidate, int> timeoutSeconds,
-        Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
+        Func<RouteCandidate, TokenCount, CancellationToken, Task<T>> call,
         CancellationToken cancellationToken,
         string? onlyModel = null)
     {
@@ -141,13 +145,93 @@ internal sealed partial class AiGateway(
         return inFlight.RunAsync(key, ct => RunAsync(task, dataClass, caller, timeoutSeconds, call, onlyModel, ct), cancellationToken);
     }
 
+    /// <summary>What a call used, as far as the provider said.</summary>
+    private sealed class TokenCount
+    {
+        public long? Input { get; set; }
+
+        public long? Output { get; set; }
+    }
+
+    private sealed record Try(string Provider, string Model, string Outcome, long LatencyMs, TokenCount Tokens);
+
+    /// <summary>Runs the request and notes how it went, however it ends.</summary>
     private async Task<AiResult<T>> RunAsync<T>(
         string task,
         DataClass dataClass,
         AiCaller caller,
         Func<RouteCandidate, int> timeoutSeconds,
-        Func<RouteCandidate, CancellationToken, Task<(T Value, long? InputTokens, long? OutputTokens)>> call,
+        Func<RouteCandidate, TokenCount, CancellationToken, Task<T>> call,
         string? onlyModel,
+        CancellationToken cancellationToken)
+    {
+        var at = clock.GetUtcNow();
+        var tries = new List<Try>();
+        // Until there is an answer: something of our own went wrong, or the caller left.
+        var ending = nameof(AiErrorCategory.Transient);
+        var fallback = false;
+        try
+        {
+            var result = await TryAllAsync(task, dataClass, caller, timeoutSeconds, call, onlyModel, tries, cancellationToken).ConfigureAwait(false);
+            ending = result.Failure?.Category.ToString() ?? UsageRecord.Success;
+            fallback = result.Meta?.WasFallback == true;
+            return result;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            ending = UsageRecord.Cancelled;
+            throw;
+        }
+        finally
+        {
+            usage.Add(Records(task, caller.Feature, at, tries, ending, fallback));
+        }
+    }
+
+    /// <summary>A row for each try. If the last try isn't what decided the request, one more row without a model says what did.</summary>
+    private List<UsageRecord> Records(string task, string feature, DateTimeOffset at, List<Try> tries, string ending, bool fallback)
+    {
+        var request = Guid.CreateVersion7();
+        var decided = tries.Count > 0 && tries[^1].Outcome == ending;
+        var rows = tries.Select((t, i) => new UsageRecord
+        {
+            RequestId = request,
+            At = at,
+            Task = task,
+            Feature = feature,
+            Provider = t.Provider,
+            Model = t.Model,
+            Outcome = t.Outcome,
+            LatencyMs = t.LatencyMs,
+            InputTokens = t.Tokens.Input,
+            OutputTokens = t.Tokens.Output,
+            CostUsd = Cost(t),
+            IsFinal = decided && i == tries.Count - 1,
+            WasFallback = decided && i == tries.Count - 1 && fallback,
+        }).ToList();
+        if (!decided) rows.Add(new UsageRecord { RequestId = request, At = at, Task = task, Feature = feature, Outcome = ending, CostUsd = 0, IsFinal = true });
+        return rows;
+    }
+
+    /// <summary>At list prices. Only providers that charge for every call cost anything.</summary>
+    private decimal? Cost(Try t)
+    {
+        var current = options.CurrentValue;
+        if (current.Providers.GetValueOrDefault(t.Provider)?.RequiresBudget != true) return 0;
+        var price = current.Models.FirstOrDefault(m => m.ModelId == t.Model && string.Equals(m.Provider, t.Provider, StringComparison.OrdinalIgnoreCase));
+        return price is { InputUsdPerMillion: { } input, OutputUsdPerMillion: { } output } && t.Tokens is { Input: { } read, Output: { } written }
+            ? (read * input + written * output) / 1_000_000m
+            : null;
+    }
+
+    private async Task<AiResult<T>> TryAllAsync<T>(
+        string task,
+        DataClass dataClass,
+        AiCaller caller,
+        Func<RouteCandidate, int> timeoutSeconds,
+        Func<RouteCandidate, TokenCount, CancellationToken, Task<T>> call,
+        string? onlyModel,
+        List<Try> tries,
         CancellationToken cancellationToken)
     {
         var personConsent = dataClass == DataClass.Public || caller.UserId is not { } userId
@@ -207,22 +291,25 @@ internal sealed partial class AiGateway(
                 using var timer = new CancellationTokenSource(cutShort ? remaining : ownTimeout, clock);
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
                 AiErrorCategory outcome;
+                var tokens = new TokenCount();
                 TimeSpan? retryAfter = null;
                 var timedOut = false;
                 try
                 {
-                    var (value, inputTokens, outputTokens) = await call(candidate, linked.Token).ConfigureAwait(false);
+                    var value = await call(candidate, tokens, linked.Token).ConfigureAwait(false);
                     health.Report(candidate.Provider, candidate.Model, null);
                     var latency = (long)clock.GetElapsedTime(started).TotalMilliseconds;
                     var fallback = skipped || candidate.AfterSkipped || attempts.Any(a => a.Provider != candidate.Provider || a.Model != candidate.Model);
                     attempts.Add(new(candidate.Provider, candidate.Model, null, latency));
+                    tries.Add(new(candidate.Provider, candidate.Model, UsageRecord.Success, latency, tokens));
                     LogSuccess(logger, task, candidate.Provider, candidate.Model, latency);
-                    var meta = new AiResponseMeta(candidate.Provider, candidate.Model, fallback, IsDeterministicFallback: false, latency, inputTokens, outputTokens);
+                    var meta = new AiResponseMeta(candidate.Provider, candidate.Model, fallback, IsDeterministicFallback: false, latency, tokens.Input, tokens.Output);
                     return AiResult<T>.Success(value, meta, attempts);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     health.Abandon(candidate.Provider, candidate.Model);
+                    tries.Add(new(candidate.Provider, candidate.Model, UsageRecord.Cancelled, (long)clock.GetElapsedTime(started).TotalMilliseconds, tokens));
                     throw;
                 }
                 catch (OperationCanceledException)
@@ -252,6 +339,7 @@ internal sealed partial class AiGateway(
 
                 var elapsed = (long)clock.GetElapsedTime(started).TotalMilliseconds;
                 attempts.Add(new(candidate.Provider, candidate.Model, outcome, elapsed));
+                tries.Add(new(candidate.Provider, candidate.Model, outcome.ToString(), elapsed, tokens));
                 LogFailure(logger, task, candidate.Provider, candidate.Model, outcome, elapsed);
                 last = outcome;
                 // Timers can fire a fraction of a millisecond early, so do not ask the clock whether time is left.

@@ -51,6 +51,12 @@ public sealed partial class ProviderHealth(IOptionsMonitor<AiOptions> options, T
         lock (gate) return Check(provider, model, clock.GetUtcNow());
     }
 
+    /// <summary>Calls started to this model since midnight UTC, or since the app started.</summary>
+    public int CallsToday(string provider, string model)
+    {
+        lock (gate) return UsageFor((provider, model), clock.GetUtcNow()).Today;
+    }
+
     /// <summary>
     /// Checks again and, if the model may be called, counts the request. Every successful start must be followed
     /// by one <see cref="Report"/> or <see cref="Abandon"/>.

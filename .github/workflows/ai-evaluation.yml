@@ -1,0 +1,45 @@
+name: AI evaluation
+
+# Every night, real cloud models plan six invented trips and fixed rules score the plans (docs/AI_ARCHITECTURE.md §9).
+# It needs a key: the repository secret GEMINI_API_KEY, which only the owner can add. Without it the run ends at once.
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-evaluation
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  evaluate:
+    name: Plans by real models
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+    steps:
+      - name: No key, nothing to do
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::GEMINI_API_KEY is not set, so nothing was evaluated."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-dotnet@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          global-json-file: global.json
+      - name: Build
+        if: env.HAS_KEY == 'true'
+        run: dotnet build tests/Atlas.AiProviderTests -c Release
+      - name: Evaluate
+        if: env.HAS_KEY == 'true'
+        run: dotnet test --project tests/Atlas.AiProviderTests --no-build -c Release -- --filter-class "*EvaluationLiveTests" --output Detailed --show-live-output on
+        env:
+          ATLAS_LIVE_AI: '1'
+          Ai__Providers__Gemini__ApiKey: ${{ secrets.GEMINI_API_KEY }}

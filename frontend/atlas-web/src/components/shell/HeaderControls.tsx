@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Bell, LogIn, LogOut, Monitor, Moon, Settings, Sun, UserPlus, UserRound } from 'lucide-react'
+import { Activity, Bell, LogIn, LogOut, Monitor, Moon, Settings, Sun, UserPlus, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/account/Avatar'
@@ -156,6 +156,11 @@ export function ProfileMenu() {
             <MenuItem onSelect={() => navigate('/settings')}>
               <Settings /> Settings
             </MenuItem>
+            {user.roles.includes('Admin') && (
+              <MenuItem onSelect={() => navigate('/admin/ai')}>
+                <Activity /> AI use
+              </MenuItem>
+            )}
           </>
         ) : (
           <>

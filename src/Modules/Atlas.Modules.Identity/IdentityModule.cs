@@ -76,7 +76,9 @@ public static class IdentityModule
         // How quickly "sign out everywhere", a password change or a deleted account ends other sessions.
         services.Configure<SecurityStampValidatorOptions>(o =>
             o.ValidationInterval = configuration.GetValue("Auth:SessionRevalidationInterval", TimeSpan.FromMinutes(1)));
-        services.AddAuthorizationBuilder().AddPolicy(CommunityRules.ModeratorsPolicy, p => p.RequireRole(AtlasRoles.Moderator, AtlasRoles.Admin));
+        services.AddAuthorizationBuilder()
+            .AddPolicy(CommunityRules.ModeratorsPolicy, p => p.RequireRole(AtlasRoles.Moderator, AtlasRoles.Admin))
+            .AddPolicy(AdminRules.Policy, p => p.RequireRole(AtlasRoles.Admin));
 
         services.AddAntiforgery(o =>
         {

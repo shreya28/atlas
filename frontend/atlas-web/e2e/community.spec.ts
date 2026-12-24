@@ -150,7 +150,7 @@ test.describe('community', () => {
 
     const ravi = await other(browser, 'Ravi Menon')
     await ravi.page.goto('/guides?place=goa')
-    await ravi.page.getByRole('link', { name: 'Two slow days' }).first().click()
+    await ravi.page.locator(`main a[href="${url}"]`).first().click()
     await expect(ravi.page).toHaveURL(url)
     await ravi.page.getByRole('button', { name: 'Make it my trip' }).click()
     await ravi.page.getByLabel('First day').fill(fromToday(20))

@@ -117,7 +117,7 @@ These come mostly from third-party write-ups, and the sources conflict. Each AI 
 | R10 | Multi-user concurrency (group editing, expense splits) | Lost updates, unbalanced settlements | Postgres `xmin` optimistic concurrency, decimal arithmetic, property-based tests for settlements (M7, M8) |
 | R11 | Personal data (identity, location history, documents) | Privacy and regulatory exposure, e.g. India's DPDP Act 2023 | Data minimisation, per-user isolation tests, consent records, export and delete-account flows (M2, M10) |
 
-## 6. Moderators (M10)
+## 6. Moderators and admins (M10, AI-M9)
 
 There is no page or API that makes somebody a moderator, on purpose: a stolen session must not be able to. An operator with access to the database does it through the migration service, for an account whose email address is confirmed:
 
@@ -127,3 +127,10 @@ dotnet run --project src/Atlas.MigrationService -- --Moderators:Revoke=somebody@
 ```
 
 Both sign that person out everywhere, so that the change counts at once. Moderators find the reports at `/moderation`, linked from the travel feed. Every decision is in the audit log.
+
+An admin can do all of that and also sees the AI dashboard at `/admin/ai`, linked from the account menu. The rights are given and ended in the same way:
+
+```
+dotnet run --project src/Atlas.MigrationService -- --Admins:Grant=somebody@example.com
+dotnet run --project src/Atlas.MigrationService -- --Admins:Revoke=somebody@example.com
+```

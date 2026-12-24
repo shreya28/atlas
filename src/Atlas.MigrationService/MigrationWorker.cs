@@ -46,13 +46,16 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
             var (added, updated, deprecated) = await scope.ServiceProvider.GetRequiredService<Atlas.AI.Registry.ModelRegistrySeeder>().SeedAsync(stoppingToken).ConfigureAwait(false);
             LogModels(logger, added, updated, deprecated);
 
-            // For an operator: --Moderators:Grant=somebody@example.com, or --Moderators:Revoke=. See "Moderators" in docs/ENVIRONMENT_AND_DEPENDENCIES.md.
-            foreach (var (key, moderator) in new[] { ("Moderators:Grant", true), ("Moderators:Revoke", false) })
+            // For an operator: --Moderators:Grant=somebody@example.com, or --Moderators:Revoke=. The same with Admins. See "Moderators and admins" in docs/ENVIRONMENT_AND_DEPENDENCIES.md.
+            foreach (var (key, admin, grant) in new[] { ("Moderators:Grant", false, true), ("Moderators:Revoke", false, false), ("Admins:Grant", true, true), ("Admins:Revoke", true, false) })
             {
                 if (configuration[key] is { Length: > 0 } email)
                 {
-                    var done = await Atlas.Modules.Identity.Features.RoleGrants.SetModeratorAsync(scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>(), email, moderator, stoppingToken).ConfigureAwait(false);
-                    LogModerator(logger, key, done ? "done" : "no confirmed account has that address");
+                    var identity = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+                    var done = await (admin
+                        ? Atlas.Modules.Identity.Features.RoleGrants.SetAdminAsync(identity, email, grant, stoppingToken)
+                        : Atlas.Modules.Identity.Features.RoleGrants.SetModeratorAsync(identity, email, grant, stoppingToken)).ConfigureAwait(false);
+                    LogRole(logger, key, done ? "done" : "no confirmed account has that address");
                 }
             }
         }
@@ -79,7 +82,7 @@ internal sealed partial class MigrationWorker(IServiceProvider services, IHostAp
     private static partial void LogModels(ILogger logger, int added, int updated, int deprecated);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Request}: {Outcome}")]
-    private static partial void LogModerator(ILogger logger, string request, string outcome);
+    private static partial void LogRole(ILogger logger, string request, string outcome);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Database migration failed")]
     private static partial void LogFailed(ILogger logger, Exception exception);

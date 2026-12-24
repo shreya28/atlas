@@ -29,7 +29,7 @@ internal sealed class PlanWorkflow(PlannerAi ai, ITravelFacts facts)
 
         using var run = new WorkflowRun(Limits, cancellationToken);
         var weather = run.StepAsync("weather", ct => WeatherAsync(plan, guide, ct), LookUp);
-        var sights = run.StepAsync("sights", _ => Task.FromResult(Sights(plan, guide)));
+        var sights = run.StepAsync("sights", _ => Task.FromResult(Sights(plan, guide, facts)));
         var budget = run.StepAsync("budget", _ => Task.FromResult(Budget(plan)));
         await Task.WhenAll(weather, sights, budget).ConfigureAwait(false);
         var context = string.Join("\n\n", new[] { await budget.ConfigureAwait(false), await weather.ConfigureAwait(false), await sights.ConfigureAwait(false) }.OfType<string>());
@@ -84,7 +84,7 @@ internal sealed class PlanWorkflow(PlannerAi ai, ITravelFacts facts)
         return StepResult.Done(UntrustedContent.Wrap("weather", sb.ToString()), Count(weather.Days.Count));
     }
 
-    private StepResult<string> Sights(Plan plan, PlaceGuide guide)
+    internal static StepResult<string> Sights(Plan plan, PlaceGuide guide, ITravelFacts facts)
     {
         if (guide.Sights.Count == 0) return StepResult.Skipped<string>("none");
         var areas = SightAreas.Group(guide, plan.Interests, (a, b) => facts.Between(a.Latitude, a.Longitude, b.Latitude, b.Longitude).Km);
@@ -97,7 +97,7 @@ internal sealed class PlanWorkflow(PlannerAi ai, ITravelFacts facts)
         return StepResult.Done(UntrustedContent.Wrap("sights", sb.ToString()), Count(areas.Sum(a => a.Count)));
     }
 
-    private static StepResult<string> Budget(Plan plan)
+    internal static StepResult<string> Budget(Plan plan)
     {
         if (plan.Budget is not { } budget) return StepResult.Skipped<string>("none");
         var day = budget / plan.DayCount;
@@ -108,12 +108,12 @@ internal sealed class PlanWorkflow(PlannerAi ai, ITravelFacts facts)
 /// <summary>What is wrong with a plan, by plain rules. Written for the AI that should repair it.</summary>
 internal static class PlanCheck
 {
-    public static IReadOnlyList<string> Problems(Plan plan, Itinerary itinerary)
+    public static IReadOnlyList<string> Problems(Plan plan, Itinerary itinerary, bool budget = true)
     {
         var problems = new List<string>();
-        if (plan.Budget is { } budget && itinerary.EstimatedTotal > budget)
+        if (budget && plan.Budget is { } most && itinerary.EstimatedTotal > most)
         {
-            problems.Add(string.Create(CultureInfo.InvariantCulture, $"The costs add up to {itinerary.EstimatedTotal:0.##} {plan.Currency}, but the budget is {budget:0.##}. Replace or remove items."));
+            problems.Add(string.Create(CultureInfo.InvariantCulture, $"The costs add up to {itinerary.EstimatedTotal:0.##} {plan.Currency}, but the budget is {most:0.##}. Replace or remove items."));
         }
 
         var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

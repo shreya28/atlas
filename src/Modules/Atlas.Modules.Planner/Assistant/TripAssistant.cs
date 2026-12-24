@@ -75,7 +75,7 @@ internal sealed class TripAssistant(PlannerAi ai, ITravelFacts facts, IPlaceDire
             ["distance"] = (l, ct) => DistanceAsync(trip, l, sources, ct),
         });
 
-        var messages = new List<AiMessage> { new(AiRole.User, UntrustedContent.Wrap("trip", Describe(trip, items))) };
+        var messages = new List<AiMessage> { new(AiRole.User, $"{UntrustedContent.Wrap("trip", Describe(trip, items))}\n\n{UntrustedContent.Reminder}") };
         messages.AddRange(history.TakeLast(HistoryMessages).Select(m => m.FromPerson
             ? new AiMessage(AiRole.User, UntrustedContent.Wrap("earlier question", m.Text))
             : new AiMessage(AiRole.Assistant, m.Text)));
@@ -115,7 +115,7 @@ internal sealed class TripAssistant(PlannerAi ai, ITravelFacts facts, IPlaceDire
                 results.Append(CultureInfo.InvariantCulture, $"{l.Tool} {l.Place} {l.To}: {found ?? "nothing found"}\n");
             }
             messages.Add(new(AiRole.Assistant, JsonSerializer.Serialize(new { lookUps = wanted }, Json)));
-            messages.Add(new(AiRole.User, UntrustedContent.Wrap("results", results.ToString())));
+            messages.Add(new(AiRole.User, $"{UntrustedContent.Wrap("results", results.ToString())}\n\n{UntrustedContent.Reminder}"));
         }
 
         if (ItineraryRules.Text(turn!.Reply, AssistantMessage.MaxText) is not { } reply) return AssistantErrors.Unavailable;

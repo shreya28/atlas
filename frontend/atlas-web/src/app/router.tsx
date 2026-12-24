@@ -52,6 +52,7 @@ export const router = createBrowserRouter([
           { path: 'posts/:id/edit', lazy: async () => ({ Component: (await import('@/pages/community/ComposePage')).EditPostPage }) },
           { path: 'travellers', lazy: async () => ({ Component: (await import('@/pages/community/TravellersPage')).TravellersPage }) },
           { path: 'moderation', lazy: async () => ({ Component: (await import('@/pages/community/ModerationPage')).ModerationPage }) },
+          { path: 'admin/ai', lazy: async () => ({ Component: (await import('@/pages/admin/AiDashboardPage')).AiDashboardPage }) },
           { path: 'bucket-list', lazy: async () => ({ Component: (await import('@/pages/bucket-list/BucketListPage')).BucketListPage }) },
           { path: 'bucket-list/:id', lazy: async () => ({ Component: (await import('@/pages/bucket-list/CollectionPage')).CollectionPage }) },
           { path: 'trips', lazy: async () => ({ Component: (await import('@/pages/trips/TripsPage')).TripsPage }) },

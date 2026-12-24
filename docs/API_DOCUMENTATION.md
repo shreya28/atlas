@@ -24,6 +24,7 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M11 | `outlook` (below) |
 | AI-M8 | `planner/trips/{id}/assistant*` (below) |
 | M12 | `statistics` (below) |
+| AI-M9 | `admin/ai/*` (below) |
 | M13+ | *added as implemented* |
 
 ## M1 endpoints
@@ -37,6 +38,17 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## AI-M9 endpoints
+
+For the Admin role only: `401` without a session, `403` for everybody else, moderators included.
+
+| Method and path | Response |
+|---|---|
+| `GET /api/v1/admin/ai/usage?days=7&task=&model=` | Figures from `ai.usage_records`. `days` 1 to 90, in UTC, today included; `model` as `provider/model`. `{ from, to, keptForDays, totals, days[], models[], tasks[], failures[], now[], spend[] }` |
+| `GET /api/v1/admin/ai/evaluations` | The last ten evaluations, newest first, each with its scenarios, scores from 0 to 1 and averages |
+| `GET /api/v1/admin/ai/evaluations/status` | `{ running, nightlyHourUtc }` for this server |
+| `POST /api/v1/admin/ai/evaluations` | `202`; it runs in the background. `409` `evaluation.running` if one is |
 
 ## M12 endpoint
 

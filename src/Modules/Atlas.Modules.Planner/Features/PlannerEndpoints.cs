@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Atlas.Infrastructure.Http;
 using Atlas.Modules.Planner.Assistant;
+using Atlas.Modules.Planner.Evaluation;
 using Atlas.SharedKernel.Messaging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -25,6 +26,14 @@ internal static class PlannerEndpoints
         planner.MapDelete("/consent", async (ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
                 (await sender.Send(new WithdrawConsentCommand(user.GetUserId()), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.NoContent()))
             .WithSummary("Withdraws it. Nothing more is sent to AI providers; your plans stay.");
+
+        var evaluations = api.MapGroup("/admin/ai/evaluations").WithTags("Admin").RequireAuthorization(AdminRules.Policy);
+        evaluations.MapGet("/status", async (ISender sender, CancellationToken ct) =>
+                (await sender.Send(new EvaluationStatusQuery(), ct).ConfigureAwait(false)).ToHttpResult())
+            .WithSummary("Whether an evaluation is running on this server, and when it runs by itself. For admins.");
+        evaluations.MapPost("/", async (ISender sender, CancellationToken ct) =>
+                (await sender.Send(new StartEvaluationCommand(), ct).ConfigureAwait(false)).ToHttpResult(_ => TypedResults.Accepted((string?)null)))
+            .WithSummary("Starts one with invented trips. It uses up to six AI requests of the free allowance. For admins.");
 
         var plans = planner.MapGroup("/plans");
         plans.MapGet("/", async (ClaimsPrincipal user, ISender sender, CancellationToken ct) =>

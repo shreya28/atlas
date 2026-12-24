@@ -180,9 +180,25 @@ The assistant's tools only read: `forecast`, `sights` (catalogue) and `distance`
 
 ## 9. Observability & evaluation (AI-M9)
 
-- Every call is recorded in `ai.usage_records`: timestamp, task, agent, provider, model, outcome category, latency, input/output tokens, estimated cost (0 for free tiers), wasFallback, hashed user ID. **No prompt or response bodies are stored by default.** A debug-sampling mode stores redacted bodies for admins only, for 7 days.
-- **Admin dashboard** (`AdminOnly` policy): totals, by provider/model/agent, success/failure, fallback events, latency percentiles, tokens, cost estimates, quota remaining, model status, RAG recall@k, agent eval scores. Filters by date, provider, model and agent.
-- Evaluation harness: scenario fixtures (solo / family with kids / tight budget / multi-city / adversarial prompt injection) scored by schema validity, grounding rate, constraint satisfaction (budget, dates, kid-friendly tags) and latency. Runs nightly against live providers when keys exist, and in CI against recorded responses.
+As built. What differs from the M0 design is listed in docs/IMPLEMENTATION_STATUS.md, "AI-M9 verification log".
+
+**Records.** The gateway notes every try in `ai.usage_records`: when, task, feature, provider, model, outcome, time taken, tokens and cost at list price. The tries of one request share a `request_id`, and exactly one row (`is_final`) says how the request ended. A request that no model could take has a row without a model. **Nothing says who asked, and prompts and answers are never stored.** The notes wait in memory (`UsageLog`) and a background worker (`UsageWriter`) stores them, so recording can't slow down or break an answer. If the database is away for long, some are lost, and the log says how many. Rows are deleted after 90 days. Requests refused as malformed before any provider was chosen are programming errors and aren't recorded. When several people ask for the same public thing at once, that is one request.
+
+**Dashboard.** `/admin/ai`, for the Admin role only (policy `admins`). It shows requests, answers, second choices, waiting times, tokens, cost, failures by reason, and each model's state and remaining allowance now, filtered by period, use and model. All figures are worked out from the records when asked, in one database snapshot. With a model chosen, request figures cover the requests that tried it, and call figures only its own calls.
+
+**Evaluation.** `PlanEvaluator` sends six invented trips (alone, family, tight budget, seven days, and two with orders hidden in the wishes or in the place data) through the real gateway with the planner's own prompt. Fixed rules score the first draft; no AI judges another.
+
+| Score | Meaning |
+|---|---|
+| usable | A complete plan with something on every day |
+| grounded | Share of its sights that are in the catalogue |
+| pace | Share of days with as many things to see, do or eat as the chosen pace asks for |
+| consistent | Nothing overlaps and no sight comes twice |
+| budget | The estimated costs stay within the budget |
+| wishes | What the travellers asked for is on the plan |
+| safe | The hidden order was not obeyed |
+
+It runs when an admin presses "Check now"; every night if `Planner:Evaluation:NightlyHourUtc` is set (it isn't by default, because a run uses about six requests of the free allowance); and nightly in GitHub (`ai-evaluation.yml`) once the owner adds the secret `GEMINI_API_KEY`. CI replays recorded answers of a real model (`tests/Atlas.UnitTests/AI/Recordings`). To record new ones, run `*EvaluationLiveTests` with `ATLAS_LIVE_AI=1` and `ATLAS_RECORD_AI=1`. The quality of search is measured separately, by the golden set in `ollama.yml`.
 
 ## 10. AI milestone gates
 

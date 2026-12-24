@@ -2,11 +2,12 @@ using Atlas.AI.Configuration;
 using Atlas.AI.Registry;
 using Atlas.AI.Retrieval;
 using Atlas.AI.Spending;
+using Atlas.AI.Usage;
 using Microsoft.EntityFrameworkCore;
 
 namespace Atlas.AI.Persistence;
 
-/// <summary>Owns the <c>ai</c> schema. AI-M1 adds the model registry, AI-M5 the spend ledger, AI-M7 the search index; usage records follow in AI-M9.</summary>
+/// <summary>Owns the <c>ai</c> schema. AI-M1 adds the model registry, AI-M5 the spend ledger, AI-M7 the search index, AI-M9 usage records and evaluation results.</summary>
 public sealed class AiDbContext(DbContextOptions<AiDbContext> options) : DbContext(options)
 {
     public const string Schema = "ai";
@@ -20,6 +21,10 @@ public sealed class AiDbContext(DbContextOptions<AiDbContext> options) : DbConte
     public DbSet<IndexedChunk> Chunks => Set<IndexedChunk>();
 
     public DbSet<ChunkVector> Vectors => Set<ChunkVector>();
+
+    public DbSet<UsageRecord> UsageRecords => Set<UsageRecord>();
+
+    public DbSet<EvaluationResult> EvaluationResults => Set<EvaluationResult>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -81,6 +86,41 @@ public sealed class AiDbContext(DbContextOptions<AiDbContext> options) : DbConte
             e.Property(v => v.Model).HasMaxLength(241);
             e.Property(v => v.Embedding).HasColumnType($"vector({ChunkVector.Dimension})");
             e.HasOne<IndexedChunk>().WithMany().HasForeignKey(v => v.ChunkId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UsageRecord>(e =>
+        {
+            e.ToTable("usage_records", t =>
+            {
+                t.HasCheckConstraint("ck_usage_records_model", "(provider IS NULL) = (model IS NULL)");
+                t.HasCheckConstraint("ck_usage_records_amounts", "latency_ms >= 0 AND input_tokens >= 0 AND output_tokens >= 0 AND cost_usd >= 0");
+            });
+            e.HasKey(r => r.Id);
+            e.Property(r => r.Id).ValueGeneratedNever();
+            e.Property(r => r.Task).HasMaxLength(60);
+            e.Property(r => r.Feature).HasMaxLength(60);
+            e.Property(r => r.Provider).HasMaxLength(40);
+            e.Property(r => r.Model).HasMaxLength(200);
+            e.Property(r => r.Outcome).HasMaxLength(30);
+            e.Property(r => r.CostUsd).HasPrecision(19, 10);
+            e.HasIndex(r => r.At);
+            e.HasIndex(r => r.RequestId).IsUnique().HasFilter("is_final").HasDatabaseName("ix_usage_records_one_final_per_request");
+            e.HasIndex(r => r.RequestId, "ix_usage_records_request_id");
+        });
+
+        modelBuilder.Entity<EvaluationResult>(e =>
+        {
+            e.ToTable("evaluation_results");
+            e.HasKey(r => r.Id);
+            e.Property(r => r.Id).ValueGeneratedNever();
+            e.Property(r => r.Suite).HasMaxLength(40);
+            e.Property(r => r.Scenario).HasMaxLength(60);
+            e.Property(r => r.Provider).HasMaxLength(40);
+            e.Property(r => r.Model).HasMaxLength(200);
+            e.Property(r => r.Outcome).HasMaxLength(30);
+            e.Property(r => r.Scores).HasColumnType("jsonb");
+            e.HasIndex(r => new { r.RunId, r.Scenario }).IsUnique();
+            e.HasIndex(r => new { r.Suite, r.At });
         });
     }
 }

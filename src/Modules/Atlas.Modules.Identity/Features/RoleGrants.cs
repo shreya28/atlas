@@ -5,12 +5,19 @@ using Microsoft.EntityFrameworkCore;
 namespace Atlas.Modules.Identity.Features;
 
 /// <summary>
-/// Makes somebody a moderator, or ends it. There is no page or API for this on purpose: only whoever runs the migration
+/// Makes somebody a moderator or an admin, or ends it. There is no page or API for this on purpose: only whoever runs the migration
 /// service against the database can. A new security stamp makes them sign in again, so that the change counts at once.
 /// </summary>
 public static class RoleGrants
 {
-    public static async Task<bool> SetModeratorAsync(IdentityModuleDbContext db, string email, bool moderator, CancellationToken cancellationToken)
+    public static Task<bool> SetModeratorAsync(IdentityModuleDbContext db, string email, bool moderator, CancellationToken cancellationToken) =>
+        SetAsync(db, email, AtlasRoles.Moderator, moderator, cancellationToken);
+
+    /// <summary>An admin sees the AI dashboard and can do everything a moderator can.</summary>
+    public static Task<bool> SetAdminAsync(IdentityModuleDbContext db, string email, bool admin, CancellationToken cancellationToken) =>
+        SetAsync(db, email, AtlasRoles.Admin, admin, cancellationToken);
+
+    private static async Task<bool> SetAsync(IdentityModuleDbContext db, string email, string name, bool grant, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
@@ -21,9 +28,9 @@ public static class RoleGrants
             return false;
         }
 
-        var role = await db.Roles.Where(r => r.Name == AtlasRoles.Moderator).Select(r => r.Id).SingleAsync(cancellationToken).ConfigureAwait(false);
+        var role = await db.Roles.Where(r => r.Name == name).Select(r => r.Id).SingleAsync(cancellationToken).ConfigureAwait(false);
         var held = await db.UserRoles.SingleOrDefaultAsync(r => r.UserId == user.Id && r.RoleId == role, cancellationToken).ConfigureAwait(false);
-        if (moderator == (held is not null))
+        if (grant == (held is not null))
         {
             return true;
         }

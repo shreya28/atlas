@@ -19,6 +19,9 @@
     <ProjectReference Include="..\..\src\Modules\Atlas.Modules.Trips\Atlas.Modules.Trips.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="AI\Recordings\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="AwesomeAssertions" />
   </ItemGroup>

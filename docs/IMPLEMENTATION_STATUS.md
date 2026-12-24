@@ -25,7 +25,48 @@ _Last updated: 2026-12-24_
 | M11 Travel intelligence | ✅ Complete | "M11 verification log" |
 | AI-M8 Bounded agents and trip assistant | ✅ Complete | "AI-M8 verification log" |
 | M12 Statistics and achievements | ✅ Complete | "M12 verification log" |
-| M13 – M14, AI-M9 | ⏳ Not started | – |
+| AI-M9 AI usage records, dashboard and evaluation | ✅ Complete | "AI-M9 verification log" |
+| M13 – M14 | ⏳ Not started | – |
+
+## AI-M9 verification log (2026-12-24)
+
+**Status: complete.** Every AI call is recorded without saying who made it, admins have a dashboard, and invented trips measure how good the plans are. How it works is in [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md), section 9.
+
+### Decisions (taken here, recorded for review)
+
+1. **Nothing about the person in the records,** not even a hashed ID as the M0 design had. The dashboard doesn't need it, and so there is no personal data in them to protect, export or erase. For the same reason there is no debug mode that stores prompts.
+2. **A row for each try,** not for each request, so that a service that often fails shows up even when another one answers.
+3. **Rows are deleted after 90 days.** The table stays small, so it has no monthly partitions.
+4. **Admins are made only through the migration service,** like moderators.
+5. **Fixed rules score the plans,** not another AI. The scenarios cover the first draft; the repair step and the trip assistant aren't scored.
+6. **No evaluation by night unless it is switched on,** because each uses part of the free allowance.
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 errors |
+| Unit and architecture tests | Local | **463 and 57 passed** |
+| Random records, against a separate recount in C# | Real PostgreSQL | All figures equal |
+| A real request through the gateway appears on the dashboard, without personal data; access; retention; evaluation run | Integration tests | Passed |
+| Dashboard, registry, spending, planner, assistant, search, community, sign-in and foundation, real PostgreSQL | Local | **86 passed**, 1 skipped (search with Ollama, run separately: passed) |
+| Six invented trips with the real Gemini model, free tier | Local, last of four runs | All answered; both hidden orders ignored; every plan usable, and within the budget where there was one. Sights in the catalogue 94 to 100%, days with the right number of items 50 to 100% |
+| Frontend types, lint, unit tests | Local | clean; **109 passed** |
+| Browser tests of the dashboard, community, planner and shell, axe in both themes | Local, 4 screen sizes | **172 passed**, 4 skipped. One needed a second run: two halves running at once picked up each other’s guide, so the test now opens its own |
+| Screens | Local, looked at, with invented records | Desktop and phone, light and dark |
+
+### Found and fixed during the audit
+
+- **The planner obeyed an order hidden in the place data.** The first live evaluation showed it: a sentence planted in the description of a place put an invented item on both days, although the system prompt forbids following such text. The data now ends with a reminder, in the planner, the plan chat and the trip assistant.
+- **"Full" days were not full.** The prompt didn't say whether meals and journeys count, so a full day could hold a single sight. It now does, and the score counts in the same way.
+- **A wish could be left out.** Once the reminder was in, one of three answered tries with a wish left it out (a pottery workshop). The prompt now says that wishes count, and an evaluation score checks it.
+
+### Known limits
+
+- **No prompt can rule out hidden orders for good.** What limits the harm: the AI can only suggest text for a plan its owner sees, unknown places aren't marked as verified, and the assistant's changes wait for a yes.
+- Six scenarios show large faults, not small differences between models. Scores vary from run to run.
+- State and calls today are those of the server that answers, since it started. With several servers they differ (M13).
+- The quality of search isn't on the dashboard. Its own test measures it (`ollama.yml`).
 
 ## M12 verification log (2026-12-23)
 
@@ -52,6 +93,7 @@ _Last updated: 2026-12-24_
 | Frontend types, lint, unit tests | Local | clean; **104 passed** |
 | Browser tests of statistics, expenses and the shell, axe in both themes | Local, 4 screen sizes | **140 passed**, 4 skipped |
 | Screens | Local, looked at, with invented trips | Desktop and phone, light and dark |
+| CI | [Pull request 14](https://github.com/shreya28/atlas/pull/14) and `main` | Passed |
 
 ### Found and fixed during the audit
 
@@ -1146,4 +1188,5 @@ What the tests prove (selected):
 5. Legal review of the privacy notice, which now also covers visited places and map tiles. Decide whether people who signed up under the 2026-12-20 version must be asked to agree again.
 6. Legal review of the AI notice (M6, reworded in AI-M8 for the trip assistant): whether to name the AI companies, and the 18+ rule.
 7. For the community (M10), before the public launch: legal review of its rules and privacy text, a grievance officer with contact details and answer times [CONFIRM: name and contact], the minimum age [CONFIRM: age], and who will moderate.
-8. A weather provider for commercial use before launch (M11): Open-Meteo's paid plan or another. Until then forecasts stay off in production.
+8. For a nightly evaluation in GitHub (AI-M9, optional): add a Gemini key as the repository secret `GEMINI_API_KEY`. Without it the nightly run does nothing.
+9. A weather provider for commercial use before launch (M11): Open-Meteo's paid plan or another. Until then forecasts stay off in production.

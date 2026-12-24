@@ -3,6 +3,7 @@ using Atlas.AI.Contracts;
 using Atlas.Infrastructure.Http;
 using Atlas.Infrastructure.Persistence;
 using Atlas.Modules.Planner.Assistant;
+using Atlas.Modules.Planner.Evaluation;
 using Atlas.Modules.Planner.Features;
 using Atlas.Modules.Planner.Persistence;
 using Atlas.SharedKernel.Contracts;
@@ -30,6 +31,9 @@ public static class PlannerModule
         services.AddScoped<ITripDataOwner, PlannerTripData>();
         services.AddSingleton<IAiConsentReader, PlannerConsentReader>();
         services.AddScoped<IPersonalDataContributor, PlannerPersonalData>();
+        services.AddScoped<PlanEvaluator>();
+        services.AddSingleton<EvaluationQueue>();
+        services.AddHostedService<EvaluationWorker>();
 
         // Per person, not per address: the daily limit bounds cost, this one bounds bursts.
         var perMinute = configuration.GetValue("RateLimiting:PlannerAiPermitPerMinute", 6);

@@ -80,7 +80,7 @@ builder.Services.AddAiGateway(builder.Configuration, connectionString);
 builder.EnrichNpgsqlDbContext<Atlas.AI.Persistence.AiDbContext>();
 
 // ---- Application ----
-builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly, typeof(MemoriesModule).Assembly, typeof(CommunityModule).Assembly, typeof(TravelIntelligenceModule).Assembly, typeof(StatisticsModule).Assembly);
+builder.Services.AddAtlasMessaging(typeof(Program).Assembly, typeof(IdentityModule).Assembly, typeof(DestinationsModule).Assembly, typeof(TripsModule).Assembly, typeof(PlannerModule).Assembly, typeof(NotificationsModule).Assembly, typeof(ExpensesModule).Assembly, typeof(MemoriesModule).Assembly, typeof(CommunityModule).Assembly, typeof(TravelIntelligenceModule).Assembly, typeof(StatisticsModule).Assembly, typeof(AiGatewayModule).Assembly);
 
 // ---- HTTP surface ----
 builder.Services.AddExceptionHandler<Atlas.Infrastructure.Http.UnhandledExceptionLogger>();
@@ -184,6 +184,7 @@ v1.MapMemoriesEndpoints();
 v1.MapCommunityEndpoints();
 v1.MapTravelIntelligenceEndpoints();
 v1.MapStatisticsEndpoints();
+v1.MapAiAdminEndpoints();
 app.MapLiveUpdates();
 
 app.MapDefaultEndpoints();

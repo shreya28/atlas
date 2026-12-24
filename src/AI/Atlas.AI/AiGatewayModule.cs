@@ -7,7 +7,9 @@ using Atlas.AI.Resilience;
 using Atlas.AI.Retrieval;
 using Atlas.AI.Routing;
 using Atlas.AI.Spending;
+using Atlas.AI.Usage;
 using Atlas.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
@@ -29,6 +31,10 @@ public static class AiGatewayModule
         services.AddSingleton<IModelRegistry, DatabaseModelRegistry>();
         services.AddScoped<ModelRegistrySeeder>();
         services.AddSingleton<ISpendLedger, DatabaseSpendLedger>();
+        services.AddSingleton<UsageLog>();
+        services.AddSingleton<IUsageLog>(sp => sp.GetRequiredService<UsageLog>());
+        services.AddHostedService<UsageWriter>();
+        services.AddScoped<IEvaluationLog, EvaluationLog>();
         services.AddAiGatewayCore();
         services.AddAiProviders();
         services.AddSingleton<ChangeQueue>();
@@ -37,6 +43,13 @@ public static class AiGatewayModule
         services.AddScoped<ISearchIndex, SearchIndex>();
         services.AddHostedService<SearchWorker>();
         return services;
+    }
+
+    /// <summary>The figures of the admin dashboard (AI-M9).</summary>
+    public static RouteGroupBuilder MapAiAdminEndpoints(this RouteGroupBuilder api)
+    {
+        AiAdminEndpoints.Map(api);
+        return api;
     }
 
     /// <summary>The provider adapters. A provider without a key is skipped by the router, so registering it is always safe.</summary>
@@ -63,6 +76,7 @@ public static class AiGatewayModule
     {
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IAiConsentReader, NoConsentReader>();
+        services.TryAddSingleton<IUsageLog, NoUsageLog>();
         services.AddSingleton<ProviderHealth>();
         services.AddSingleton<InFlightRequests>();
         services.AddSingleton<AiRouter>();

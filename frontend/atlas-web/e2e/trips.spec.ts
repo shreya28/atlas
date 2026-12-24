@@ -245,6 +245,8 @@ test.describe('my trips', () => {
     await signedIn(page, request, 'Owner')
     await createTrip(page, 'Private trip')
     const url = page.url()
+    // Leave first: the open page would otherwise go on connecting for live updates, without its cookie.
+    await page.goto('about:blank')
     await page.context().clearCookies()
     await signedIn(page, request, 'Stranger')
     await page.goto(url)

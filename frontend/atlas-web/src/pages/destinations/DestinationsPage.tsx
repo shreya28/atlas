@@ -119,6 +119,7 @@ export function DestinationsPage() {
       </div>
 
       <div className="mt-6">
+        <h2 className="sr-only">Places</h2>
         {results.isPending ? (
           <PlaceGrid>
             {Array.from({ length: 6 }, (_, i) => (

@@ -18,6 +18,7 @@ public class CommonPasswordValidatorTests
     [InlineData("Password123!")]
     [InlineData("qwertyuiop")]
     [InlineData("zzzzzzzzzzzz")]
+    [InlineData("password1!")]
     [InlineData("ILoveMySchool")]
     [InlineData("travel12345")]
     public async Task Refuses_well_known_and_single_character_passwords(string password) =>

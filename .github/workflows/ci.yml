@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Vulnerabilities become known without a change here.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -85,6 +88,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/atlas-web/package-lock.json
       - run: npm ci
+      - name: Look for serious known vulnerabilities in the packages
+        run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

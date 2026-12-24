@@ -27,7 +27,7 @@ Kestrel → ForwardedHeaders → ExceptionHandler (ProblemDetails) → HSTS/HTTP
 ## 3. Authentication & authorization
 
 - **ASP.NET Core Identity** (password hashing PBKDF2 with Identity v3 defaults, lockout, email confirmation, password reset tokens), stored in the `identity` schema.
-- **Session:** an HttpOnly, Secure, `SameSite=Lax` cookie with a 14-day sliding expiration. The security stamp is revalidated every 5 minutes, so logout-everywhere and a password change revoke sessions. **No tokens in localStorage or sessionStorage.** Antiforgery tokens protect state-changing requests (ADR-0008).
+- **Session:** an HttpOnly, Secure, `SameSite=Lax` cookie with a 14-day sliding expiration. Each session has a random id; signing out records it as ended, so a copy of the cookie stops working too. The security stamp is checked again every minute, so logout-everywhere and a password change end the other sessions. **No tokens in localStorage or sessionStorage.** Antiforgery tokens protect state-changing requests (ADR-0008).
 - **Roles:** `User`, `Moderator`, `Admin`. **Policies** cover feature-level access (e.g. `AdminOnly` for the AI observability dashboard).
 - **Resource authorization (the critical part):** every query on owned data is filtered by the owner or membership *in the query itself* (never fetch-then-check alone). Trip access goes through `TripMembership(role: Owner | Editor | Viewer)`. Integration tests in every milestone include an **isolation test**: user B gets `404` (not `403`, so existence is not revealed) for user A's private resources.
 - **Rate limiting:** a fixed window per IP on auth endpoints (login, register, reset), a token bucket per user on AI endpoints (also bound by the AI quota manager), and a global concurrency limiter.
@@ -61,7 +61,7 @@ As built in M5 (documents) and M9 (memories):
 
 | What | Where | TTL / invalidation |
 |---|---|---|
-| Public destination pages, catalogues | Not cached yet; M14 measures whether it is needed | 10 min; tag-evicted when the content is edited |
+| Public destination pages, catalogues | Not cached: M14 measured about 3 ms for them, so a cache isn't needed | – |
 | External API results | PostgreSQL, so that the last good answer survives an outage | Weather is fresh for 3 hours and usable, marked as old, for 48. Exchange rates are kept for good; the list of travel advice is read once a day |
 | AI responses for identical deterministic requests | Not built (no Redis, ADR-0011) | 24 h, keyed by a hash of (task, model, normalised input) |
 | Per-user data | not cached server-side | TanStack Query handles client caching |

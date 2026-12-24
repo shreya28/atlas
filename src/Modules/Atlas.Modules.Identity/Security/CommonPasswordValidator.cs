@@ -11,9 +11,10 @@ namespace Atlas.Modules.Identity.Security;
 internal sealed class CommonPasswordValidator : IPasswordValidator<AtlasUser>
 {
     // The 10,000 most used passwords of 10+ characters (shorter ones already fail the length rule), from SecLists'
-    // "xato-net-10-million-passwords" list, MIT licence, © Daniel Miessler. Below: likely ones for this site.
-    private static readonly FrozenSet<string> Common = Read().Concat(["atlasatlas", "travel1234", "travel12345", "wanderlust",
-        "wanderlust1", "passport123", "holiday123", "vacation123", "password1234", "passw0rd123", "changeme123", "administrator"])
+    // "xato-net-10-million-passwords" list, MIT licence, © Daniel Miessler. Below: more that people often pick, some for a site like this.
+    private static readonly FrozenSet<string> Common = Read().Concat(["1111111111", "atlasatlas", "changeme123", "dragon12345", "holiday123", "monkey12345", "passport123",
+        "passw0rd123", "password!", "password123!", "sunshine123", "travel1234", "travel12345", "trustno1234",
+        "vacation123", "wanderlust1"])
         .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     public Task<IdentityResult> ValidateAsync(UserManager<AtlasUser> manager, AtlasUser user, string? password)

@@ -56,12 +56,15 @@ internal sealed class EndedSessions(IServiceScopeFactory scopes, IMemoryCache ca
     }
 
     /// <summary>Known at once where the sign-out happened. Other servers, if there are any, ask again after the revalidation interval.</summary>
-    public async Task<bool> HasEndedAsync(AuthenticationProperties properties, CancellationToken ct)
+    public async Task<bool> HasEndedAsync(CookieValidatePrincipalContext context)
     {
-        if (IdOf(properties) is not { } id)
+        if (IdOf(context.Properties) is not { } id)
         {
             return true;
         }
+
+        context.HttpContext.Items[Key] = id;
+        var ct = context.HttpContext.RequestAborted;
 
         if (cache.TryGetValue((Key, id), out bool ended))
         {
@@ -95,6 +98,13 @@ internal sealed class EndedSessions(IServiceScopeFactory scopes, IMemoryCache ca
 
     private static async Task<Guid?> CurrentAsync(HttpContext http)
     {
+        // Checking a cookie can itself sign the person out, such as after "sign out everywhere".
+        // Asking for the result of that check here would then wait for itself for ever, so its id is noted beforehand.
+        if (http.Items.TryGetValue(Key, out var noted) && noted is Guid known)
+        {
+            return known;
+        }
+
         var current = await http.AuthenticateAsync(IdentityConstants.ApplicationScheme).ConfigureAwait(false);
         return current.Succeeded ? IdOf(current.Properties) : null;
     }

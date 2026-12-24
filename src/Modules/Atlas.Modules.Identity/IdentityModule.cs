@@ -56,6 +56,7 @@ public static class IdentityModule
             .AddDefaultTokenProviders()
             .AddTokenProvider<EmailConfirmationTokenProvider<AtlasUser>>(EmailConfirmationTokenProvider<AtlasUser>.ProviderName)
             .AddPasswordValidator<CommonPasswordValidator>();
+        services.Configure<PasswordHasherOptions>(o => o.IterationCount = PasswordHashing.Rounds);
         services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
         services.AddOptions<EmailConfirmationTokenProviderOptions>();
 
@@ -74,7 +75,7 @@ public static class IdentityModule
             o.Events.OnValidatePrincipal = async ctx =>
             {
                 var sessions = ctx.HttpContext.RequestServices.GetRequiredService<EndedSessions>();
-                if (await sessions.HasEndedAsync(ctx.Properties, ctx.HttpContext.RequestAborted).ConfigureAwait(false))
+                if (await sessions.HasEndedAsync(ctx).ConfigureAwait(false))
                 {
                     ctx.RejectPrincipal();
                     return;

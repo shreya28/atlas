@@ -1,5 +1,5 @@
 import { ExternalLink, MapPinned } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { LoadError } from '@/components/destinations/States'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -9,9 +9,29 @@ import type { DistanceUnit } from '@/lib/session'
 
 const AtlasMap = lazy(() => import('@/components/map/AtlasMap'))
 
+/** True from the moment the element is within a screen's reach. The map is by far the largest download on the page, and many people never scroll to it. */
+function useNear() {
+  const [near, setNear] = useState(false)
+  const ref = useCallback((element: Element | null) => {
+    if (!element) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        setNear(true)
+        observer.disconnect()
+      },
+      { rootMargin: '300px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return { near, ref }
+}
+
 /** Notable sights within 25 km (Wikidata), as a list and on a small map. */
 export function SightsNearby({ place, unit }: { place: DestinationCard; unit: DistanceUnit }) {
   const sights = useSights(place.slug)
+  const { near, ref } = useNear()
   return (
     <section aria-labelledby="sights" className="border-t border-line pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -39,15 +59,21 @@ export function SightsNearby({ place, unit }: { place: DestinationCard; unit: Di
         <p className="mt-6 text-ink-muted">We don’t list any sights within this distance yet.</p>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-72 lg:h-full" />}>
-            <AtlasMap
-              className="h-72 lg:h-full lg:min-h-80"
-              label={`Map of ${place.name} and the sights listed beside it`}
-              focus={place}
-              sights={sights.data.sights}
-              fitKey={place.slug}
-            />
-          </Suspense>
+          <div ref={ref} className="h-72 lg:h-full lg:min-h-80">
+            {near ? (
+              <Suspense fallback={<Skeleton className="h-full" />}>
+                <AtlasMap
+                  className="h-full"
+                  label={`Map of ${place.name} and the sights listed beside it`}
+                  focus={place}
+                  sights={sights.data.sights}
+                  fitKey={place.slug}
+                />
+              </Suspense>
+            ) : (
+              <Skeleton className="h-full" />
+            )}
+          </div>
           <ol className="divide-y divide-line" aria-label={`Sights near ${place.name}`}>
             {sights.data.sights.map((s) => (
               <li key={s.id} className="flex items-start justify-between gap-4 py-3">

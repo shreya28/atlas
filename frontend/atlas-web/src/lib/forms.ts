@@ -2,6 +2,9 @@ import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { z } from 'zod'
 import { ApiError, fieldErrors } from './api'
 
+// Zod would otherwise try to run code it makes up on the spot, to be faster. The site's content security policy forbids that.
+z.config({ jitless: true })
+
 export const email = z.string().trim().min(1, 'Enter your email address.').email('Enter a valid email address, like name@example.com.')
 export const newPassword = z
   .string()

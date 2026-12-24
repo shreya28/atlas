@@ -168,6 +168,20 @@ export function PrivacyPage() {
               </ul>
             </section>
             <section>
+              <h2>Open-source software</h2>
+              <p>
+                Atlas is built with the work of many others. Here are the licences of{' '}
+                <a href="/licences.txt" className="text-forest underline underline-offset-4">
+                  the software
+                </a>{' '}
+                and{' '}
+                <a href="/font-licences.txt" className="text-forest underline underline-offset-4">
+                  the fonts
+                </a>{' '}
+                on this website.
+              </p>
+            </section>
+            <section>
               <h2>Contact</h2>
               <p>[CONFIRM: grievance officer name and contact address]</p>
             </section>

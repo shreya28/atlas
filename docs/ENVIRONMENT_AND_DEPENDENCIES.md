@@ -111,11 +111,30 @@ These come mostly from third-party write-ups, and the sources conflict. Each AI 
 | R4 | Free AI tiers are small and change often | AI features become rate-limited or unavailable | Quota tracking, circuit breakers, cache identical requests, fallback chain ending in deterministic output. The UI says when it is degraded |
 | R5 | Free-tier LLMs may train on prompts | Privacy breach of user journals and documents | Data-classification routing. Private content goes to local models only, unless the user opts in (§6 of AI doc) |
 | R6 | LLM hallucination (fake places, prices, bookings) | User trust | Structured output plus schema validation. Places are matched against our DB and geocoder. Prices are labelled as estimates. No booking actions exist |
-| R7 | Licences of "free" data (Open-Meteo non-commercial, Nominatim policy, image licences) | Legal exposure at launch | Licence matrix above. Provider abstraction makes a swap a configuration change. Pre-launch licence review is in M14 |
+| R7 | Licences of "free" data (Open-Meteo non-commercial, Nominatim policy, image licences) | Legal exposure at launch | Licence matrix above. Provider abstraction makes a swap a configuration change. Reviewed at M14, see "Licence review" below. **Open:** weather needs a paid plan before commercial use |
 | R8 | Scope: 10 modules + 9 AI milestones | Quality slips if rushed | Strict milestone gates. Nothing is marked complete without recorded test evidence |
 | R9 | TypeScript 7 (native compiler) is new | Lint and type tooling gaps | Validate at M1 and fall back to TS 6.x if the ecosystem is not ready |
 | R10 | Multi-user concurrency (group editing, expense splits) | Lost updates, unbalanced settlements | Postgres `xmin` optimistic concurrency, decimal arithmetic, property-based tests for settlements (M7, M8) |
 | R11 | Personal data (identity, location history, documents) | Privacy and regulatory exposure, e.g. India's DPDP Act 2023 | Data minimisation, per-user isolation tests, consent records, export and delete-account flows (M2, M10) |
+
+### Licence review (M14, 2026-12-24)
+
+Our own reading, not legal advice. It covers what Atlas uses today, not every alternative in the tables above.
+
+| What | Licence | What it asks | Met |
+|---|---|---|---|
+| Places, countries, sights (Wikidata) | CC0 1.0 | Nothing; the source is shown anyway | Yes |
+| Map (OpenFreeMap, OpenStreetMap data) | ODbL for the data | Credit to OpenStreetMap contributors | Yes, on every map. The tile service gives no guarantee of staying up |
+| Weather (Open-Meteo) | CC BY 4.0; free service **non-commercial only** | Credit next to the data | Credit yes. **Off by default; a commercial launch needs the paid plan or another provider** |
+| Exchange rates (European Central Bank) | Free reuse with the source named | Name the source | Yes |
+| Travel advice (GOV.UK) | Open Government Licence v3.0 | Credit | Yes; we link and don't copy the advice |
+| Destination descriptions | Written for Atlas | – | Editorial review is still open |
+| Pictures of places | – | – | None are used |
+| Common passwords (SecLists) | MIT | Keep the notice | Yes, beside the list |
+| Website packages and fonts | MIT, ISC, BSD, Apache-2.0, 0BSD; OFL 1.1 for the fonts | Pass on the licence texts | Yes since M14: `/licences.txt` and `/font-licences.txt`, linked from the privacy page |
+| Server packages | MIT, Apache-2.0, BSD, PostgreSQL | Notices when the software is given to others | Used on our own server only |
+
+Atlas's own repository is public but has no licence file, so others may read the code and not reuse it.
 
 ## 6. Moderators and admins (M10, AI-M9)
 

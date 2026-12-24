@@ -103,6 +103,8 @@ test.describe('map', () => {
     await page.goto('/destinations/jaipur')
     const list = page.getByRole('list', { name: 'Sights near Jaipur' })
     await expect(list.getByRole('listitem').first()).toBeVisible()
+    // The map is a large download, so it waits until someone scrolls to it.
+    await list.scrollIntoViewIfNeeded()
     const distances = await list.getByRole('listitem').evaluateAll((items) => items.map((li) => li.lastElementChild!.textContent!))
     const km = distances.map((d) => (d.endsWith(' m') ? Number.parseFloat(d) / 1000 : Number.parseFloat(d)))
     expect(km).toEqual([...km].sort((a, b) => a - b))

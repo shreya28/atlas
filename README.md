@@ -30,6 +30,7 @@ Tests: `dotnet test --solution Atlas.slnx` (needs Docker), `npm test`, `npx play
 |---|---|
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Every milestone, its scope and its checkpoint |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modular monolith, layers, module boundaries, repository layout |
+| [SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Our own review against OWASP ASVS 5.0 Level 1, time frames for updates, known limits |
 | [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) | Runtime view: auth, real-time, files, caching, background work, observability |
 | [AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) | AI Gateway, provider routing and fallback, RAG, agents |
 | [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schemas, entities, keys, indexes, PostGIS/pgvector usage |

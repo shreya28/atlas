@@ -1,5 +1,6 @@
 using Atlas.Modules.Identity.Domain;
 using Atlas.Modules.Identity.Emails;
+using Atlas.Modules.Identity.Security;
 using Atlas.SharedKernel.Auditing;
 using Atlas.SharedKernel.Domain;
 using Atlas.SharedKernel.Messaging;
@@ -209,7 +210,8 @@ internal sealed class SignInHandler(
     IAuditTrail audit) : IRequestHandler<SignInCommand, MeResponse>
 {
     // Verifying against a fixed hash when the account doesn't exist keeps the response time the same either way.
-    private static readonly PasswordHasher<AtlasUser> TimingHasher = new();
+    private static readonly PasswordHasher<AtlasUser> TimingHasher =
+        new(Options.Create(new PasswordHasherOptions { IterationCount = PasswordHashing.Rounds }));
     private static readonly Lazy<string> DummyHash = new(() => TimingHasher.HashPassword(new AtlasUser(), "atlas-timing-equaliser"));
 
     public async Task<Result<MeResponse>> Handle(SignInCommand request, CancellationToken cancellationToken)

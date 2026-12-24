@@ -48,7 +48,10 @@ if [ "$size" = desktop ]; then
   for form in mobile desktop; do for page in / /destinations /destinations/jaipur /map /feed /sign-in; do
     name="$form$(tr / - <<< "$page")"
     flags=(); [ $form = desktop ] && flags=(--preset=desktop)
-    npx --yes lighthouse@13.9.1 "$ATLAS_SITE$page" "${flags[@]}" --quiet --output=json --output-path="$out/lh-$name.json" --chrome-flags="--headless=new --no-sandbox --ignore-certificate-errors" || code=1
+    # Chrome sometimes fails to record a page ("NO_NAVSTART"); that says nothing about the page, so it gets a second try.
+    measure() { npx --yes lighthouse@13.9.1 "$ATLAS_SITE$page" "${flags[@]}" --quiet --output=json --output-path="$out/lh-$name.json" --chrome-flags="--headless=new --no-sandbox --ignore-certificate-errors" &&
+      node -e 'process.exit(JSON.parse(require("fs").readFileSync(process.argv[1])).runtimeError ? 1 : 0)' "$out/lh-$name.json"; }
+    measure || measure || code=1
   done; done
   node -e '
     const fs = require("fs"), dir = process.argv[1]

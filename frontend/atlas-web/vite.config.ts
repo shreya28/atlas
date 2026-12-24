@@ -31,6 +31,8 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
+    // The licences of the code we ship ask for their text to come along. The fonts' are in public/font-licences.txt.
+    license: { fileName: 'licences.txt' },
     // Fonts stay files, however small: the production security policy refuses fonts written into the stylesheet.
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     // The map engine (maplibre-gl) is one ~1 MB module that cannot be split and loads only on pages with a map.

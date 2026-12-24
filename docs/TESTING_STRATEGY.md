@@ -11,7 +11,8 @@
 | Frontend unit | Vitest + Testing Library | Hooks, forms, Zod schemas, components | every PR |
 | E2E | Playwright (Chromium + WebKit, 4 viewports) | Critical journeys, console-error guard, multi-user real-time | every PR (smoke) + nightly (full) |
 | Accessibility | axe-core in Playwright, Lighthouse | WCAG 2.2 AA | per milestone |
-| Load | k6 | P50/P95/P99, RPS on key endpoints | M14 (and spot checks) |
+| Load | k6 (`tests/load/run.sh`, workflow "Load test") | P50/P95/P99 and requests per second against the whole production setup with 10,000 people's invented data | Before a release, and when the test or the database settings change |
+| Every page, four screen sizes | Playwright and Lighthouse (`tests/browser/run.sh`, workflow "All pages in a browser") | All browser tests on desktop, laptop, tablet and phone against the production setup; speed, accessibility and good practice of six pages | Before a release |
 
 Non-negotiables:
 

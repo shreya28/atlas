@@ -5,6 +5,16 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- M14 speed: load tests with the invented data of 10,000 people, and settings that follow from them. The map on a destination's page loads when you scroll to it.
+- M14 security: a review against OWASP ASVS 5.0 Level 1. Signing out ends the session on the server too, 10,000 common passwords are refused, and codes in emails stay out of server logs.
+- M14 checks: every browser test at four screen sizes and Lighthouse against the production setup; known vulnerabilities also every Monday.
+- M14 licences: the website comes with the licence texts of the software and fonts in it.
+- M13 production setup: Atlas on one Linux server with Docker, HTTPS, monitoring, and encrypted backups that are tried out by restoring them. Emails wait in the database and are tried again.
+- M12 statistics: countries, distances and days travelled, a page for each year, and achievements.
+- AI-M9 for admins: what every AI request used, how the services are doing, and an evaluation with fixed questions.
+- AI-M8 trip assistant: ask about your trip and get suggestions that you accept or refuse. It takes a limited number of steps and changes nothing by itself.
+- M11 travel outlook: weather, official travel advice, distances and exchange rates, each with its source and age.
+- M10 community: posts, guides, collections, comments, following, blocking and reporting, with moderators.
 - AI-M7 search your memories: describe a moment in your own words and find the journal entry, photo or video. It reads journal texts, captions and places, only your own, with a model on Atlas's own computers.
 - AI-M7 places that may fit: when no destination has the words you typed, the page suggests up to six whose descriptions come closest.
 - AI-M7 search index: words and meaning combined in PostgreSQL with pgvector. What is deleted leaves the index at once, and the model can be replaced without a gap.

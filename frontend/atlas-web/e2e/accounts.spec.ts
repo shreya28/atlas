@@ -72,6 +72,8 @@ test('a forgotten password is reset through the emailed link', async ({ page, re
   const user = await createVerifiedUser(request)
   await page.goto('/sign-in')
   await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  // The sign-in page has a box called Email too.
+  await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
   await page.getByLabel('Email').fill(user.email)
   await page.getByRole('button', { name: 'Send reset link' }).click()
   await expect(page.getByText('a reset link is on its way')).toBeVisible()

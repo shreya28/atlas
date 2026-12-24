@@ -27,7 +27,106 @@ _Last updated: 2026-12-24_
 | M12 Statistics and achievements | ✅ Complete | "M12 verification log" |
 | AI-M9 AI usage records, dashboard and evaluation | ✅ Complete | "AI-M9 verification log" |
 | M13 Production engineering | ✅ Complete; not deployed anywhere | "M13 verification log" |
-| M14 Performance and final quality | ⏳ Not started | – |
+| M14 Performance and final quality | ✅ Complete | "M14 verification log" and "Final engineering report" |
+
+## Final engineering report (2026-12-24)
+
+**All milestones of the roadmap are built.** Atlas is not deployed anywhere and has no users. Every figure in this document comes from a test run named beside it.
+
+| Area | State |
+|---|---|
+| Features | Accounts, destinations, map, trips, AI planner and assistant, groups, expenses, memories, search, community, travel outlook, statistics |
+| Speed | At the usual load of 50 requests a second, 95 % answered within 10 ms and none failed. Keeps up with 400 a second on one four-core machine |
+| Security | Our own review against OWASP ASVS 5.0 Level 1: [SECURITY_REVIEW.md](SECURITY_REVIEW.md). No independent audit or penetration test |
+| Accessibility | Automatic checks: axe within the browser tests, Lighthouse on six pages. No test with people who use a screen reader |
+| Operation | One server with Docker, encrypted backups, monitoring. Tried on clean machines in CI, never on a real server |
+
+### Before real people use it
+
+1. **Minimum age, launch regions, grievance officer and moderators:** marked `[CONFIRM]` in the app or documents.
+2. **Legal review** of the privacy page and terms, India's DPDP Act included.
+3. **Weather:** a paid plan or another provider for commercial use. It is off until then.
+4. **A host, a domain, an email service, and a place elsewhere for the backups.**
+5. **A penetration test** by someone else.
+6. **Editorial review** of the destination texts.
+
+Open but not blocking: the live check of OpenRouter (needs a key).
+
+## M14 verification log (2026-12-24)
+
+**Status: complete.**
+
+### Load test
+
+k6 against the whole production setup on one GitHub machine (Intel Xeon 8370C, 4 cores, 15 GB), which also ran k6 itself. Invented data: 10,000 people, 100,000 posts, 52,750 trips, about a million activities. A real network adds its own delay.
+
+| Requests per second | Answered per second | P95 | Failed |
+|---|---|---|---|
+| 50, for 90 s (usual load) | 50 | 9.9 ms (P50 5.2, P99 11, slowest 25) | 0 of 4,501 |
+| 100 | 100 | 12 ms | 0 |
+| 200 | 200 | 14 ms | 0 |
+| 300 | 300 | 21 ms | 0 |
+| 400 | 400 | 39 ms (P99 155) | 0 |
+| 500 | 468 | 2.0 s | 0 |
+| 600 | 450 | 2.2 s | 0 |
+
+At the usual load the API used about 200 MB of memory and PostgreSQL about 363 MB. A run on another type of processor (AMD EPYC 7763) gave nearly the same. The limit is between 400 and 500 requests a second, and beyond it Atlas gets slow without failing.
+
+### Decisions (taken here, recorded for review)
+
+1. **20 database connections, not 50.** With 50, the first run collapsed at 400 a second (191 answered) on an AMD EPYC 7763; with 20 the same type of processor answered all 400. More connections than the processor can serve only get in each other's way.
+2. **No cache for destination pages.** They take about 3 ms.
+3. **No new index.** No large table is read from end to end for a request. The dearest query at the usual load, the list of trips, takes under 2 ms.
+4. **PostgreSQL's JIT stays on.** Without it one run was faster, but on a faster machine, so nothing was proven.
+5. **Signing out ends the session on the server,** with a list of ended sessions in the database.
+6. **.NET 10 and TypeScript 7.0 stay.** The next versions of both are out; .NET 10 has long-term support.
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Unit, architecture and integration tests, against real PostgreSQL, storage and mail | CI | **769 passed**, 11 skipped (they need an AI key or a local AI model) |
+| Migrations match the models | CI | Yes |
+| Every browser test against the production setup: desktop, laptop, tablet, phone | CI | **472 passed**, one of them on its second try (below); 2 skipped at each size |
+| Load test on the final server code | CI | Passed: none failed, P95 far below the limit of 300 ms |
+| Whole setup from nothing, backup and restore, image scan | CI | Passed |
+| Website: types, lint, unit tests, build | CI | Passed |
+| Known vulnerabilities in packages | `npm audit`, `dotnet list package --vulnerable` | None |
+| Security, 70 requirements | By hand | [SECURITY_REVIEW.md](SECURITY_REVIEW.md) |
+| Licences of data and packages | By hand | [Licence review](ENVIRONMENT_AND_DEPENDENCIES.md#licence-review-m14-2026-12-24) |
+
+### Speed and accessibility of the pages
+
+Lighthouse 13.9.1 against the production setup in CI, out of 100. "Phone" imitates a mid-range phone on a slow connection.
+
+| Page | Speed, phone / desktop | Accessibility | Good practice | Search engines | Largest content shown, phone / desktop |
+|---|---|---|---|---|---|
+| Start | 100 / 100 | 100 | 100 | 100 | 0.9 s / 0.2 s |
+| Destination (Jaipur) | 89 / 99 | 100 | 100 | 100 | 3.4 s / 0.9 s |
+| Destinations | 96 / 100 | 100 | 100 | 100 | 1.0 s / 0.2 s |
+| Feed | 98 / 100 | 100 | 100 | 100 | 0.9 s / 0.2 s |
+| Map | 97 / 100 | 100 | 100 | 100 | 0.9 s / 0.2 s |
+| Sign in | 100 / 100 | 100 | 100 | 100 | 0.9 s / 0.4 s |
+
+Before the fixes below, the destination page had 83 on the phone, and search engines 91 everywhere. Speed differs by a few points from run to run: the run before this one gave the destination page 92 and the others 100.
+
+### Found and fixed during the audit
+
+- **Signing out didn't stop a copy of the cookie.** See the security review for this and the other findings.
+- **The first version of that fix could wait for itself for ever.** A session ended elsewhere, by "sign out everywhere" or a new password, made the cookie check sign out, which asked for the result of the same check. The integration tests stopped there and it never reached `main`.
+- **The page of a destination loaded the whole map engine at once** (277 KB), though the map is further down. It now waits until someone scrolls near it.
+- **The website came without the licence texts of the open-source code in it.** They are now at `/licences.txt` and `/font-licences.txt`.
+- **There was no `robots.txt`:** search engines got the start page instead.
+- **The destinations page skipped a heading level,** which confuses screen readers.
+- **The sign-in page set off its own security policy.** The form library tried whether it may run generated code. It no longer tries.
+- **One browser test on the phone** deleted the cookies of a page that was still connecting. The test now leaves the page first.
+- **Another typed into the page before,** when the next one was slow to appear, and passed on its second try. It now waits for the page.
+
+### Known limits
+
+- The load test covers the most used pages and one kind of write (likes), not uploads or AI requests.
+- One machine did everything, so the figures say what one small server can do, not how Atlas grows across several.
+- The map's frame rate isn't measured in CI, whose machines have no graphics card. The last figures are in the M13 log.
 
 ## M13 verification log (2026-12-24)
 
@@ -58,6 +157,7 @@ _Last updated: 2026-12-24_
 | Serious known vulnerabilities with a fix, in the four images | Trivy, local | None, after the fixes below |
 | Frontend types, lint, unit tests | Local | clean; **109 passed** |
 | Known vulnerabilities in packages | `npm audit`, `dotnet list package --vulnerable` | None |
+| CI | [Pull request 16](https://github.com/shreya28/atlas/pull/16) and `main` | Passed |
 
 ### Found and fixed during the audit
 

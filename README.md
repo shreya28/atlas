@@ -4,7 +4,7 @@
 
 ATLAS is a travel platform for discovering destinations, planning trips with AI, travelling with friends, managing trip money, keeping travel memories and sharing with a travel community.
 
-**Status:** in development. Milestones M1 to M9 and AI-M1 to AI-M6 are built (accounts, destinations, map, trips, AI planner, group travel, expenses, journal and photos). See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+**Status:** in development. All milestones of the roadmap are built and tested; it isn't deployed anywhere. What was measured, and what is needed before real people use it, is in the final report in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Run it locally
 
@@ -44,7 +44,7 @@ Tests: `dotnet test --solution Atlas.slnx` (needs Docker), `npm test`, `npx play
 
 ## Stack (summary)
 
-.NET 10 LTS · ASP.NET Core · EF Core 10 · PostgreSQL 18 + PostGIS + pgvector · SignalR · Microsoft.Extensions.AI · React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + Motion · MapLibre GL · Docker · .NET Aspire · Azure · GitHub Actions.
+.NET 10 LTS · ASP.NET Core · EF Core 10 · PostgreSQL 18 + PostGIS + pgvector · SignalR · Microsoft.Extensions.AI · React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + Motion · MapLibre GL · Docker · .NET Aspire · GitHub Actions.
 
 Each choice is explained, and the places where it differs from the original brief, in [ENVIRONMENT_AND_DEPENDENCIES.md](docs/ENVIRONMENT_AND_DEPENDENCIES.md) and the ADRs.
 

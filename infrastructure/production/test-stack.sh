@@ -154,6 +154,8 @@ ask() { curl -s -m 10 --data-urlencode "query=$1" http://localhost:9191/api/v1/q
 for _ in $(seq 40); do ask 'atlas_health_status{job="atlas-api"} == 1' | grep -q '"check":"files"' && break; sleep 3; done
 ask 'atlas_health_status{job="atlas-api"} == 1' | grep -q '"check":"files"' || fail "no health numbers"
 ask 'http_server_request_duration_seconds_count{job="atlas-api"}' | grep -q http_route || fail "no request numbers"
+# Prometheus reads the server's numbers every 30 seconds.
+for _ in $(seq 25); do ask 'atlas_backup_last_success_timestamp_seconds' | grep -q '"value"' && break; sleep 3; done
 ask 'atlas_backup_last_success_timestamp_seconds' | grep -q '"value"' || fail "the backup is not reported"
 ask 'node_filesystem_avail_bytes{fstype=~"ext[234]|xfs|btrfs|zfs"}' | grep -q '"value"' || fail "no disk numbers"
 ask 'up == 0' | grep -q '"result":\[\]' || fail "something can't be read"

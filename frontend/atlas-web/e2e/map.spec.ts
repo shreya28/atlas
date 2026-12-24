@@ -193,6 +193,7 @@ for (const theme of ['light', 'dark'] as const) {
     await mapReady(page)
     await axe()
     await page.goto('/destinations/kyoto')
+    await page.getByRole('list', { name: 'Sights near Kyoto' }).scrollIntoViewIfNeeded()
     await mapReady(page)
     await axe()
 

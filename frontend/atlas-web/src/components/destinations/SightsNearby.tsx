@@ -71,7 +71,8 @@ export function SightsNearby({ place, unit }: { place: DestinationCard; unit: Di
                 />
               </Suspense>
             ) : (
-              <Skeleton className="h-full" />
+              // Nothing is loading yet, so this one doesn't pulse.
+              <div className="h-full rounded-lg border border-line bg-surface" />
             )}
           </div>
           <ol className="divide-y divide-line" aria-label={`Sights near ${place.name}`}>

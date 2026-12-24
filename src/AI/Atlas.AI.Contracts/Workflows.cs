@@ -61,7 +61,8 @@ public sealed class WorkflowRun : IDisposable
         _budget = new CancellationTokenSource(limits.Time, _time);
     }
 
-    public TimeSpan TimeLeft => _limits.Time - _time.GetElapsedTime(_started) is { Ticks: > 0 } left ? left : TimeSpan.Zero;
+    // The timer can end the run a moment before the clock says so, and then nothing may start any more.
+    public TimeSpan TimeLeft => !_budget.IsCancellationRequested && _limits.Time - _time.GetElapsedTime(_started) is { Ticks: > 0 } left ? left : TimeSpan.Zero;
 
     public int ToolCallsLeft => Math.Max(0, _limits.ToolCalls - _toolCalls);
 

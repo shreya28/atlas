@@ -48,12 +48,12 @@ _Last updated: 2026-12-24_
 | Check | Where | Result |
 |---|---|---|
 | Build | Local, Debug | 0 errors |
-| Unit and architecture tests | Local | **477 and 57 passed** |
+| Unit and architecture tests | Local | **478 and 57 passed** |
 | All integration tests, against real PostgreSQL, storage and mail | Local, in two halves | **229 passed**, 1 skipped (search with the local AI model; nothing changed there) |
 | Migrations match the model | `PlatformDbContext` | Yes |
 | Whole setup from nothing: website, what must not be reachable, sign-up by email, visitors' real addresses, restart, backup, check and restore, monitoring | `test-stack.sh`, local | Passed |
 | Browser tests against the production setup, with its security policy | Local, desktop and phone | **233 passed**, 8 skipped. The map's speed test failed, was corrected (below) and passed |
-| The same for the pages anybody can open, on the final images | CI, on each push | See CI |
+| Whole setup, pages in a browser and image scan, on the final images | CI, on a clean machine | Passed. Here the browser part lost its connection three times: Docker on this computer was short of memory |
 | The real map under the security policy | Local, desktop | 25 responses from the tile service, nothing blocked |
 | Serious known vulnerabilities with a fix, in the four images | Trivy, local | None, after the fixes below |
 | Frontend types, lint, unit tests | Local | clean; **109 passed** |
@@ -67,6 +67,7 @@ _Last updated: 2026-12-24_
 - **A failed backup left unencrypted copies behind.** They are now removed whatever happens, and a test checks it.
 - **Security updates of the systems underneath would have stopped.** Docker reuses the result of an update step for ever. It now runs again every week.
 - **The images of the app were 1 GB each,** half of it libraries for Windows, macOS and others. They are now 0.4 GB.
+- **An AI run could start one more step after its time was up** (from AI-M8). The timer can be a moment ahead of the clock. CI met this by chance; a new test forces it.
 - **One of the new tests failed on a busy computer.** It opened a new database connection for every step. It now reuses them, as the app does.
 - **The map's speed test measured the recording of the test as well.** With it, 26 to 29 frames per second; without, 48 to 51, the same for the plain build and for production. The limit of 30 is unchanged.
 

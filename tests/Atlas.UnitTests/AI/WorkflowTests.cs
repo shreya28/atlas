@@ -76,6 +76,27 @@ public sealed class WorkflowTests
     }
 
     [Fact]
+    public async Task Nothing_starts_after_the_timer_even_when_the_clock_lags_behind_it()
+    {
+        using var run = new WorkflowRun(new WorkflowLimits(5, 0, TimeSpan.FromMilliseconds(30)), CancellationToken.None, new StoppedClock());
+        (await run.StepAsync("slow", Forever)).Should().BeNull();
+        var started = false;
+        await run.StepAsync("late", _ =>
+        {
+            started = true;
+            return Text("x");
+        });
+        started.Should().BeFalse();
+        run.TimeLeft.Should().Be(TimeSpan.Zero);
+    }
+
+    /// <summary>Its timers run, its time stands still.</summary>
+    private sealed class StoppedClock : TimeProvider
+    {
+        public override long GetTimestamp() => 0;
+    }
+
+    [Fact]
     public async Task Only_the_caller_giving_up_ends_the_run()
     {
         using var caller = new CancellationTokenSource();

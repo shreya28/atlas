@@ -47,7 +47,7 @@ services:
       AllowedHosts: ${DOMAIN};localhost
       App__PublicUrl: https://${DOMAIN}${PUBLIC_PORT_SUFFIX:-}
       Proxy__Networks__0: ${FRONT_SUBNET:-172.31.250.0/24}
-      ConnectionStrings__atlas: Host=postgres;Database=atlas;Username=atlas_app;Password=${APP_DB_PASSWORD:?run ./atlas setup};Maximum Pool Size=50;GSS Encryption Mode=Disable
+      ConnectionStrings__atlas: Host=postgres;Database=atlas;Username=atlas_app;Password=${APP_DB_PASSWORD:?run ./atlas setup};Maximum Pool Size=${DB_CONNECTIONS:-50};GSS Encryption Mode=Disable
       Files__Path: /files
       DataProtection__CertificatePath: /run/secrets/data-protection.pfx
       DataProtection__CertificatePassword: ${CERTIFICATE_PASSWORD:?run ./atlas setup}

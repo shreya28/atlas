@@ -11,7 +11,17 @@ permissions:
 
 jobs:
   load:
-    name: Speed of the whole production setup
+    name: Speed with ${{ matrix.connections }} connections, jit ${{ matrix.jit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { connections: 50, jit: "on" }
+          - { connections: 20, jit: "on" }
+          - { connections: 20, jit: "off" }
+    env:
+      DB_CONNECTIONS: ${{ matrix.connections }}
+      JIT: ${{ matrix.jit }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -23,5 +33,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: load-test
+          name: load-test-${{ matrix.connections }}-${{ matrix.jit }}
           path: tests/load/out

@@ -12,7 +12,7 @@ const mix = [
   [6, 'front page', () => get('/')],
   [12, 'session', (p) => api('/auth/session', p)],
   [8, 'places first page', () => api('/destinations')],
-  [6, 'places typed search', () => api('/destinations?q=' + pick(['jaipr', 'beach', 'mountains', 'tokyo', 'old city']))],
+  [6, 'places typed search', () => api('/destinations?q=' + encodeURIComponent(pick(['jaipr', 'beach', 'mountains', 'tokyo', 'old city'])))],
   [6, 'place suggestions', () => api('/destinations/suggestions?q=' + pick(['ja', 'par', 'kan', 'to']))],
   [8, 'one place', (p, d) => api('/destinations/' + pick(d.places))],
   [4, 'map all places', () => api('/map/places')],

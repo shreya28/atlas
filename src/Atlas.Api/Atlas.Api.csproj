@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Modules\Atlas.Modules.Memories\Atlas.Modules.Memories.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.Community\Atlas.Modules.Community.csproj" />
     <ProjectReference Include="..\Modules\Atlas.Modules.TravelIntelligence\Atlas.Modules.TravelIntelligence.csproj" />
+    <ProjectReference Include="..\Modules\Atlas.Modules.Statistics\Atlas.Modules.Statistics.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />

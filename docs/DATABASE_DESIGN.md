@@ -166,10 +166,9 @@ Only `trip_notices` relates to people, through the trip.
 - `notifications` (id, user_id, actor_id, kind, text, link, group_key, created_at, read_at). Unique (user_id, group_key) WHERE unread, so news about the same thing collapses into one line. Kept for 90 days; lines about a person are erased with that person's account.
 - Not built: preferences and deliveries, since notifications stay in the app.
 
-### `statistics` (M12)
+### Statistics (M12): no tables
 
-- Read models rebuilt from events: `user_travel_stats` (user_id PK, countries_count, cities_count, trips_count, distance_km numeric), `visited_places` (user_id, country_code, city_id, first_visited_on), `achievements` (code PK, …), `user_achievements` (user_id, code, earned_at) PK both.
-- Distance is computed by PostGIS `ST_Distance(geography)` along the ordered trip legs. A nightly recompute checks the read models against the source data.
+The design had read models rebuilt from events and checked every night. They are not built: one person has at most 200 trips of 30 places, so the numbers are counted from the source records on each request. They can't drift, and there is nothing extra to export or erase.
 
 ### `platform`
 

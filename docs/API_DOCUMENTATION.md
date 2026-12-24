@@ -23,7 +23,8 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 | M10 | `community/*`, `moderation/*` (below) |
 | M11 | `outlook` (below) |
 | AI-M8 | `planner/trips/{id}/assistant*` (below) |
-| M12+ | *added as implemented* |
+| M12 | `statistics` (below) |
+| M13+ | *added as implemented* |
 
 ## M1 endpoints
 
@@ -36,6 +37,20 @@ Authentication: cookie session (`.Atlas.Session`, HttpOnly, Secure, SameSite=Lax
 OpenAPI: `/openapi/v1.json`, with the Scalar UI at `/scalar`. Both exist only in Development and Testing, never in Staging or Production.
 
 Every `/api` response carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and a deny-all `Content-Security-Policy`. Errors are RFC 9457 ProblemDetails with a `traceId`.
+
+## M12 endpoint
+
+`GET /api/v1/statistics` counts the caller's finished trips, visited places and memories at that moment. It takes no parameters and never shows anybody else's.
+
+- `totals`: `{ trips, days, km, kmIsPartial, countries, continents, places, entries, media }`. `kmIsPartial` means that some places on the routes have no known position.
+- `years[]`, newest first: the same counts for each year, with `newCountries` (names) and `longestTrip`. Trips, days, km, entries and media add up to the totals.
+- `daysByMonth`: twelve numbers, January to December, over all years.
+- `countries[]`: `{ code, name, continent, places, trips, firstYear }`. `code` is null for a country outside the catalogue, `firstYear` if no visit has a year.
+- `trips[]`, newest first: `{ id, title, startDate, endDate, days, km, places }`.
+- `achievements[]`: `{ code, group, title, description, target, value, reached, reachedIn }`. `reachedIn` is null if the years aren't known.
+- `thisYear`: the year that isn't over yet.
+
+What counts: a trip that is over in its own time zone and not cancelled, for everyone on it. A day counts once. Distance is the straight line between the places of a trip, without the way there and back.
 
 ## M11 endpoints
 

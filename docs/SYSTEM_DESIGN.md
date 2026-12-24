@@ -68,7 +68,7 @@ As built in M5 (documents) and M9 (memories):
 
 ## 7. Background processing
 
-`IHostedService` workers with Postgres-backed job tables (outbox dispatcher, media processing, email sending, reminders, statistics projections, AI provider health probes). Jobs use `SELECT … FOR UPDATE SKIP LOCKED`, so they work safely with more than one replica. No separate queue infrastructure until load proves it necessary (Rule 7).
+`IHostedService` workers with Postgres-backed job tables (outbox dispatcher, media processing, email sending, reminders, AI provider health probes). Jobs use `SELECT … FOR UPDATE SKIP LOCKED`, so they work safely with more than one replica. No separate queue infrastructure until load proves it necessary (Rule 7).
 
 ## 8. Visual design system (summary; built in M1)
 

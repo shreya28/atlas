@@ -22,6 +22,7 @@ public static class MemoriesModule
         services.AddScoped<MemoryAccess>();
         services.AddScoped<ShareNotices>();
         services.AddScoped<IPhotoLibrary, PhotoLibrary>();
+        services.AddScoped<IMemoryCounts, MemoryCounts>();
         services.AddScoped<ISearchSource, EntrySearchSource>();
         services.AddScoped<ISearchSource, MediaSearchSource>();
         services.AddSingleton<PhotoTurn>();

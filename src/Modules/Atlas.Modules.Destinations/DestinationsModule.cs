@@ -20,6 +20,7 @@ public static class DestinationsModule
         services.AddScoped<Atlas.AI.Contracts.ISearchSource, PlaceSearchSource>();
         services.AddScoped<IPersonalDataContributor, DestinationsPersonalData>();
         services.AddScoped<Atlas.SharedKernel.Contracts.IPlaceDirectory, PlaceDirectory>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.IPlaceHistory, PlaceHistory>();
         return services;
     }
 

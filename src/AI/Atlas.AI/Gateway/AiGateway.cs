@@ -30,7 +30,15 @@ internal sealed partial class AiGateway(
     internal const int MaxMessages = 200;
     internal const int MaxEmbeddingInputs = 256;
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    // Complete from the start: making a schema fills in a missing resolver, which fails if another request is already using these.
+    private static readonly JsonSerializerOptions Json = ReadOnlyOptions();
+
+    private static JsonSerializerOptions ReadOnlyOptions()
+    {
+        var json = new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver() };
+        json.MakeReadOnly();
+        return json;
+    }
 
     public Task<AiResult<string>> CompleteAsync(AiChatRequest request, CancellationToken cancellationToken) =>
         RunChatAsync(request, structuredFor: null, parse: text => text, cancellationToken);

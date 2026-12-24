@@ -70,8 +70,8 @@ export const navigation: NavGroup[] = [
   {
     label: 'Personal',
     items: [
-      { label: 'Travel statistics', path: '/stats', icon: ChartColumn, milestone: 'M12', summary: 'Countries, cities and distance travelled, counted from your trips.' },
-      { label: 'Achievements', path: '/achievements', icon: Award, milestone: 'M12', summary: 'Milestones you reach as you travel.' },
+      { label: 'Travel statistics', path: '/stats', icon: ChartColumn, milestone: null, summary: 'Countries, places and distance travelled, counted from your trips.' },
+      { label: 'Achievements', path: '/achievements', icon: Award, milestone: null, summary: 'Milestones you reach as you travel.' },
       { label: 'Profile', path: '/profile', icon: UserRound, milestone: null, summary: 'Your travel profile, photo and who can see them.' },
       { label: 'Settings', path: '/settings', icon: Settings, milestone: null, summary: 'Appearance, travel preferences, password and your data.' },
     ],
@@ -100,5 +100,4 @@ export const milestoneNames: Record<string, string> = {
   M9: 'Journal and media',
   M10: 'Community',
   M11: 'Travel intelligence',
-  M12: 'Statistics and achievements',
 }

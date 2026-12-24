@@ -84,13 +84,13 @@ One project per module (with folders) rather than four projects per module: this
 | Memories | Journal, JournalEntry, MediaItem, Album. Reads trips through `ITripDirectory`; is told about deleted trips through `ITripDataOwner` and then makes what was shared private | M9 |
 | Community | Post, Comment, Like, Bookmark, Follow, Report, public Collection | M10 |
 | TravelIntelligence | Forecast, AdvicePage, TripNotice. Reads places through `IPlaceDirectory` and trips about to start through `ITripDirectory`. Exchange rates stay in Expenses | M11 |
-| Statistics | read models, achievements, annual recap (projections from Trips/Memories) | M12 |
+| Statistics | No tables. Counts trips, places and memories on each request, through `ITripHistory`, `IPlaceHistory` and `IMemoryCounts`; achievements and the annual recap come from the same count | M12 |
 | Notifications | Notification | M7 onward |
 
 Cross-module rules:
 
 - **Reads:** a module calls another module's query contract (e.g. `ITripAccessQuery.CanView(userId, tripId)`) and never its tables.
-- **Writes:** integration events through the outbox (e.g. `TripCompleted` → Statistics updates the countries visited).
+- **Writes:** integration events through the outbox.
 
 ## 5. Repository layout
 

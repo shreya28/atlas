@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 | Milestone | Status | Evidence |
 |---|---|---|
@@ -24,7 +24,43 @@ _Last updated: 2026-12-23_
 | M10 Community | ✅ Complete | "M10 verification log" |
 | M11 Travel intelligence | ✅ Complete | "M11 verification log" |
 | AI-M8 Bounded agents and trip assistant | ✅ Complete | "AI-M8 verification log" |
-| M12 – M14, AI-M9 | ⏳ Not started | – |
+| M12 Statistics and achievements | ✅ Complete | "M12 verification log" |
+| M13 – M14, AI-M9 | ⏳ Not started | – |
+
+## M12 verification log (2026-12-23)
+
+**Status: complete.** People see their countries, places, days and distance, a page for each year, and achievements.
+
+### Decisions (taken here, recorded for review)
+
+1. **No tables and no events.** Every number is counted from the trips, places and memories on each request. This departs from the M0 design, whose read models needed a nightly check; these can't drift.
+2. **A trip counts once it is over** in its own time zone, unless it was cancelled, and for everyone on it. Places marked as visited count too, with or without a year.
+3. **Distance is the straight line between the places of a trip.** The way there and back isn't included, because Atlas doesn't know it. The page says so.
+4. **Achievements follow the records.** Delete a trip and one may go. There are no notifications about them.
+5. **Private.** There is no sharing of statistics, years or achievements.
+
+### Technical and feature audit
+
+| Check | Where | Result |
+|---|---|---|
+| Build | Local, Debug | 0 errors |
+| Unit and architecture tests | Local | **444 and 57 passed** |
+| 25 random trips and marked places, against a separate recount in SQL | Real PostgreSQL | Trips, days, countries and places equal; distance within 0.6% of PostGIS |
+| Totals equal the sum of the years | Unit test, 200 random histories | Passed |
+| Current, future, cancelled and deleted trips; shared trips; other people's memories; no sign-in | Integration tests | Passed |
+| Statistics and foundation, real PostgreSQL | Local | **12 passed** |
+| Frontend types, lint, unit tests | Local | clean; **104 passed** |
+| Browser tests of statistics, expenses and the shell, axe in both themes | Local, 4 screen sizes | **140 passed**, 4 skipped |
+| Screens | Local, looked at, with invented trips | Desktop and phone, light and dark |
+
+### Found and fixed during the audit
+
+- Two AI requests at the same moment, right after the API started, could make one fail. The gateway's JSON settings are now complete from the start. The race came with an earlier milestone, and one unit test run showed it.
+- A year that only holds the last days of a New Year trip was described as "memories you kept". It now says what it is.
+
+### Known limits
+
+- Places typed by hand have no position or country, so they count as places only. The page says so to those it concerns.
 
 ## AI-M8 verification log (2026-12-23)
 
@@ -57,6 +93,7 @@ _Last updated: 2026-12-23_
 | Assistant browser tests, axe in both themes | Local, 4 screen sizes, twice | **24 passed** |
 | Browser tests of the planner, trips, travel intelligence, accounts and the shell | Local, 4 screen sizes | **240 passed**, 4 skipped |
 | Screens | Local, looked at, with real answers | Desktop and phone |
+| CI | [Pull request 13](https://github.com/shreya28/atlas/pull/13) and `main` | Passed |
 
 ### Found and fixed during the audit
 

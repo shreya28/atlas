@@ -25,6 +25,7 @@ public static class TripsModule
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripWorkspace, TripWorkspace>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripAudience, TripAudience>();
         services.AddScoped<Atlas.SharedKernel.Contracts.ITripDirectory, TripDirectory>();
+        services.AddScoped<Atlas.SharedKernel.Contracts.ITripHistory, TripHistory>();
         services.AddScoped<MemberRemoval>();
         services.AddScoped<InvitationEmails>();
         services.AddScoped<InvitationRetention>();

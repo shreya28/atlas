@@ -60,6 +60,7 @@ _Last updated: 2026-12-24_
 - **The planner obeyed an order hidden in the place data.** The first live evaluation showed it: a sentence planted in the description of a place put an invented item on both days, although the system prompt forbids following such text. The data now ends with a reminder, in the planner, the plan chat and the trip assistant.
 - **"Full" days were not full.** The prompt didn't say whether meals and journeys count, so a full day could hold a single sight. It now does, and the score counts in the same way.
 - **A wish could be left out.** Once the reminder was in, one of three answered tries with a wish left it out (a pottery workshop). The prompt now says that wishes count, and an evaluation score checks it.
+- **A search test failed by chance in CI.** Its stand-in model could give two different texts the same vector, in very roughly one run in seven. The test came with AI-M7; it now uses a fingerprint that can't collide in practice.
 
 ### Known limits
 

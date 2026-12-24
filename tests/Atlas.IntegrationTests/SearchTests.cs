@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Atlas.AI.Contracts;
 using Atlas.AI.Gateway;
@@ -84,8 +86,15 @@ public sealed class SearchTests(AtlasApiFactory factory, ITestOutputHelper outpu
                 vector[offset + i] = Topics[i].Count(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
             }
 
-            // What is about none of the topics is close to nothing else.
-            vector[offset + 200 + (int)((uint)text.GetHashCode(StringComparison.Ordinal) % 400)] = vector.Sum() == 0 ? 1 : 0.1f;
+            // What is about none of the topics is close to nothing else. The fingerprint is the same in every run and spread over
+            // 256 dimensions: with one slot for each text, two different texts sometimes shared it and looked the same.
+            var length = vector.Sum() == 0 ? 1f : 0.1f;
+            var print = SHA256.HashData(Encoding.UTF8.GetBytes(text));
+            for (var bit = 0; bit < 256; bit++)
+            {
+                vector[offset + 200 + bit] = ((print[bit / 8] >> (bit % 8)) & 1) == 1 ? length / 16 : -length / 16;
+            }
+
             return vector;
         }
     }

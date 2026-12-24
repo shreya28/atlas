@@ -36,3 +36,4 @@ Thumbs.db
 
 # whole-stack test
 infrastructure/.stack-test/
+tests/load/out/
